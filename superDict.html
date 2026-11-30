@@ -1,0 +1,1849 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <title>LexiSphere Pro — Editorial AI Dictionary</title>
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Fraunces (Editorial Headword), Plus Jakarta Sans (UI Display), Inter (Body), JetBrains Mono (IPA/Patterns), Noto Sans TC (Traditional Chinese) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+TC:wght@400;500;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'Noto Sans TC', 'system-ui', 'sans-serif'],
+            display: ['Plus Jakarta Sans', 'Noto Sans TC', 'Inter', 'sans-serif'],
+            serif: ['Fraunces', 'Georgia', 'serif'],
+            mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'monospace'],
+          },
+          boxShadow: {
+            'card': '0 1px 2px rgba(79, 70, 229, 0.04), 0 8px 24px -6px rgba(99, 102, 241, 0.08)',
+            'card-hover': '0 4px 12px rgba(79, 70, 229, 0.06), 0 14px 30px -8px rgba(139, 92, 246, 0.14)',
+            'modal': '0 25px 60px -15px rgba(49, 46, 129, 0.28), 0 4px 16px -4px rgba(14, 165, 233, 0.12)',
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* Luminous Light-Blue & Purple Atmospheric Canvas */
+    body {
+      background-color: #edf4ff;
+      background-image:
+        radial-gradient(ellipse 75% 55% at 5% 0%, rgba(125, 211, 252, 0.55) 0%, transparent 60%),
+        radial-gradient(ellipse 70% 55% at 95% 5%, rgba(196, 181, 253, 0.58) 0%, transparent 60%),
+        radial-gradient(ellipse 65% 50% at 85% 95%, rgba(216, 180, 254, 0.45) 0%, transparent 60%),
+        radial-gradient(ellipse 60% 50% at 10% 90%, rgba(147, 197, 253, 0.45) 0%, transparent 60%),
+        linear-gradient(155deg, #e5f2ff 0%, #edeaff 50%, #f5ecff 100%);
+      background-attachment: fixed;
+      min-height: 100vh;
+    }
+
+    /* Elevated Translucent Surface */
+    .surface {
+      background: rgba(255, 255, 255, 0.84);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(255, 255, 255, 0.92);
+      box-shadow: 0 1px 2px rgba(79, 70, 229, 0.04), 0 10px 28px -8px rgba(99, 102, 241, 0.09);
+    }
+
+    .surface-subtle {
+      background: rgba(255, 255, 255, 0.65);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(199, 210, 254, 0.55);
+    }
+
+    /* Hide scrollbar cleanly for horizontal pill rails */
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    /* Custom thin scrollbars */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(129, 140, 248, 0.35); border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(99, 102, 241, 0.55); }
+
+    /* Shimmer loading animation */
+    @keyframes shimmer {
+      0% { background-position: -600px 0; }
+      100% { background-position: 600px 0; }
+    }
+    .skeleton {
+      background: linear-gradient(90deg, rgba(255,255,255,0.5) 25%, rgba(224,231,255,0.9) 50%, rgba(255,255,255,0.5) 75%);
+      background-size: 1200px 100%;
+      animation: shimmer 1.35s infinite linear;
+    }
+
+    /* Smooth entry animation */
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-in {
+      animation: fadeSlideUp 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+  </style>
+</head>
+
+<body class="font-sans text-slate-800 antialiased overflow-x-hidden selection:bg-purple-200 selection:text-purple-950">
+
+  <!-- ==================== TOP NAVIGATION BAR ==================== -->
+  <header class="sticky top-0 z-30 bg-white/75 backdrop-blur-xl border-b border-indigo-100/80">
+    <div class="max-w-6xl mx-auto px-2.5 sm:px-6 h-12 sm:h-16 flex items-center justify-between gap-2">
+      <!-- Brand Identity -->
+      <div class="flex items-center gap-2 sm:gap-3 min-w-0">
+        <div class="w-7 h-7 sm:w-9 sm:h-9 rounded-xl bg-gradient-to-br from-sky-500 via-indigo-600 to-purple-600 flex items-center justify-center text-white shadow-md shadow-indigo-500/20 shrink-0">
+          <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+          </svg>
+        </div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-1.5">
+            <h1 class="font-display text-xs sm:text-base font-extrabold tracking-tight text-slate-900 truncate">
+              LexiSphere
+            </h1>
+            <span class="px-1.5 py-0.2 rounded-md bg-indigo-50 border border-indigo-200/80 text-indigo-700 text-[8px] sm:text-[9.5px] font-extrabold uppercase tracking-wider">PRO</span>
+          </div>
+          <!-- Active AI Provider Indicator -->
+          <button id="providerQuickBadgeBtn" type="button"
+            class="flex items-center gap-1 text-[9px] sm:text-[11px] font-medium text-slate-500 hover:text-indigo-700 truncate max-w-[135px] sm:max-w-[240px] transition">
+            <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 shrink-0"></span>
+            <span id="activeProviderBadge" class="truncate">Built-in Gemini</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Right Controls -->
+      <div class="flex items-center gap-1 sm:gap-2 shrink-0">
+        <!-- 1-Click Segmented EN / 繁中 Toggle -->
+        <button id="langToggleBtn" type="button"
+          class="inline-flex items-center p-0.5 rounded-xl bg-indigo-50/90 border border-indigo-200/80 text-[9.5px] sm:text-xs font-bold transition active:scale-95"
+          title="Switch UI Language (EN / 繁體中文)">
+          <span id="langPillEn" class="px-1.5 sm:px-2.5 py-1 rounded-lg bg-white text-indigo-700 shadow-sm transition">EN</span>
+          <span id="langPillZh" class="px-1.5 sm:px-2.5 py-1 rounded-lg text-slate-500 transition">繁中</span>
+        </button>
+
+        <!-- Library Button -->
+        <button id="openLibraryBtn" type="button"
+          class="relative inline-flex items-center gap-1.5 px-2 sm:px-3 py-1.5 rounded-xl bg-white/90 hover:bg-white border border-slate-200/90 text-slate-700 text-[10px] sm:text-xs font-semibold shadow-sm transition active:scale-95"
+          title="Saved Words & History">
+          <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4 text-purple-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z" />
+          </svg>
+          <span class="hidden sm:inline" data-i18n="navLibrary">Library</span>
+          <span id="navSavedBadge" class="hidden px-1.5 py-0.2 rounded-full bg-purple-100 text-purple-700 text-[9px] font-extrabold">0</span>
+        </button>
+
+        <!-- Settings Studio Button -->
+        <button id="openSettingsBtn" type="button"
+          class="inline-flex items-center gap-1.5 px-2.5 sm:px-3.5 py-1.5 rounded-xl bg-gradient-to-r from-sky-600 via-indigo-600 to-purple-600 hover:from-sky-500 hover:via-indigo-500 hover:to-purple-500 text-white text-[10px] sm:text-xs font-bold shadow-sm shadow-indigo-500/20 transition active:scale-95">
+          <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4" />
+          </svg>
+          <span class="hidden sm:inline" data-i18n="navSettings">API Studio</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== MAIN WORKSPACE ==================== -->
+  <main class="max-w-6xl mx-auto px-2.5 sm:px-6 pt-2.5 sm:pt-6 pb-16">
+
+    <!-- COMMAND SEARCH BAR -->
+    <section class="surface rounded-2xl p-2 sm:p-3.5 mb-2.5 sm:mb-5">
+      <form id="searchForm" class="flex items-center gap-1.5 sm:gap-2.5">
+        <div class="relative flex-1 group">
+          <svg class="w-4 h-4 sm:w-5 sm:h-5 text-indigo-400 group-focus-within:text-indigo-600 absolute left-2.5 sm:left-3.5 top-1/2 -translate-y-1/2 pointer-events-none transition" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+          </svg>
+          <input id="searchInput" type="text" autocomplete="off"
+            class="w-full pl-8 sm:pl-11 pr-12 sm:pr-14 py-2 sm:py-2.5 rounded-xl bg-slate-50/90 focus:bg-white border border-indigo-200/75 focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10 outline-none text-xs sm:text-sm font-medium text-slate-900 placeholder-slate-400 transition"
+            placeholder="Search any English word or phrase (e.g., resilient, ubiquitous)..." />
+          <kbd id="shortcutHint" class="hidden sm:inline-flex items-center justify-center px-1.5 py-0.5 text-[10px] font-mono font-semibold text-slate-400 bg-white border border-slate-200 rounded-md absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none shadow-sm">/</kbd>
+          <button id="clearSearchBtn" type="button"
+            class="hidden absolute right-2 sm:right-2.5 top-1/2 -translate-y-1/2 p-1 text-slate-400 hover:text-slate-700 hover:bg-slate-200/60 rounded-lg transition">
+            <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+
+        <button id="searchSubmitBtn" type="submit"
+          class="px-3 sm:px-5 py-2 sm:py-2.5 rounded-xl bg-gradient-to-r from-sky-600 via-indigo-600 to-purple-600 hover:from-sky-500 hover:via-indigo-500 hover:to-purple-500 text-white text-[11px] sm:text-sm font-bold shadow-sm shadow-indigo-500/25 transition active:scale-95 shrink-0 flex items-center gap-1.5">
+          <span data-i18n="searchBtn">Look Up</span>
+          <svg class="w-3.5 h-3.5 hidden sm:inline" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" />
+          </svg>
+        </button>
+      </form>
+
+      <!-- Curated Suggestion Strip -->
+      <div class="mt-2 flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+        <span class="text-[9.5px] sm:text-[11px] font-bold uppercase tracking-wider text-slate-400 shrink-0" data-i18n="tryWords">Explore:</span>
+        <div id="quickChips" class="flex items-center gap-1 sm:gap-1.5"></div>
+      </div>
+    </section>
+
+    <!-- ERROR BANNER -->
+    <div id="errorBanner" class="hidden mb-2.5 sm:mb-4 p-2.5 sm:p-4 rounded-2xl bg-rose-50/95 border border-rose-200 text-rose-900 text-[11px] sm:text-sm flex items-start justify-between gap-2 shadow-sm animate-in">
+      <div class="flex items-start gap-2">
+        <div class="w-5 h-5 rounded-full bg-rose-100 text-rose-600 flex items-center justify-center shrink-0 mt-0.5 text-xs font-bold">!</div>
+        <div>
+          <p class="font-bold" data-i18n="errorTitle">Lookup Error</p>
+          <p id="errorMessage" class="text-rose-700 mt-0.5 leading-snug"></p>
+        </div>
+      </div>
+      <button id="dismissErrorBtn" type="button" class="text-rose-400 hover:text-rose-700 p-1 rounded-lg">✕</button>
+    </div>
+
+    <!-- LOADING SKELETON -->
+    <section id="loadingSkeleton" class="hidden space-y-2.5 sm:space-y-4">
+      <div class="surface rounded-2xl p-3.5 sm:p-6">
+        <div class="flex items-center gap-2 mb-3">
+          <div class="w-4 h-4 rounded-full border-2 border-indigo-600 border-t-transparent animate-spin"></div>
+          <span id="loadingStatusText" class="text-[11px] sm:text-sm font-semibold text-indigo-700">Analyzing vocabulary...</span>
+        </div>
+        <div class="h-8 sm:h-11 w-44 sm:w-64 rounded-xl skeleton mb-3"></div>
+        <div class="flex gap-2 mb-4">
+          <div class="h-6 w-28 rounded-lg skeleton"></div>
+          <div class="h-6 w-28 rounded-lg skeleton"></div>
+        </div>
+        <div class="space-y-2">
+          <div class="h-4 w-full rounded-lg skeleton"></div>
+          <div class="h-4 w-3/4 rounded-lg skeleton"></div>
+        </div>
+      </div>
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-2.5 sm:gap-4">
+        <div class="lg:col-span-8 h-48 rounded-2xl skeleton border border-white/80"></div>
+        <div class="lg:col-span-4 h-48 rounded-2xl skeleton border border-white/80"></div>
+      </div>
+    </section>
+
+    <!-- ==================== DICTIONARY RESULT WORKSPACE ==================== -->
+    <div id="resultContainer" class="space-y-2.5 sm:space-y-5 animate-in">
+
+      <!-- 1. EDITORIAL HERO CARD (Word, POS, UK/US IPA, Actions) -->
+      <section class="surface rounded-2xl p-3 sm:p-6 relative overflow-hidden">
+        <!-- Subtle Top Gradient Hairline -->
+        <div class="absolute top-0 inset-x-0 h-1 bg-gradient-to-r from-sky-400 via-indigo-500 to-purple-500"></div>
+
+        <div class="flex items-start justify-between gap-2">
+          <div class="min-w-0 flex-1">
+            <!-- Headword & POS -->
+            <div class="flex flex-wrap items-baseline gap-1.5 sm:gap-3">
+              <h2 id="resWord" class="font-serif text-2xl sm:text-5xl font-bold tracking-tight text-slate-900 break-words leading-tight">
+                resilient
+              </h2>
+              <div id="resPosList" class="flex flex-wrap items-center gap-1"></div>
+            </div>
+
+            <!-- UK / US IPA Pronunciation Pills -->
+            <div class="mt-2 sm:mt-3.5 flex flex-wrap items-center gap-1.5 sm:gap-2.5">
+              <button id="speakUkBtn" type="button"
+                class="group inline-flex items-center gap-1.5 px-2 py-1 sm:px-3 sm:py-1.5 rounded-xl bg-sky-50/90 hover:bg-sky-100 border border-sky-200/80 text-sky-950 text-[10px] sm:text-xs font-medium transition active:scale-95">
+                <span class="px-1.5 py-0.5 rounded-md bg-sky-600 text-white text-[8.5px] sm:text-[10px] font-extrabold tracking-wider">UK</span>
+                <span id="resIpaUk" class="font-mono text-slate-700">/rɪˈzɪl.jənt/</span>
+                <svg class="w-3.5 h-3.5 text-sky-600 group-hover:scale-110 transition" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" />
+                </svg>
+              </button>
+
+              <button id="speakUsBtn" type="button"
+                class="group inline-flex items-center gap-1.5 px-2 py-1 sm:px-3 sm:py-1.5 rounded-xl bg-purple-50/90 hover:bg-purple-100 border border-purple-200/80 text-purple-950 text-[10px] sm:text-xs font-medium transition active:scale-95">
+                <span class="px-1.5 py-0.5 rounded-md bg-purple-600 text-white text-[8.5px] sm:text-[10px] font-extrabold tracking-wider">US</span>
+                <span id="resIpaUs" class="font-mono text-slate-700">/rɪˈzɪl.jənt/</span>
+                <svg class="w-3.5 h-3.5 text-purple-600 group-hover:scale-110 transition" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" />
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <!-- Utility Actions: Bookmark & Copy -->
+          <div class="flex items-center gap-1 sm:gap-1.5 shrink-0">
+            <button id="bookmarkWordBtn" type="button"
+              class="p-1.5 sm:p-2 rounded-xl bg-white hover:bg-purple-50 border border-slate-200/90 text-slate-500 hover:text-purple-600 shadow-sm transition active:scale-95"
+              title="Bookmark Word">
+              <svg id="bookmarkIcon" class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z" />
+              </svg>
+            </button>
+            <button id="copyEntryBtn" type="button"
+              class="p-1.5 sm:p-2 rounded-xl bg-white hover:bg-sky-50 border border-slate-200/90 text-slate-500 hover:text-sky-600 shadow-sm transition active:scale-95"
+              title="Copy Summary">
+              <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- Inline Category Strip (Visible on Mobile & Desktop) -->
+        <div class="mt-2.5 sm:mt-4 pt-2.5 sm:pt-3.5 border-t border-indigo-100/80 flex flex-wrap items-center gap-1.5 sm:gap-2">
+          <span class="text-[9.5px] sm:text-[11px] font-bold uppercase tracking-wider text-slate-400 flex items-center gap-1">
+            <svg class="w-3 h-3 text-indigo-400" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z" />
+            </svg>
+            <span data-i18n="secCategory">Category</span>
+          </span>
+          <span id="resCatCefr" class="px-2 py-0.5 rounded-md bg-gradient-to-r from-indigo-600 to-purple-600 text-white text-[9.5px] sm:text-xs font-extrabold tracking-wide shadow-sm">C1</span>
+          <span id="resCatDomain" class="px-2 py-0.5 rounded-md bg-sky-50 text-sky-900 border border-sky-200/80 text-[9.5px] sm:text-xs font-semibold">Academic / Psychology / Business</span>
+          <span id="resCatRegister" class="px-2 py-0.5 rounded-md bg-purple-50 text-purple-900 border border-purple-200/80 text-[9.5px] sm:text-xs font-semibold">Formal & Everyday</span>
+        </div>
+      </section>
+
+      <!-- MOBILE QUICK-JUMP RAIL (Sticky compact thumb navigation) -->
+      <nav aria-label="Quick section jump" class="lg:hidden sticky top-12 z-20 -mx-2.5 px-2.5 py-1.5 bg-white/75 backdrop-blur-lg border-y border-indigo-100/70 flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+        <a href="#sec-definitions" class="px-2.5 py-1 rounded-lg bg-white border border-indigo-200/70 text-[10px] font-bold text-indigo-800 shrink-0 shadow-sm" data-i18n="jumpDef">Definitions</a>
+        <a href="#sec-collocations" class="px-2.5 py-1 rounded-lg bg-white border border-indigo-200/70 text-[10px] font-bold text-indigo-800 shrink-0 shadow-sm" data-i18n="jumpCol">Collocations</a>
+        <a href="#sec-sentences" class="px-2.5 py-1 rounded-lg bg-white border border-indigo-200/70 text-[10px] font-bold text-indigo-800 shrink-0 shadow-sm" data-i18n="jumpSent">Sentences</a>
+        <a href="#sec-synant" class="px-2.5 py-1 rounded-lg bg-white border border-indigo-200/70 text-[10px] font-bold text-indigo-800 shrink-0 shadow-sm" data-i18n="jumpSynAnt">Syn / Ant</a>
+        <a href="#sec-variations" class="px-2.5 py-1 rounded-lg bg-white border border-indigo-200/70 text-[10px] font-bold text-indigo-800 shrink-0 shadow-sm" data-i18n="jumpVar">Variations</a>
+        <a href="#sec-quiz" class="px-2.5 py-1 rounded-lg bg-gradient-to-r from-indigo-600 to-purple-600 text-white text-[10px] font-bold shrink-0 shadow-sm" data-i18n="jumpQuiz">3-MCQ Quiz</a>
+      </nav>
+
+      <!-- ==================== ASYMMETRIC 12-COLUMN EDITORIAL GRID ==================== -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-2.5 sm:gap-5 items-start">
+
+        <!-- LEFT PRIMARY COLUMN (8 cols on Desktop): Definitions, Collocations, Sentences -->
+        <div class="lg:col-span-8 space-y-2.5 sm:space-y-5 min-w-0">
+
+          <!-- 3. DEFINITIONS (EN / ZH) -->
+          <section id="sec-definitions" class="scroll-mt-24 sm:scroll-mt-20 surface rounded-2xl p-3 sm:p-5">
+            <div class="flex items-center justify-between mb-2 sm:mb-3.5">
+              <h3 class="font-display text-[11px] sm:text-xs font-extrabold uppercase tracking-wider text-indigo-700 flex items-center gap-2">
+                <span class="w-1.5 h-3.5 rounded-full bg-gradient-to-b from-sky-500 to-purple-600"></span>
+                <span data-i18n="secDefinitions">Definitions (EN / ZH)</span>
+              </h3>
+            </div>
+            <div id="resDefinitions" class="space-y-2 sm:space-y-3"></div>
+          </section>
+
+          <!-- 6. COLLOCATIONS -->
+          <section id="sec-collocations" class="scroll-mt-24 sm:scroll-mt-20 surface rounded-2xl p-3 sm:p-5">
+            <div class="flex flex-wrap items-center justify-between gap-1.5 mb-2 sm:mb-3.5">
+              <h3 class="font-display text-[11px] sm:text-xs font-extrabold uppercase tracking-wider text-indigo-700 flex items-center gap-2">
+                <span class="w-1.5 h-3.5 rounded-full bg-gradient-to-b from-indigo-500 to-purple-500"></span>
+                <span data-i18n="secCollocations">Collocations</span>
+              </h3>
+              <span class="text-[9px] sm:text-[11px] text-indigo-600/80 font-mono bg-indigo-50/90 px-2 py-0.5 rounded-md border border-indigo-100" data-i18n="collocationHint">vb.+n. · adv.+vb. · adv.+adj.</span>
+            </div>
+            <div id="resCollocations" class="grid grid-cols-2 sm:grid-cols-3 gap-1.5 sm:gap-2.5"></div>
+          </section>
+
+          <!-- 8. SAMPLE SENTENCES -->
+          <section id="sec-sentences" class="scroll-mt-24 sm:scroll-mt-20 surface rounded-2xl p-3 sm:p-5">
+            <h3 class="font-display text-[11px] sm:text-xs font-extrabold uppercase tracking-wider text-sky-700 flex items-center gap-2 mb-2 sm:mb-3.5">
+              <span class="w-1.5 h-3.5 rounded-full bg-sky-500"></span>
+              <span data-i18n="secSentences">Sample Sentences</span>
+            </h3>
+            <div id="resSentences" class="space-y-2 sm:space-y-3"></div>
+          </section>
+
+        </div>
+
+        <!-- RIGHT SIDEBAR COLUMN (4 cols on Desktop): Synonyms/Antonyms & Word Variations -->
+        <aside class="lg:col-span-4 space-y-2.5 sm:space-y-5 lg:sticky lg:top-20 min-w-0">
+
+          <!-- 4 & 5. SYNONYMS & ANTONYMS -->
+          <section id="sec-synant" class="scroll-mt-24 sm:scroll-mt-20 surface rounded-2xl p-3 sm:p-5 space-y-3 sm:space-y-4">
+            <div>
+              <div class="flex items-center justify-between mb-1.5 sm:mb-2">
+                <h3 class="font-display text-[11px] sm:text-xs font-extrabold uppercase tracking-wider text-sky-700 flex items-center gap-1.5">
+                  <span class="w-1.5 h-3.5 rounded-full bg-sky-500"></span>
+                  <span data-i18n="secSynonyms">Synonyms</span>
+                </h3>
+                <span class="text-[9px] sm:text-[10px] text-slate-400" data-i18n="tapToLookup">Tap to look up</span>
+              </div>
+              <div id="resSynonyms" class="flex flex-wrap gap-1 sm:gap-1.5"></div>
+            </div>
+
+            <div class="pt-2.5 sm:pt-3.5 border-t border-indigo-100/80">
+              <h3 class="font-display text-[11px] sm:text-xs font-extrabold uppercase tracking-wider text-rose-600 flex items-center gap-1.5 mb-1.5 sm:mb-2">
+                <span class="w-1.5 h-3.5 rounded-full bg-rose-400"></span>
+                <span data-i18n="secAntonyms">Antonyms</span>
+              </h3>
+              <div id="resAntonyms" class="flex flex-wrap gap-1 sm:gap-1.5"></div>
+            </div>
+          </section>
+
+          <!-- 7. WORD VARIATIONS -->
+          <section id="sec-variations" class="scroll-mt-24 sm:scroll-mt-20 surface rounded-2xl p-3 sm:p-5">
+            <h3 class="font-display text-[11px] sm:text-xs font-extrabold uppercase tracking-wider text-purple-700 flex items-center gap-1.5 mb-2 sm:mb-3">
+              <span class="w-1.5 h-3.5 rounded-full bg-purple-500"></span>
+              <span data-i18n="secVariations">Word Variations</span>
+            </h3>
+            <div id="resVariations" class="grid grid-cols-2 lg:grid-cols-1 gap-1.5 sm:gap-2"></div>
+          </section>
+
+        </aside>
+      </div>
+
+      <!-- ==================== 3-MCQ VOCABULARY MASTERY STUDIO ==================== -->
+      <section id="sec-quiz" class="scroll-mt-24 sm:scroll-mt-20 rounded-2xl p-3 sm:p-6 bg-gradient-to-br from-white/92 via-indigo-50/85 to-purple-100/80 backdrop-blur-xl border border-indigo-200/80 shadow-card">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5 sm:mb-4">
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="inline-flex items-center justify-center w-5 h-5 sm:w-6 sm:h-6 rounded-lg bg-gradient-to-br from-sky-500 via-indigo-600 to-purple-600 text-white text-[10px] sm:text-xs font-bold shadow-sm">✓</span>
+              <h3 class="font-display text-xs sm:text-base font-extrabold text-indigo-950" data-i18n="secQuiz">Vocabulary Mastery Check (3 MCQs)</h3>
+            </div>
+            <p class="text-[10px] sm:text-xs text-slate-600 mt-0.5" data-i18n="quizSubtitle">Test your understanding of meaning, collocations, and context.</p>
+          </div>
+
+          <div class="flex items-center gap-1.5 sm:gap-2">
+            <span id="quizScoreBadge" class="px-2.5 py-1 rounded-xl bg-white border border-indigo-200 text-indigo-700 text-[10.5px] sm:text-xs font-extrabold shadow-sm">
+              0 / 3
+            </span>
+            <button id="resetQuizBtn" type="button"
+              class="px-2.5 py-1 rounded-xl bg-white/80 hover:bg-white border border-indigo-200/80 text-indigo-700 text-[10px] sm:text-xs font-bold transition active:scale-95"
+              data-i18n="resetQuiz">
+              Reset
+            </button>
+          </div>
+        </div>
+
+        <!-- Progress Track -->
+        <div class="w-full h-1.5 rounded-full bg-white/90 overflow-hidden mb-3 sm:mb-4 border border-indigo-100">
+          <div id="quizProgressBar" class="h-full w-0 bg-gradient-to-r from-sky-500 via-indigo-600 to-purple-600 transition-all duration-300 rounded-full"></div>
+        </div>
+
+        <!-- Completion Summary Banner -->
+        <div id="quizSummaryBanner" class="hidden mb-3 p-2.5 sm:p-3.5 rounded-xl bg-gradient-to-r from-sky-600 via-indigo-600 to-purple-600 text-white flex items-center justify-between gap-2 shadow-md">
+          <div class="text-[11px] sm:text-xs font-semibold" id="quizSummaryText"></div>
+          <button id="quizRetryInlineBtn" type="button" class="px-2.5 py-1 rounded-lg bg-white/20 hover:bg-white/30 text-white text-[10px] sm:text-xs font-bold shrink-0 transition" data-i18n="tryAgainBtn">Try Again</button>
+        </div>
+
+        <div id="resMcqList" class="space-y-2.5 sm:space-y-3.5"></div>
+      </section>
+
+    </div>
+  </main>
+
+  <!-- ==================== API STUDIO MODAL ==================== -->
+  <div id="settingsModal" class="hidden fixed inset-0 z-50 bg-slate-900/45 backdrop-blur-sm flex items-end sm:items-center justify-center sm:p-4">
+    <div class="bg-white rounded-t-3xl sm:rounded-2xl w-full max-w-2xl max-h-[90vh] flex flex-col shadow-modal border border-indigo-100 overflow-hidden animate-in">
+      <!-- Header -->
+      <div class="px-4 py-3 sm:px-6 sm:py-4 bg-gradient-to-r from-sky-50 via-indigo-50 to-purple-50 border-b border-indigo-100 flex items-center justify-between">
+        <div>
+          <h3 class="font-display text-sm sm:text-lg font-extrabold text-slate-900" data-i18n="settingsTitle">AI Provider & API Studio</h3>
+          <p class="text-[10px] sm:text-xs text-slate-500 mt-0.5" data-i18n="settingsDesc">Use the built-in default API or configure your own AI keys & brands.</p>
+        </div>
+        <button id="closeSettingsBtn" type="button" class="w-8 h-8 rounded-xl hover:bg-white text-slate-500 hover:text-slate-800 flex items-center justify-center transition">✕</button>
+      </div>
+
+      <!-- Body -->
+      <div class="p-3.5 sm:p-6 overflow-y-auto space-y-3.5 sm:space-y-5 text-xs sm:text-sm">
+
+        <!-- Visual Provider Selector Grid -->
+        <div>
+          <div class="flex items-center justify-between mb-2">
+            <label class="text-[10.5px] sm:text-xs font-bold uppercase tracking-wider text-indigo-700" data-i18n="selectProvider">Select Active AI Provider</label>
+            <button id="addCustomBrandBtn" type="button"
+              class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-purple-50 hover:bg-purple-100 border border-purple-200 text-purple-700 text-[10px] sm:text-xs font-bold transition active:scale-95">
+              <span>＋</span>
+              <span data-i18n="addCustomBrand">Add Brand</span>
+            </button>
+          </div>
+          <div id="providerChipGrid" class="grid grid-cols-2 sm:grid-cols-3 gap-1.5 sm:gap-2"></div>
+        </div>
+
+        <!-- Built-in Info Panel -->
+        <div id="builtinInfoBox" class="p-3 sm:p-4 rounded-xl bg-gradient-to-r from-sky-50 to-indigo-50 border border-sky-200/90 text-sky-950 text-[11px] sm:text-xs flex items-start gap-2.5">
+          <div class="w-6 h-6 rounded-lg bg-gradient-to-br from-sky-500 to-indigo-600 text-white flex items-center justify-center shrink-0 font-bold text-xs shadow-sm">★</div>
+          <div>
+            <p class="font-bold" data-i18n="builtinActiveTitle">Built-in Default API Active</p>
+            <p class="mt-0.5 text-sky-900/80 leading-relaxed" data-i18n="builtinActiveDesc">Works immediately without entering an API key. Select any provider tile above to configure your own API key.</p>
+          </div>
+        </div>
+
+        <!-- External / Custom Provider Configuration Panel -->
+        <div id="providerConfigFields" class="hidden space-y-3 p-3.5 sm:p-4 rounded-xl bg-slate-50/90 border border-slate-200/90">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <!-- Custom Brand Name -->
+            <div id="customBrandNameWrap" class="hidden">
+              <label class="block text-[10.5px] sm:text-xs font-bold text-slate-700 mb-1" data-i18n="brandNameLabel">Custom Brand Name</label>
+              <input id="cfgBrandName" type="text" placeholder="e.g., Groq, Mistral, Ollama"
+                class="w-full px-3 py-2 rounded-xl bg-white border border-slate-200 focus:border-indigo-500 outline-none text-xs sm:text-sm" />
+            </div>
+
+            <!-- Custom API Format -->
+            <div id="customFormatWrap" class="hidden">
+              <label class="block text-[10.5px] sm:text-xs font-bold text-slate-700 mb-1" data-i18n="apiFormatLabel">API Protocol Format</label>
+              <select id="cfgApiFormat" class="w-full px-3 py-2 rounded-xl bg-white border border-slate-200 focus:border-indigo-500 outline-none text-xs sm:text-sm">
+                <option value="openai">OpenAI-Compatible (/chat/completions)</option>
+                <option value="gemini">Google Gemini (/generateContent)</option>
+                <option value="anthropic">Anthropic Claude (/v1/messages)</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Model Name -->
+          <div>
+            <label class="block text-[10.5px] sm:text-xs font-bold text-slate-700 mb-1" data-i18n="modelNameLabel">Model Name</label>
+            <input id="cfgModel" type="text"
+              class="w-full px-3 py-2 rounded-xl bg-white border border-slate-200 focus:border-indigo-500 outline-none font-mono text-[10.5px] sm:text-xs" />
+          </div>
+
+          <!-- Endpoint URL -->
+          <div>
+            <label class="block text-[10.5px] sm:text-xs font-bold text-slate-700 mb-1" data-i18n="endpointLabel">API Endpoint URL</label>
+            <input id="cfgEndpoint" type="text"
+              class="w-full px-3 py-2 rounded-xl bg-white border border-slate-200 focus:border-indigo-500 outline-none font-mono text-[10.5px] sm:text-xs" />
+          </div>
+
+          <!-- API Key -->
+          <div>
+            <label class="block text-[10.5px] sm:text-xs font-bold text-slate-700 mb-1" data-i18n="apiKeyLabel">API Key (Stored locally in your browser)</label>
+            <div class="relative">
+              <input id="cfgApiKey" type="password" placeholder="sk-... / AIza..."
+                class="w-full px-3 py-2 pr-14 rounded-xl bg-white border border-slate-200 focus:border-indigo-500 outline-none font-mono text-[10.5px] sm:text-xs" />
+              <button id="toggleKeyVisBtn" type="button"
+                class="absolute right-2 top-1/2 -translate-y-1/2 px-2 py-0.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-[10px] font-bold text-slate-600 transition">
+                Show
+              </button>
+            </div>
+          </div>
+
+          <!-- Delete Custom Brand -->
+          <div id="deleteCustomBrandWrap" class="hidden pt-1">
+            <button id="deleteCustomBrandBtn" type="button"
+              class="text-[11px] font-bold text-rose-600 hover:text-rose-700 underline" data-i18n="deleteBrandBtn">
+              Remove this custom AI brand
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Footer -->
+      <div class="px-4 py-3 sm:px-6 sm:py-4 bg-slate-50 border-t border-slate-200 flex items-center justify-between gap-2">
+        <button id="restoreBuiltinBtn" type="button"
+          class="text-[11px] sm:text-xs font-semibold text-sky-700 hover:text-indigo-700 underline" data-i18n="useBuiltinBtn">
+          Reset to Built-in
+        </button>
+        <div class="flex items-center gap-2">
+          <button id="cancelSettingsBtn" type="button"
+            class="px-3.5 py-2 rounded-xl bg-white hover:bg-slate-100 border border-slate-200 text-slate-700 text-xs font-semibold transition"
+            data-i18n="cancelBtn">Cancel</button>
+          <button id="saveSettingsBtn" type="button"
+            class="px-4 py-2 rounded-xl bg-gradient-to-r from-sky-600 via-indigo-600 to-purple-600 hover:from-sky-500 hover:via-indigo-500 hover:to-purple-500 text-white text-xs font-bold shadow-sm transition active:scale-95"
+            data-i18n="saveBtn">Save Settings</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== LIBRARY DRAWER / SHEET MODAL ==================== -->
+  <div id="libraryModal" class="hidden fixed inset-0 z-50 bg-slate-900/45 backdrop-blur-sm flex items-end sm:items-center justify-center sm:p-4">
+    <div class="bg-white rounded-t-3xl sm:rounded-2xl w-full max-w-md max-h-[82vh] flex flex-col shadow-modal border border-indigo-100 overflow-hidden animate-in">
+      <div class="px-4 py-3.5 bg-gradient-to-r from-sky-50 via-indigo-50 to-purple-50 border-b border-indigo-100 flex items-center justify-between">
+        <h3 class="font-display text-sm sm:text-base font-extrabold text-slate-900" data-i18n="libraryTitle">Saved Words & History</h3>
+        <button id="closeLibraryBtn" type="button" class="w-8 h-8 rounded-xl hover:bg-white text-slate-500 flex items-center justify-center">✕</button>
+      </div>
+      <div class="p-4 sm:p-5 overflow-y-auto space-y-4 text-xs sm:text-sm">
+        <div>
+          <h4 class="font-bold text-purple-700 mb-2 flex items-center justify-between text-xs">
+            <span data-i18n="savedWordsTab">Bookmarked Words</span>
+            <span id="savedCount" class="text-[10px] px-2 py-0.5 rounded-full bg-purple-100 text-purple-700 font-extrabold">0</span>
+          </h4>
+          <div id="savedList" class="flex flex-wrap gap-1.5"></div>
+        </div>
+        <div class="pt-3 border-t border-slate-100">
+          <h4 class="font-bold text-sky-700 mb-2 flex items-center justify-between text-xs">
+            <span data-i18n="recentHistoryTab">Recent Lookups</span>
+            <button id="clearHistoryBtn" type="button" class="text-[10px] text-slate-400 hover:text-rose-600 font-semibold" data-i18n="clearBtn">Clear</button>
+          </h4>
+          <div id="historyList" class="flex flex-wrap gap-1.5"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== FLOATING TOAST ==================== -->
+  <div id="toast" class="fixed bottom-4 right-4 z-50 hidden px-3.5 py-2 rounded-xl bg-slate-900/90 text-white text-[11px] sm:text-xs font-semibold shadow-xl backdrop-blur-md"></div>
+
+  <!-- ==================== APPLICATION LOGIC ==================== -->
+  <script>
+    /**
+     * =========================================================================
+     * 1. BILINGUAL UI DICTIONARY (1-Click English <-> Traditional Chinese)
+     * =========================================================================
+     */
+    const I18N = {
+      en: {
+        navLibrary: "Library",
+        navSettings: "API Studio",
+        searchPlaceholder: "Search any English word or phrase (e.g., resilient, ubiquitous)...",
+        searchBtn: "Look Up",
+        tryWords: "Explore:",
+        errorTitle: "Lookup Error",
+        secCategory: "Category",
+        jumpDef: "Definitions",
+        jumpSynAnt: "Syn / Ant",
+        jumpVar: "Variations",
+        jumpCol: "Collocations",
+        jumpSent: "Sentences",
+        jumpQuiz: "3-MCQ Quiz",
+        secDefinitions: "Definitions (EN / ZH)",
+        secSynonyms: "Synonyms",
+        secAntonyms: "Antonyms",
+        tapToLookup: "Tap to look up",
+        secVariations: "Word Variations",
+        secCollocations: "Collocations",
+        collocationHint: "vb.+n. · adv.+vb. · adv.+adj.",
+        secSentences: "Sample Sentences",
+        secQuiz: "Vocabulary Mastery Check (3 MCQs)",
+        quizSubtitle: "Test your understanding of meaning, collocations, and context.",
+        resetQuiz: "Reset",
+        tryAgainBtn: "Try Again",
+        quizPerfect: "Perfect 3/3! You have mastered this word.",
+        quizGood: "Great work! Review the explanations to lock it in.",
+        quizKeepGoing: "Keep practicing! Review the definitions and try again.",
+        settingsTitle: "AI Provider & API Studio",
+        settingsDesc: "Use the built-in default API or configure your own AI keys & brands.",
+        selectProvider: "Select Active AI Provider",
+        builtinActiveTitle: "Built-in Default API Active",
+        builtinActiveDesc: "Works immediately without entering an API key. Select any provider tile above to configure your own API key.",
+        brandNameLabel: "Custom Brand Name",
+        apiFormatLabel: "API Protocol Format",
+        endpointLabel: "API Endpoint URL",
+        modelNameLabel: "Model Name",
+        apiKeyLabel: "API Key (Stored locally in your browser)",
+        deleteBrandBtn: "Remove this custom AI brand",
+        addCustomBrand: "Add Brand",
+        useBuiltinBtn: "Reset to Built-in",
+        cancelBtn: "Cancel",
+        saveBtn: "Save Settings",
+        libraryTitle: "Saved Words & History",
+        savedWordsTab: "Bookmarked Words",
+        recentHistoryTab: "Recent Lookups",
+        clearBtn: "Clear",
+        emptyList: "No words yet.",
+        loadingText: "Analyzing vocabulary with",
+        correctMsg: "Correct!",
+        wrongMsg: "Not quite.",
+        toastSaved: "API settings saved!",
+        toastCopied: "Dictionary summary copied!",
+        toastBookmarked: "Word saved to Library",
+        toastUnbookmarked: "Removed from Library",
+        toastNeedKey: "Please enter an API Key for the selected provider, or switch to Built-in Default."
+      },
+      zh: {
+        navLibrary: "單字庫",
+        navSettings: "API 設定",
+        searchPlaceholder: "輸入英文單字或片語（例如：resilient, ubiquitous）...",
+        searchBtn: "查詢",
+        tryWords: "精選：",
+        errorTitle: "查詢發生錯誤",
+        secCategory: "分類與程度",
+        jumpDef: "中英釋義",
+        jumpSynAnt: "同／反義詞",
+        jumpVar: "詞性變化",
+        jumpCol: "常見搭配",
+        jumpSent: "精選例句",
+        jumpQuiz: "3題測驗",
+        secDefinitions: "中英釋義 (EN / ZH)",
+        secSynonyms: "同義詞",
+        secAntonyms: "反義詞",
+        tapToLookup: "點擊即查",
+        secVariations: "詞性變化",
+        secCollocations: "常見搭配詞 (Collocations)",
+        collocationHint: "動詞+名詞 · 副詞+動詞 · 副詞+形容詞",
+        secSentences: "精選例句",
+        secQuiz: "詞彙掌握測驗（3 題選擇題）",
+        quizSubtitle: "透過語境、搭配與詞義測驗，確認您是否真正掌握此單字。",
+        resetQuiz: "重測",
+        tryAgainBtn: "再測一次",
+        quizPerfect: "太棒了！滿分 3/3，您已完全掌握此單字！",
+        quizGood: "表現不錯！回顧解析讓記憶更深刻。",
+        quizKeepGoing: "繼續加油！複習釋義後再挑戰一次吧。",
+        settingsTitle: "AI 供應商與 API 金鑰設定",
+        settingsDesc: "可直接使用內建預設 API，或自由設定各大 AI 品牌與自訂 API。",
+        selectProvider: "選擇目前使用的 AI 供應商",
+        builtinActiveTitle: "已啟用內建預設 API",
+        builtinActiveDesc: "無需填寫金鑰即可立即查詢。您也可以點選上方任意品牌卡片設定自己的 API 金鑰。",
+        brandNameLabel: "自訂 AI 品牌名稱",
+        apiFormatLabel: "API 通訊格式",
+        endpointLabel: "API 端點網址 (Endpoint URL)",
+        modelNameLabel: "模型名稱 (Model Name)",
+        apiKeyLabel: "API 金鑰（僅儲存於本機瀏覽器）",
+        deleteBrandBtn: "刪除此自訂 AI 品牌",
+        addCustomBrand: "新增品牌",
+        useBuiltinBtn: "恢復內建預設",
+        cancelBtn: "取消",
+        saveBtn: "儲存設定",
+        libraryTitle: "收藏單字與查詢紀錄",
+        savedWordsTab: "已收藏單字",
+        recentHistoryTab: "最近查詢",
+        clearBtn: "清除",
+        emptyList: "尚無紀錄。",
+        loadingText: "正在深度解析單字，使用引擎：",
+        correctMsg: "答對了！",
+        wrongMsg: "再想一下喔！",
+        toastSaved: "API 設定已儲存！",
+        toastCopied: "已複製單字筆記摘要！",
+        toastBookmarked: "已加入收藏單字",
+        toastUnbookmarked: "已從收藏中移除",
+        toastNeedKey: "請為所選供應商輸入 API 金鑰，或切換回內建預設 API。"
+      }
+    };
+
+    /**
+     * =========================================================================
+     * 2. AI PROVIDERS REGISTRY (Built-in Default + All Major & Custom Brands)
+     * =========================================================================
+     */
+    const DEFAULT_PROVIDERS = {
+      builtin: {
+        id: "builtin",
+        name: "Built-in Default",
+        format: "builtin",
+        endpoint: "https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent",
+        model: "gemini-3-flash-preview",
+        apiKey: "",
+        isCustom: false
+      },
+      gemini: {
+        id: "gemini",
+        name: "Google Gemini",
+        format: "gemini",
+        endpoint: "https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent",
+        model: "gemini-3.8-flash",
+        apiKey: "",
+        isCustom: false
+      },
+      openai: {
+        id: "openai",
+        name: "ChatGPT",
+        format: "openai",
+        endpoint: "https://api.openai.com/v1/chat/completions",
+        model: "gpt-4o-mini",
+        apiKey: "",
+        isCustom: false
+      },
+      claude: {
+        id: "claude",
+        name: "Claude",
+        format: "anthropic",
+        endpoint: "https://api.anthropic.com/v1/messages",
+        model: "claude-3-5-sonnet-latest",
+        apiKey: "",
+        isCustom: false
+      },
+      deepseek: {
+        id: "deepseek",
+        name: "DeepSeek",
+        format: "openai",
+        endpoint: "https://api.deepseek.com/chat/completions",
+        model: "deepseek-chat",
+        apiKey: "",
+        isCustom: false
+      },
+      qwen: {
+        id: "qwen",
+        name: "Qwen",
+        format: "openai",
+        endpoint: "https://dashscope-intl.aliyuncs.com/compatible-mode/v1/chat/completions",
+        model: "qwen-plus",
+        apiKey: "",
+        isCustom: false
+      },
+      zai: {
+        id: "zai",
+        name: "Z.ai (GLM)",
+        format: "openai",
+        endpoint: "https://api.z.ai/api/paas/v4/chat/completions",
+        model: "glm-4-plus",
+        apiKey: "",
+        isCustom: false
+      },
+      perplexity: {
+        id: "perplexity",
+        name: "Perplexity",
+        format: "openai",
+        endpoint: "https://api.perplexity.ai/chat/completions",
+        model: "sonar",
+        apiKey: "",
+        isCustom: false
+      },
+      openrouter: {
+        id: "openrouter",
+        name: "OpenRouter",
+        format: "openai",
+        endpoint: "https://openrouter.ai/api/v1/chat/completions",
+        model: "nvidia/nemotron-3-ultra-550b-a55b:free",
+        apiKey: "",
+        isCustom: false
+      }
+    };
+
+    /**
+     * =========================================================================
+     * 3. SAMPLE ENTRY (Rich initial showcase)
+     * =========================================================================
+     */
+    const SAMPLE_ENTRY = {
+      word: "resilient",
+      ipa: { uk: "/rɪˈzɪl.jənt/", us: "/rɪˈzɪl.jənt/" },
+      pos: ["adjective"],
+      category: {
+        domain: "Academic / Psychology / Business",
+        cefr: "C1",
+        register: "Formal & Everyday"
+      },
+      definitions: [
+        {
+          pos: "adjective",
+          en: "Able to withstand or recover quickly from difficult conditions, setbacks, or adversity.",
+          zh: "有韌性的；能迅速從困境、打擊或逆境中復原的。"
+        },
+        {
+          pos: "adjective",
+          en: "(Of a substance or object) able to recoil or spring back into shape after bending, stretching, or being compressed.",
+          zh: "（物質或物體）有彈性的；受壓或彎曲後能迅速恢復原狀的。"
+        }
+      ],
+      synonyms: ["adaptable", "robust", "tenacious", "hardy", "buoyant", "flexible"],
+      antonyms: ["fragile", "vulnerable", "brittle", "delicate"],
+      collocations: [
+        { pattern: "adv. + adj.", phrase: "remarkably resilient", zh: "極具韌性的" },
+        { pattern: "vb. + adj.", phrase: "prove resilient", zh: "展現出韌性" },
+        { pattern: "adj. + n.", phrase: "resilient economy", zh: "具抗壓力的經濟" },
+        { pattern: "adj. + n.", phrase: "resilient supply chain", zh: "具韌性的供應鏈" },
+        { pattern: "adv. + adj.", phrase: "psychologically resilient", zh: "心理素質強韌的" },
+        { pattern: "vb. + n.", phrase: "build resilient communities", zh: "建立具韌性的社區" }
+      ],
+      variations: [
+        { word: "resilience", pos: "n.", zh: "韌性；復原力" },
+        { word: "resiliency", pos: "n.", zh: "彈性；恢復力" },
+        { word: "resiliently", pos: "adv.", zh: "有韌性地" }
+      ],
+      sentences: [
+        {
+          en: "Despite facing severe economic headwinds, the local tech sector proved remarkably resilient.",
+          zh: "儘管面臨嚴峻的經濟逆風，當地科技產業仍展現出驚人的韌性。"
+        },
+        {
+          en: "Children are often more psychologically resilient than adults expect when adapting to a new school.",
+          zh: "在適應新學校時，孩子們的心理韌性往往比大人預期的還要強。"
+        },
+        {
+          en: "The running shoes feature a resilient foam sole designed to absorb heavy impact.",
+          zh: "這款跑鞋採用富有彈性的泡棉鞋底，專為吸收強烈衝擊而設計。"
+        }
+      ],
+      mcqs: [
+        {
+          question_en: "Which sentence uses 'resilient' most accurately in a business context?",
+          question_zh: "下列哪個句子在商業語境中最準確地使用了 resilient？",
+          options: [
+            "Our resilient supply chain quickly recovered after the port closure.",
+            "The glass vase was so resilient that it shattered instantly when touched.",
+            "She felt resilient to eat dinner because she was already full.",
+            "The outdated software became resilient and stopped functioning permanently."
+          ],
+          correctIndex: 0,
+          explanation_en: "'Resilient' means able to recover quickly from difficulties, making it ideal for describing a supply chain overcoming disruption.",
+          explanation_zh: "resilient 指「能迅速從困境中復原」，非常適合形容克服中斷危機的供應鏈。"
+        },
+        {
+          question_en: "Choose the most natural collocation: 'After the setback, the team ______.'",
+          question_zh: "選出最自然的搭配詞：After the setback, the team ______.",
+          options: [
+            "made resiliently",
+            "proved remarkably resilient",
+            "did resilient",
+            "spoke resiliently"
+          ],
+          correctIndex: 1,
+          explanation_en: "'Prove (remarkably) resilient' is a high-frequency, natural English collocation (vb. + adv. + adj.).",
+          explanation_zh: "「prove remarkably resilient（展現出驚人的韌性）」是最道地的英文搭配用法。"
+        },
+        {
+          question_en: "Which word is the closest ANTONYM (opposite) of 'resilient'?",
+          question_zh: "下列哪個單字是 resilient 最接近的反義詞？",
+          options: ["tenacious", "robust", "fragile", "adaptable"],
+          correctIndex: 2,
+          explanation_en: "'Fragile' means easily broken or damaged, which is the direct opposite of being resilient.",
+          explanation_zh: "fragile 意為「脆弱的、易碎的」，與 resilient（堅韌的）正好相反。"
+        }
+      ]
+    };
+
+    const QUICK_SUGGESTIONS = ["resilient", "ubiquitous", "meticulous", "ephemeral", "pragmatic", "eloquent"];
+
+    /**
+     * =========================================================================
+     * 4. STATE & LOCAL STORAGE
+     * =========================================================================
+     */
+    const STORAGE_KEY_SETTINGS = "lexisphere_settings_v2";
+    const STORAGE_KEY_LIBRARY = "lexisphere_library_v1";
+
+    let state = {
+      lang: "en",
+      activeProviderId: "builtin",
+      providers: JSON.parse(JSON.stringify(DEFAULT_PROVIDERS)),
+      currentEntry: SAMPLE_ENTRY,
+      quizAnswers: {},
+      bookmarks: [],
+      history: []
+    };
+
+    function loadStateFromStorage() {
+      try {
+        const savedSettings = JSON.parse(localStorage.getItem(STORAGE_KEY_SETTINGS) || "null");
+        if (savedSettings) {
+          state.activeProviderId = savedSettings.activeProviderId || "builtin";
+          if (savedSettings.providers) {
+            state.providers = { ...JSON.parse(JSON.stringify(DEFAULT_PROVIDERS)), ...savedSettings.providers };
+            state.providers.builtin = JSON.parse(JSON.stringify(DEFAULT_PROVIDERS.builtin));
+          }
+          if (savedSettings.lang) state.lang = savedSettings.lang;
+        }
+        const savedLib = JSON.parse(localStorage.getItem(STORAGE_KEY_LIBRARY) || "null");
+        if (savedLib) {
+          state.bookmarks = Array.isArray(savedLib.bookmarks) ? savedLib.bookmarks : [];
+          state.history = Array.isArray(savedLib.history) ? savedLib.history : [];
+        }
+      } catch (e) {
+        console.warn("Could not load local state:", e);
+      }
+    }
+
+    function saveSettingsToStorage() {
+      try {
+        localStorage.setItem(STORAGE_KEY_SETTINGS, JSON.stringify({
+          lang: state.lang,
+          activeProviderId: state.activeProviderId,
+          providers: state.providers
+        }));
+      } catch (e) { console.warn("Failed to save settings:", e); }
+    }
+
+    function saveLibraryToStorage() {
+      try {
+        localStorage.setItem(STORAGE_KEY_LIBRARY, JSON.stringify({
+          bookmarks: state.bookmarks,
+          history: state.history
+        }));
+      } catch (e) { console.warn("Failed to save library:", e); }
+    }
+
+    /**
+     * =========================================================================
+     * 5. UTILITIES
+     * =========================================================================
+     */
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.remove("hidden");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.add("hidden"), 2500);
+    }
+
+    function speakText(text, accent = "en-US", triggerBtn = null) {
+      try {
+        if (!("speechSynthesis" in window)) {
+          showToast("Speech playback is not supported in this browser.");
+          return;
+        }
+        window.speechSynthesis.cancel();
+        const utter = new SpeechSynthesisUtterance(text);
+        utter.lang = accent;
+        utter.rate = 0.94;
+        const voices = window.speechSynthesis.getVoices();
+        const match = voices.find(v => v.lang.toLowerCase().startsWith(accent.toLowerCase()));
+        if (match) utter.voice = match;
+        if (triggerBtn) {
+          triggerBtn.classList.add("ring-2", "ring-indigo-400");
+          utter.onend = () => triggerBtn.classList.remove("ring-2", "ring-indigo-400");
+          utter.onerror = () => triggerBtn.classList.remove("ring-2", "ring-indigo-400");
+        }
+        window.speechSynthesis.speak(utter);
+      } catch (e) { console.warn("Speech error:", e); }
+    }
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function highlightWordInSentence(sentence, word) {
+      if (!word) return escapeHtml(sentence);
+      const safeSentence = escapeHtml(sentence);
+      const escapedWord = word.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+      const regex = new RegExp(`\\b(${escapedWord}\\w*)\\b`, "gi");
+      return safeSentence.replace(regex, '<mark class="bg-purple-200/75 text-purple-950 font-semibold px-1 rounded">$1</mark>');
+    }
+
+    function copyTextToClipboard(text) {
+      const textarea = document.createElement("textarea");
+      textarea.value = text;
+      textarea.style.position = "fixed";
+      textarea.style.opacity = "0";
+      document.body.appendChild(textarea);
+      textarea.select();
+      try {
+        document.execCommand("copy");
+        showToast(I18N[state.lang].toastCopied);
+      } catch (err) { console.warn("Copy failed:", err); }
+      document.body.removeChild(textarea);
+    }
+
+    async function fetchWithBackoff(url, options, maxRetries = 3) {
+      let delay = 1000;
+      for (let attempt = 0; attempt <= maxRetries; attempt++) {
+        const response = await fetch(url, options);
+        if (response.ok) return response;
+        if ((response.status === 429 || response.status >= 500) && attempt < maxRetries) {
+          await new Promise(r => setTimeout(r, delay));
+          delay *= 2;
+          continue;
+        }
+        let errDetail = `HTTP ${response.status}`;
+        try {
+          const errJson = await response.json();
+          errDetail = errJson?.error?.message || errJson?.message || errDetail;
+        } catch (_) {}
+        throw new Error(errDetail);
+      }
+    }
+
+    function extractJsonFromText(rawText) {
+      let cleaned = String(rawText || "").trim();
+      const fenceMatch = cleaned.match(/```(?:json)?\s*([\s\S]*?)```/i);
+      if (fenceMatch) cleaned = fenceMatch[1].trim();
+      const firstBrace = cleaned.indexOf("{");
+      const lastBrace = cleaned.lastIndexOf("}");
+      if (firstBrace !== -1 && lastBrace !== -1) {
+        cleaned = cleaned.slice(firstBrace, lastBrace + 1);
+      }
+      return JSON.parse(cleaned);
+    }
+
+    /**
+     * =========================================================================
+     * 6. MULTI-PROVIDER AI DICTIONARY ENGINE
+     * =========================================================================
+     */
+    function buildDictionaryPrompt(word) {
+      return `You are an elite lexicographer and bilingual English-Traditional Chinese (繁體中文) educator.
+Analyze the English word or phrase: "${word}".
+
+Return ONLY a valid JSON object (no markdown fences, no extra commentary) with this exact structure:
+{
+  "word": "${word}",
+  "ipa": {
+    "uk": "/British IPA/",
+    "us": "/American IPA/"
+  },
+  "pos": ["primary part of speech", "optional secondary POS"],
+  "category": {
+    "domain": "e.g., Academic / Business / Daily Life / Science / Literature",
+    "cefr": "A1, A2, B1, B2, C1, or C2",
+    "register": "e.g., Formal, Neutral, Informal, Literary"
+  },
+  "definitions": [
+    {
+      "pos": "part of speech",
+      "en": "Clear, accurate English definition",
+      "zh": "準確自然的繁體中文解釋"
+    }
+  ],
+  "synonyms": ["5 to 6 accurate synonyms"],
+  "antonyms": ["3 to 5 accurate antonyms (or empty array if none apply)"],
+  "collocations": [
+    {
+      "pattern": "e.g., vb. + n. / adv. + vb. / adv. + adj. / adj. + n. / prep. + n.",
+      "phrase": "natural English collocation using the target word",
+      "zh": "繁體中文翻譯"
+    }
+  ],
+  "variations": [
+    {
+      "word": "word family form or inflection",
+      "pos": "n. / v. / adj. / adv.",
+      "zh": "繁體中文意思"
+    }
+  ],
+  "sentences": [
+    {
+      "en": "Rich, natural example sentence using the word.",
+      "zh": "流暢的繁體中文例句翻譯。"
+    }
+  ],
+  "mcqs": [
+    {
+      "question_en": "Multiple choice question testing understanding of the word in context, collocation, or nuance.",
+      "question_zh": "該題目的繁體中文翻譯",
+      "options": ["Option A", "Option B", "Option C", "Option D"],
+      "correctIndex": 0,
+      "explanation_en": "Clear explanation of why the answer is correct.",
+      "explanation_zh": "清楚的繁體中文解析。"
+    }
+  ]
+}
+
+Requirements:
+- Provide 2-3 definitions if the word has multiple common meanings.
+- Provide 6 high-value collocations labeled with grammatical patterns (vb.+n., adv.+vb., adv.+adj., adj.+n., etc.).
+- Provide 3-4 variations (word family forms).
+- Provide 3 natural sample sentences.
+- Provide EXACTLY 3 MCQs: Q1 testing meaning in context, Q2 testing collocation/usage, Q3 testing synonym/antonym or word variation. Randomize correctIndex (0, 1, 2, or 3) across the 3 questions.
+- ALL Chinese text MUST be Traditional Chinese (繁體中文).`;
+    }
+
+    async function queryDictionaryAPI(word) {
+      const provider = state.providers[state.activeProviderId] || state.providers.builtin;
+      const prompt = buildDictionaryPrompt(word);
+
+      // 1. BUILT-IN DEFAULT API (Gemini 3 Flash Preview — Runtime key injected automatically)
+      if (provider.format === "builtin") {
+        const apiKey = "";
+        const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+        const payload = {
+          contents: [{ parts: [{ text: prompt }] }],
+          generationConfig: { responseMimeType: "application/json", temperature: 0.3 }
+        };
+        const res = await fetchWithBackoff(apiUrl, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+        const data = await res.json();
+        const text = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+        if (!text) throw new Error("Empty response from built-in Gemini API.");
+        return extractJsonFromText(text);
+      }
+
+      if (!provider.apiKey || !provider.apiKey.trim()) {
+        throw new Error(I18N[state.lang].toastNeedKey);
+      }
+
+      // 2. GOOGLE GEMINI CUSTOM KEY
+      if (provider.format === "gemini") {
+        const modelName = (provider.model || "gemini-3.8-flash").trim();
+        let url = (provider.endpoint || "https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent")
+          .replace("{model}", encodeURIComponent(modelName));
+        url += (url.includes("?") ? "&" : "?") + `key=${encodeURIComponent(provider.apiKey.trim())}`;
+
+        const payload = {
+          contents: [{ parts: [{ text: prompt }] }],
+          generationConfig: { responseMimeType: "application/json", temperature: 0.3 }
+        };
+        const res = await fetchWithBackoff(url, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+        const data = await res.json();
+        const text = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+        if (!text) throw new Error("Empty response from Gemini API.");
+        return extractJsonFromText(text);
+      }
+
+      // 3. ANTHROPIC CLAUDE
+      if (provider.format === "anthropic") {
+        const url = provider.endpoint || "https://api.anthropic.com/v1/messages";
+        const payload = {
+          model: provider.model || "claude-3-5-sonnet-latest",
+          max_tokens: 2500,
+          messages: [{ role: "user", content: prompt }]
+        };
+        const res = await fetchWithBackoff(url, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "x-api-key": provider.apiKey.trim(),
+            "anthropic-version": "2023-06-01",
+            "anthropic-dangerous-direct-browser-access": "true"
+          },
+          body: JSON.stringify(payload)
+        });
+        const data = await res.json();
+        const text = data?.content?.[0]?.text;
+        if (!text) throw new Error("Empty response from Claude API.");
+        return extractJsonFromText(text);
+      }
+
+      // 4. OPENAI-COMPATIBLE (ChatGPT, DeepSeek, Qwen, Z.ai, Perplexity, OpenRouter, Custom)
+      const url = provider.endpoint;
+      const headers = {
+        "Content-Type": "application/json",
+        "Authorization": `Bearer ${provider.apiKey.trim()}`
+      };
+      if (provider.id === "openrouter" || url.includes("openrouter.ai")) {
+        headers["HTTP-Referer"] = window.location.origin || "https://lexisphere.app";
+        headers["X-Title"] = "LexiSphere Pro Dictionary";
+      }
+      const payload = {
+        model: provider.model,
+        temperature: 0.3,
+        messages: [
+          { role: "system", content: "You are a precise bilingual dictionary API. Output strictly valid JSON only." },
+          { role: "user", content: prompt }
+        ]
+      };
+      const res = await fetchWithBackoff(url, {
+        method: "POST",
+        headers,
+        body: JSON.stringify(payload)
+      });
+      const data = await res.json();
+      const text = data?.choices?.[0]?.message?.content;
+      if (!text) throw new Error(`Empty response from ${provider.name}.`);
+      return extractJsonFromText(text);
+    }
+
+    /**
+     * =========================================================================
+     * 7. RENDERING ENGINE
+     * =========================================================================
+     */
+    function applyUILanguage() {
+      const t = I18N[state.lang];
+      document.querySelectorAll("[data-i18n]").forEach(el => {
+        const key = el.getAttribute("data-i18n");
+        if (t[key]) el.textContent = t[key];
+      });
+      document.getElementById("searchInput").placeholder = t.searchPlaceholder;
+
+      // Update Segmented Language Switcher
+      const pillEn = document.getElementById("langPillEn");
+      const pillZh = document.getElementById("langPillZh");
+      if (state.lang === "en") {
+        pillEn.className = "px-1.5 sm:px-2.5 py-1 rounded-lg bg-white text-indigo-700 shadow-sm transition";
+        pillZh.className = "px-1.5 sm:px-2.5 py-1 rounded-lg text-slate-500 transition";
+      } else {
+        pillZh.className = "px-1.5 sm:px-2.5 py-1 rounded-lg bg-white text-indigo-700 shadow-sm transition";
+        pillEn.className = "px-1.5 sm:px-2.5 py-1 rounded-lg text-slate-500 transition";
+      }
+
+      updateActiveProviderBadge();
+      renderQuiz(state.currentEntry);
+    }
+
+    function updateActiveProviderBadge() {
+      const p = state.providers[state.activeProviderId] || state.providers.builtin;
+      const badge = document.getElementById("activeProviderBadge");
+      badge.textContent = p.id === "builtin"
+        ? (state.lang === "zh" ? "內建預設 Gemini" : "Built-in Gemini")
+        : `${p.name} · ${p.model}`;
+    }
+
+    function updateNavSavedBadge() {
+      const badge = document.getElementById("navSavedBadge");
+      if (state.bookmarks.length > 0) {
+        badge.textContent = state.bookmarks.length;
+        badge.classList.remove("hidden");
+      } else {
+        badge.classList.add("hidden");
+      }
+    }
+
+    function renderQuickChips() {
+      const wrap = document.getElementById("quickChips");
+      wrap.innerHTML = QUICK_SUGGESTIONS.map(w => `
+        <button type="button" data-word="${w}"
+          class="quick-word-btn px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-lg bg-indigo-50/90 hover:bg-indigo-100 border border-indigo-200/70 text-indigo-700 text-[10px] sm:text-xs font-semibold transition active:scale-95 shrink-0">
+          ${w}
+        </button>
+      `).join("");
+      wrap.querySelectorAll(".quick-word-btn").forEach(btn => {
+        btn.addEventListener("click", () => performLookup(btn.dataset.word));
+      });
+    }
+
+    function updateBookmarkButtonUI() {
+      const word = (state.currentEntry?.word || "").toLowerCase();
+      const isSaved = state.bookmarks.includes(word);
+      const icon = document.getElementById("bookmarkIcon");
+      const btn = document.getElementById("bookmarkWordBtn");
+      if (isSaved) {
+        icon.setAttribute("fill", "currentColor");
+        btn.classList.add("text-purple-600", "bg-purple-50", "border-purple-300");
+        btn.classList.remove("text-slate-500", "bg-white");
+      } else {
+        icon.setAttribute("fill", "none");
+        btn.classList.remove("text-purple-600", "bg-purple-50", "border-purple-300");
+        btn.classList.add("text-slate-500", "bg-white");
+      }
+      updateNavSavedBadge();
+    }
+
+    function renderEntry(entry) {
+      state.currentEntry = entry;
+      state.quizAnswers = {};
+
+      // 1. Headword & IPA
+      document.getElementById("resWord").textContent = entry.word || "";
+      document.getElementById("resIpaUk").textContent = entry.ipa?.uk || "—";
+      document.getElementById("resIpaUs").textContent = entry.ipa?.us || "—";
+
+      // 2. POS
+      const posList = Array.isArray(entry.pos) ? entry.pos : [entry.pos || "word"];
+      document.getElementById("resPosList").innerHTML = posList.map(p => `
+        <span class="px-2 py-0.5 rounded-md bg-gradient-to-r from-sky-100/90 to-purple-100/90 border border-indigo-200/70 text-indigo-800 text-[9.5px] sm:text-xs font-bold italic">
+          ${escapeHtml(p)}
+        </span>
+      `).join("");
+
+      // 9. Category
+      document.getElementById("resCatCefr").textContent = entry.category?.cefr || "B2";
+      document.getElementById("resCatDomain").textContent = entry.category?.domain || "General";
+      document.getElementById("resCatRegister").textContent = entry.category?.register || "Neutral";
+
+      // 3. Definitions (EN / ZH)
+      const defs = Array.isArray(entry.definitions) ? entry.definitions : [];
+      document.getElementById("resDefinitions").innerHTML = defs.map((d, idx) => `
+        <div class="p-2.5 sm:p-4 rounded-xl bg-gradient-to-r from-sky-50/60 via-white to-purple-50/50 border border-indigo-100/90 hover:border-indigo-200 transition">
+          <div class="flex items-start gap-2 sm:gap-3">
+            <span class="w-4 h-4 sm:w-5 sm:h-5 rounded-md bg-gradient-to-br from-sky-500 to-indigo-600 text-white text-[9.5px] sm:text-xs font-bold flex items-center justify-center shrink-0 mt-0.5 shadow-sm">${idx + 1}</span>
+            <div class="min-w-0 flex-1">
+              <div class="leading-snug">
+                ${d.pos ? `<span class="text-[9.5px] sm:text-xs font-bold italic text-purple-600 mr-1.5">${escapeHtml(d.pos)}</span>` : ""}
+                <span class="text-[11.5px] sm:text-sm font-semibold text-slate-900">${escapeHtml(d.en)}</span>
+              </div>
+              <p class="text-[11px] sm:text-sm text-indigo-950/80 font-medium mt-1 leading-snug">${escapeHtml(d.zh)}</p>
+            </div>
+          </div>
+        </div>
+      `).join("");
+
+      // 4. Synonyms
+      const syns = Array.isArray(entry.synonyms) ? entry.synonyms : [];
+      document.getElementById("resSynonyms").innerHTML = syns.length
+        ? syns.map(s => `
+            <button type="button" data-lookup="${escapeHtml(s)}"
+              class="chip-lookup px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-lg bg-sky-50/90 hover:bg-sky-100 border border-sky-200/80 text-sky-900 text-[10.5px] sm:text-xs font-semibold transition hover:-translate-y-0.5 active:scale-95">
+              ${escapeHtml(s)}
+            </button>`).join("")
+        : `<span class="text-[11px] text-slate-400">—</span>`;
+
+      // 5. Antonyms
+      const ants = Array.isArray(entry.antonyms) ? entry.antonyms : [];
+      document.getElementById("resAntonyms").innerHTML = ants.length
+        ? ants.map(a => `
+            <button type="button" data-lookup="${escapeHtml(a)}"
+              class="chip-lookup px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-lg bg-rose-50/90 hover:bg-rose-100 border border-rose-200/80 text-rose-800 text-[10.5px] sm:text-xs font-semibold transition hover:-translate-y-0.5 active:scale-95">
+              ${escapeHtml(a)}
+            </button>`).join("")
+        : `<span class="text-[11px] text-slate-400">—</span>`;
+
+      // 7. Variations
+      const vars = Array.isArray(entry.variations) ? entry.variations : [];
+      document.getElementById("resVariations").innerHTML = vars.length
+        ? vars.map(v => `
+            <button type="button" data-lookup="${escapeHtml(v.word)}"
+              class="chip-lookup w-full text-left p-2 sm:p-2.5 rounded-xl bg-purple-50/65 hover:bg-purple-100/80 border border-purple-200/70 transition hover:-translate-y-0.5 active:scale-[0.99]">
+              <div class="flex items-center justify-between gap-1.5">
+                <span class="text-[11px] sm:text-sm font-bold text-purple-950 truncate">${escapeHtml(v.word)}</span>
+                <span class="text-[8.5px] sm:text-[10px] font-bold italic px-1.5 py-0.5 rounded bg-white text-purple-700 border border-purple-200 shrink-0">${escapeHtml(v.pos)}</span>
+              </div>
+              <p class="text-[10px] sm:text-xs text-slate-600 mt-0.5 truncate">${escapeHtml(v.zh)}</p>
+            </button>`).join("")
+        : `<span class="text-[11px] text-slate-400">—</span>`;
+
+      document.querySelectorAll(".chip-lookup").forEach(btn => {
+        btn.addEventListener("click", () => performLookup(btn.dataset.lookup));
+      });
+
+      // 6. Collocations
+      const cols = Array.isArray(entry.collocations) ? entry.collocations : [];
+      document.getElementById("resCollocations").innerHTML = cols.map(c => `
+        <div class="group p-2 sm:p-3 rounded-xl bg-gradient-to-br from-white to-indigo-50/65 border border-indigo-100/90 hover:border-indigo-300 transition flex flex-col justify-between">
+          <div class="flex items-center justify-between gap-1 mb-1">
+            <span class="inline-block px-1.5 py-0.5 rounded bg-indigo-100/80 text-indigo-800 text-[8.5px] sm:text-[10px] font-bold font-mono truncate">
+              ${escapeHtml(c.pattern)}
+            </span>
+            <button type="button" data-speak="${escapeHtml(c.phrase)}"
+              class="speak-sent-btn p-1 rounded-md text-indigo-400 hover:text-indigo-700 hover:bg-indigo-100/70 transition shrink-0" title="Listen">
+              <svg class="w-3 h-3 sm:w-3.5 sm:h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" />
+              </svg>
+            </button>
+          </div>
+          <p class="text-[11px] sm:text-sm font-bold text-slate-900 leading-snug">${escapeHtml(c.phrase)}</p>
+          <p class="text-[10px] sm:text-xs text-slate-500 mt-0.5 leading-snug">${escapeHtml(c.zh)}</p>
+        </div>
+      `).join("");
+
+      // 8. Sample Sentences
+      const sents = Array.isArray(entry.sentences) ? entry.sentences : [];
+      document.getElementById("resSentences").innerHTML = sents.map(s => `
+        <div class="p-2.5 sm:p-3.5 rounded-xl bg-white/90 border border-sky-100/90 border-l-[3px] border-l-sky-500 flex items-start justify-between gap-2.5 shadow-sm">
+          <div class="min-w-0">
+            <p class="text-[11.5px] sm:text-sm text-slate-800 leading-relaxed">${highlightWordInSentence(s.en, entry.word)}</p>
+            <p class="text-[10.5px] sm:text-xs text-slate-500 mt-1 leading-snug">${escapeHtml(s.zh)}</p>
+          </div>
+          <button type="button" data-speak="${escapeHtml(s.en)}"
+            class="speak-sent-btn p-1.5 rounded-lg bg-sky-50 hover:bg-sky-100 border border-sky-200/80 text-sky-600 shrink-0 transition active:scale-95"
+            title="Listen">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" />
+            </svg>
+          </button>
+        </div>
+      `).join("");
+
+      document.querySelectorAll(".speak-sent-btn").forEach(btn => {
+        btn.addEventListener("click", () => speakText(btn.dataset.speak, "en-US", btn));
+      });
+
+      renderQuiz(entry);
+      updateBookmarkButtonUI();
+    }
+
+    function renderQuiz(entry) {
+      const mcqs = Array.isArray(entry?.mcqs) ? entry.mcqs.slice(0, 3) : [];
+      const container = document.getElementById("resMcqList");
+      const letters = ["A", "B", "C", "D"];
+
+      let answeredCount = 0;
+      let score = 0;
+      mcqs.forEach((q, qi) => {
+        if (state.quizAnswers[qi] !== undefined) {
+          answeredCount++;
+          if (state.quizAnswers[qi] === q.correctIndex) score++;
+        }
+      });
+
+      document.getElementById("quizScoreBadge").textContent = `${score} / ${mcqs.length}`;
+      const pct = mcqs.length ? Math.round((answeredCount / mcqs.length) * 100) : 0;
+      document.getElementById("quizProgressBar").style.width = `${pct}%`;
+
+      const summaryBanner = document.getElementById("quizSummaryBanner");
+      const summaryText = document.getElementById("quizSummaryText");
+      if (mcqs.length > 0 && answeredCount === mcqs.length) {
+        const t = I18N[state.lang];
+        summaryText.textContent = score === mcqs.length ? t.quizPerfect : (score >= 2 ? t.quizGood : t.quizKeepGoing);
+        summaryBanner.classList.remove("hidden");
+      } else {
+        summaryBanner.classList.add("hidden");
+      }
+
+      container.innerHTML = mcqs.map((q, qi) => {
+        const chosen = state.quizAnswers[qi];
+        const isAnswered = chosen !== undefined;
+        const isCorrect = chosen === q.correctIndex;
+
+        const optionsHtml = (q.options || []).map((opt, oi) => {
+          let cls = "bg-white hover:bg-indigo-50/80 border-slate-200/90 text-slate-800 hover:border-indigo-300";
+          let badgeCls = "bg-indigo-50 text-indigo-700 border border-indigo-200/70";
+          if (isAnswered) {
+            if (oi === q.correctIndex) {
+              cls = "bg-emerald-50 border-emerald-400 text-emerald-950 ring-1 ring-emerald-300";
+              badgeCls = "bg-emerald-500 text-white border-emerald-500";
+            } else if (oi === chosen && chosen !== q.correctIndex) {
+              cls = "bg-rose-50 border-rose-400 text-rose-950";
+              badgeCls = "bg-rose-500 text-white border-rose-500";
+            } else {
+              cls = "bg-white/60 border-slate-200/60 text-slate-400";
+              badgeCls = "bg-slate-100 text-slate-400 border-slate-200";
+            }
+          }
+          return `
+            <button type="button" data-qi="${qi}" data-oi="${oi}" ${isAnswered ? "disabled" : ""}
+              class="mcq-opt-btn w-full text-left px-2.5 py-2 sm:px-3.5 sm:py-2.5 rounded-xl border text-[11px] sm:text-sm font-medium flex items-start gap-2 transition active:scale-[0.99] ${cls}">
+              <span class="w-4 h-4 sm:w-5 sm:h-5 rounded-md text-[9.5px] sm:text-xs font-extrabold flex items-center justify-center shrink-0 mt-0.5 ${badgeCls}">
+                ${letters[oi] || oi + 1}
+              </span>
+              <span class="leading-snug">${escapeHtml(opt)}</span>
+            </button>
+          `;
+        }).join("");
+
+        const feedbackHtml = isAnswered ? `
+          <div class="mt-2.5 p-2.5 sm:p-3 rounded-xl text-[10.5px] sm:text-xs ${isCorrect ? "bg-emerald-50 border border-emerald-200 text-emerald-950" : "bg-rose-50 border border-rose-200 text-rose-950"}">
+            <p class="font-extrabold">${isCorrect ? "✅ " + I18N[state.lang].correctMsg : "❌ " + I18N[state.lang].wrongMsg}</p>
+            <p class="mt-0.5 leading-snug">${escapeHtml(q.explanation_en)}</p>
+            ${q.explanation_zh ? `<p class="mt-0.5 opacity-90 leading-snug">${escapeHtml(q.explanation_zh)}</p>` : ""}
+          </div>
+        ` : "";
+
+        return `
+          <div class="p-2.5 sm:p-4 rounded-xl bg-white/90 border border-indigo-100 shadow-sm">
+            <div class="mb-2 sm:mb-3">
+              <p class="text-[11.5px] sm:text-sm font-bold text-slate-900 leading-snug">
+                <span class="inline-block px-1.5 py-0.5 rounded-md bg-indigo-100 text-indigo-700 text-[10px] sm:text-xs font-extrabold mr-1.5">Q${qi + 1}</span>${escapeHtml(q.question_en)}
+              </p>
+              ${q.question_zh ? `<p class="text-[10px] sm:text-xs text-slate-500 mt-1">${escapeHtml(q.question_zh)}</p>` : ""}
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 sm:gap-2">
+              ${optionsHtml}
+            </div>
+            ${feedbackHtml}
+          </div>
+        `;
+      }).join("");
+
+      container.querySelectorAll(".mcq-opt-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const qi = Number(btn.dataset.qi);
+          const oi = Number(btn.dataset.oi);
+          if (state.quizAnswers[qi] !== undefined) return;
+          state.quizAnswers[qi] = oi;
+          renderQuiz(state.currentEntry);
+        });
+      });
+    }
+
+    /**
+     * =========================================================================
+     * 8. LOOKUP WORKFLOW
+     * =========================================================================
+     */
+    async function performLookup(rawWord) {
+      const word = String(rawWord || "").trim();
+      if (!word) return;
+
+      const input = document.getElementById("searchInput");
+      input.value = word;
+      document.getElementById("clearSearchBtn").classList.remove("hidden");
+      document.getElementById("shortcutHint").classList.add("sm:hidden");
+      document.getElementById("errorBanner").classList.add("hidden");
+      document.getElementById("resultContainer").classList.add("hidden");
+      document.getElementById("loadingSkeleton").classList.remove("hidden");
+
+      const provider = state.providers[state.activeProviderId] || state.providers.builtin;
+      document.getElementById("loadingStatusText").textContent =
+        `${I18N[state.lang].loadingText} ${provider.name} (${provider.model})...`;
+
+      try {
+        const entry = await queryDictionaryAPI(word);
+        if (!entry || !entry.word) throw new Error("Invalid dictionary response format.");
+        renderEntry(entry);
+
+        const norm = entry.word.toLowerCase();
+        state.history = [norm, ...state.history.filter(w => w !== norm)].slice(0, 20);
+        saveLibraryToStorage();
+
+        document.getElementById("loadingSkeleton").classList.add("hidden");
+        document.getElementById("resultContainer").classList.remove("hidden");
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      } catch (err) {
+        document.getElementById("loadingSkeleton").classList.add("hidden");
+        document.getElementById("resultContainer").classList.remove("hidden");
+        document.getElementById("errorMessage").textContent = err.message || "Unable to fetch dictionary entry.";
+        document.getElementById("errorBanner").classList.remove("hidden");
+      }
+    }
+
+    /**
+     * =========================================================================
+     * 9. API STUDIO & LIBRARY MODALS
+     * =========================================================================
+     */
+    let draftProviders = {};
+    let draftActiveId = "builtin";
+
+    function openSettingsModal() {
+      draftProviders = JSON.parse(JSON.stringify(state.providers));
+      draftActiveId = state.activeProviderId;
+      renderProviderChipGrid();
+      loadProviderFields(draftActiveId);
+      document.getElementById("settingsModal").classList.remove("hidden");
+    }
+
+    function renderProviderChipGrid() {
+      const grid = document.getElementById("providerChipGrid");
+      grid.innerHTML = Object.values(draftProviders).map(p => {
+        const isSelected = p.id === draftActiveId;
+        const hasKey = p.id === "builtin" || (p.apiKey && p.apiKey.trim().length > 0);
+        return `
+          <button type="button" data-pid="${escapeHtml(p.id)}"
+            class="provider-tile text-left px-2.5 py-2 rounded-xl border transition flex items-center justify-between gap-1.5 ${
+              isSelected
+                ? "bg-gradient-to-r from-sky-50 via-indigo-50 to-purple-50 border-indigo-500 ring-2 ring-indigo-500/20 text-indigo-950"
+                : "bg-white hover:bg-slate-50 border-slate-200 text-slate-700"
+            }">
+            <div class="min-w-0">
+              <p class="text-[11px] sm:text-xs font-bold truncate">${escapeHtml(p.name)}</p>
+              <p class="text-[9px] sm:text-[10px] font-mono text-slate-400 truncate">${escapeHtml(p.model)}</p>
+            </div>
+            <span class="w-2 h-2 rounded-full shrink-0 ${
+              p.id === "builtin" ? "bg-sky-500" : (hasKey ? "bg-emerald-500" : "bg-slate-300")
+            }"></span>
+          </button>
+        `;
+      }).join("");
+
+      grid.querySelectorAll(".provider-tile").forEach(btn => {
+        btn.addEventListener("click", () => {
+          saveCurrentFieldEditsToDraft();
+          draftActiveId = btn.dataset.pid;
+          renderProviderChipGrid();
+          loadProviderFields(draftActiveId);
+        });
+      });
+    }
+
+    function saveCurrentFieldEditsToDraft() {
+      const p = draftProviders[draftActiveId];
+      if (!p || p.id === "builtin") return;
+      if (p.isCustom) {
+        p.name = document.getElementById("cfgBrandName").value.trim() || "Custom AI";
+        p.format = document.getElementById("cfgApiFormat").value;
+      }
+      p.endpoint = document.getElementById("cfgEndpoint").value.trim();
+      p.model = document.getElementById("cfgModel").value.trim();
+      p.apiKey = document.getElementById("cfgApiKey").value.trim();
+    }
+
+    function loadProviderFields(providerId) {
+      draftActiveId = providerId;
+      const p = draftProviders[providerId] || draftProviders.builtin;
+      const isBuiltin = p.id === "builtin";
+
+      document.getElementById("builtinInfoBox").classList.toggle("hidden", !isBuiltin);
+      document.getElementById("providerConfigFields").classList.toggle("hidden", isBuiltin);
+
+      if (!isBuiltin) {
+        document.getElementById("customBrandNameWrap").classList.toggle("hidden", !p.isCustom);
+        document.getElementById("customFormatWrap").classList.toggle("hidden", !p.isCustom);
+        document.getElementById("deleteCustomBrandWrap").classList.toggle("hidden", !p.isCustom);
+
+        document.getElementById("cfgBrandName").value = p.name || "";
+        document.getElementById("cfgApiFormat").value = p.format || "openai";
+        document.getElementById("cfgEndpoint").value = p.endpoint || "";
+        document.getElementById("cfgModel").value = p.model || "";
+        document.getElementById("cfgApiKey").value = p.apiKey || "";
+        document.getElementById("cfgApiKey").type = "password";
+        document.getElementById("toggleKeyVisBtn").textContent = "Show";
+      }
+    }
+
+    function renderLibraryModal() {
+      const savedEl = document.getElementById("savedList");
+      const histEl = document.getElementById("historyList");
+      document.getElementById("savedCount").textContent = state.bookmarks.length;
+
+      savedEl.innerHTML = state.bookmarks.length
+        ? state.bookmarks.map(w => `
+            <button type="button" data-libword="${escapeHtml(w)}"
+              class="lib-word-btn px-2.5 py-1 rounded-xl bg-purple-50 hover:bg-purple-100 border border-purple-200 text-purple-800 text-xs font-semibold transition">
+              ${escapeHtml(w)}
+            </button>`).join("")
+        : `<p class="text-slate-400 text-xs">${I18N[state.lang].emptyList}</p>`;
+
+      histEl.innerHTML = state.history.length
+        ? state.history.map(w => `
+            <button type="button" data-libword="${escapeHtml(w)}"
+              class="lib-word-btn px-2.5 py-1 rounded-xl bg-sky-50 hover:bg-sky-100 border border-sky-200 text-sky-800 text-xs font-semibold transition">
+              ${escapeHtml(w)}
+            </button>`).join("")
+        : `<p class="text-slate-400 text-xs">${I18N[state.lang].emptyList}</p>`;
+
+      document.querySelectorAll(".lib-word-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          document.getElementById("libraryModal").classList.add("hidden");
+          performLookup(btn.dataset.libword);
+        });
+      });
+    }
+
+    /**
+     * =========================================================================
+     * 10. EVENT BINDING & BOOTSTRAP
+     * =========================================================================
+     */
+    function bindEvents() {
+      const searchInput = document.getElementById("searchInput");
+      const clearBtn = document.getElementById("clearSearchBtn");
+      const shortcutHint = document.getElementById("shortcutHint");
+
+      document.getElementById("searchForm").addEventListener("submit", e => {
+        e.preventDefault();
+        performLookup(searchInput.value);
+      });
+
+      searchInput.addEventListener("input", () => {
+        const hasVal = Boolean(searchInput.value);
+        clearBtn.classList.toggle("hidden", !hasVal);
+        shortcutHint.classList.toggle("sm:hidden", hasVal);
+      });
+
+      clearBtn.addEventListener("click", () => {
+        searchInput.value = "";
+        clearBtn.classList.add("hidden");
+        shortcutHint.classList.remove("sm:hidden");
+        searchInput.focus();
+      });
+
+      // Keyboard Shortcuts
+      document.addEventListener("keydown", e => {
+        if (e.key === "/" && document.activeElement.tagName !== "INPUT" && document.activeElement.tagName !== "SELECT") {
+          e.preventDefault();
+          searchInput.focus();
+        } else if (e.key === "Escape") {
+          document.getElementById("settingsModal").classList.add("hidden");
+          document.getElementById("libraryModal").classList.add("hidden");
+        }
+      });
+
+      // 1-Click EN <-> 繁中 Switcher
+      document.getElementById("langToggleBtn").addEventListener("click", () => {
+        state.lang = state.lang === "en" ? "zh" : "en";
+        saveSettingsToStorage();
+        applyUILanguage();
+      });
+
+      // UK & US Audio
+      document.getElementById("speakUkBtn").addEventListener("click", e => {
+        speakText(state.currentEntry?.word || "", "en-GB", e.currentTarget);
+      });
+      document.getElementById("speakUsBtn").addEventListener("click", e => {
+        speakText(state.currentEntry?.word || "", "en-US", e.currentTarget);
+      });
+
+      // Bookmark & Copy
+      document.getElementById("bookmarkWordBtn").addEventListener("click", () => {
+        const w = (state.currentEntry?.word || "").toLowerCase();
+        if (!w) return;
+        if (state.bookmarks.includes(w)) {
+          state.bookmarks = state.bookmarks.filter(item => item !== w);
+          showToast(I18N[state.lang].toastUnbookmarked);
+        } else {
+          state.bookmarks.unshift(w);
+          showToast(I18N[state.lang].toastBookmarked);
+        }
+        saveLibraryToStorage();
+        updateBookmarkButtonUI();
+      });
+
+      document.getElementById("copyEntryBtn").addEventListener("click", () => {
+        const e = state.currentEntry;
+        if (!e) return;
+        const summary = [
+          `${e.word} (UK: ${e.ipa?.uk || ""} | US: ${e.ipa?.us || ""}) [${(e.pos || []).join(", ")}]`,
+          `Category: ${e.category?.cefr || ""} | ${e.category?.domain || ""}`,
+          `Definitions:`,
+          ...(e.definitions || []).map((d, i) => `  ${i + 1}. ${d.en} / ${d.zh}`),
+          `Synonyms: ${(e.synonyms || []).join(", ")}`,
+          `Antonyms: ${(e.antonyms || []).join(", ")}`,
+          `Collocations: ${(e.collocations || []).map(c => `${c.phrase} (${c.pattern})`).join("; ")}`
+        ].join("\n");
+        copyTextToClipboard(summary);
+      });
+
+      // Quiz Reset
+      const resetQuiz = () => {
+        state.quizAnswers = {};
+        renderQuiz(state.currentEntry);
+      };
+      document.getElementById("resetQuizBtn").addEventListener("click", resetQuiz);
+      document.getElementById("quizRetryInlineBtn").addEventListener("click", resetQuiz);
+
+      // Dismiss Error
+      document.getElementById("dismissErrorBtn").addEventListener("click", () => {
+        document.getElementById("errorBanner").classList.add("hidden");
+      });
+
+      // Library Modal
+      document.getElementById("openLibraryBtn").addEventListener("click", () => {
+        renderLibraryModal();
+        document.getElementById("libraryModal").classList.remove("hidden");
+      });
+      document.getElementById("closeLibraryBtn").addEventListener("click", () => {
+        document.getElementById("libraryModal").classList.add("hidden");
+      });
+      document.getElementById("clearHistoryBtn").addEventListener("click", () => {
+        state.history = [];
+        saveLibraryToStorage();
+        renderLibraryModal();
+      });
+
+      // Settings Studio Modal
+      document.getElementById("openSettingsBtn").addEventListener("click", openSettingsModal);
+      document.getElementById("providerQuickBadgeBtn").addEventListener("click", openSettingsModal);
+      const closeSettings = () => document.getElementById("settingsModal").classList.add("hidden");
+      document.getElementById("closeSettingsBtn").addEventListener("click", closeSettings);
+      document.getElementById("cancelSettingsBtn").addEventListener("click", closeSettings);
+
+      document.getElementById("toggleKeyVisBtn").addEventListener("click", () => {
+        const inp = document.getElementById("cfgApiKey");
+        const btn = document.getElementById("toggleKeyVisBtn");
+        if (inp.type === "password") {
+          inp.type = "text";
+          btn.textContent = "Hide";
+        } else {
+          inp.type = "password";
+          btn.textContent = "Show";
+        }
+      });
+
+      document.getElementById("addCustomBrandBtn").addEventListener("click", () => {
+        saveCurrentFieldEditsToDraft();
+        const customId = "custom_" + Date.now();
+        draftProviders[customId] = {
+          id: customId,
+          name: "My Custom AI",
+          format: "openai",
+          endpoint: "https://api.example.com/v1/chat/completions",
+          model: "custom-model",
+          apiKey: "",
+          isCustom: true
+        };
+        draftActiveId = customId;
+        renderProviderChipGrid();
+        loadProviderFields(customId);
+      });
+
+      document.getElementById("deleteCustomBrandBtn").addEventListener("click", () => {
+        if (draftProviders[draftActiveId]?.isCustom) {
+          delete draftProviders[draftActiveId];
+          draftActiveId = "builtin";
+          renderProviderChipGrid();
+          loadProviderFields("builtin");
+        }
+      });
+
+      document.getElementById("restoreBuiltinBtn").addEventListener("click", () => {
+        draftActiveId = "builtin";
+        renderProviderChipGrid();
+        loadProviderFields("builtin");
+      });
+
+      document.getElementById("saveSettingsBtn").addEventListener("click", () => {
+        saveCurrentFieldEditsToDraft();
+        state.providers = JSON.parse(JSON.stringify(draftProviders));
+        state.activeProviderId = draftActiveId;
+        saveSettingsToStorage();
+        updateActiveProviderBadge();
+        closeSettings();
+        showToast(I18N[state.lang].toastSaved);
+      });
+
+      // Close modals on backdrop click
+      ["settingsModal", "libraryModal"].forEach(id => {
+        document.getElementById(id).addEventListener("click", e => {
+          if (e.target.id === id) e.target.classList.add("hidden");
+        });
+      });
+    }
+
+    window.addEventListener("DOMContentLoaded", () => {
+      loadStateFromStorage();
+      bindEvents();
+      renderQuickChips();
+      applyUILanguage();
+      renderEntry(SAMPLE_ENTRY);
+    });
+  </script>
+</body>
+</html>
