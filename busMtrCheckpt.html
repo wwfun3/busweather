@@ -1,0 +1,733 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-HK">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>香港港鐵及九巴優惠站總覽</title>
+    <style>
+        :root {
+            --primary: #1e3a8a;
+            --primary-light: #2563eb;
+            --primary-dark: #172554;
+            --primary-bg: #eff6ff;
+            --primary-bg-soft: #dbeafe;
+            --accent: #0284c7;
+            --accent-green: #059669;
+            --surface: #ffffff;
+            --text: #0f172a;
+            --text-muted: #64748b;
+            --border: #e2e8f0;
+            --shadow: 0 4px 6px -1px rgb(30 58 138 / 0.08), 0 2px 4px -2px rgb(30 58 138 / 0.05);
+            --shadow-lg: 0 10px 18px -3px rgb(30 58 138 / 0.12), 0 4px 6px -4px rgb(30 58 138 / 0.06);
+            --radius: 12px;
+            --radius-sm: 8px;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang HK", "Microsoft JhengHei", sans-serif;
+            background: linear-gradient(165deg, #f1f5f9 0%, #e2e8f0 100%);
+            color: var(--text);
+            min-height: 100vh;
+            line-height: 1.5;
+        }
+        .container { max-width: 1600px; margin: 0 auto; padding: 1.5rem 1.25rem 3rem; }
+        header {
+            background: linear-gradient(135deg, var(--primary-dark) 0%, #1e40af 55%, #2563eb 100%);
+            color: white; padding: 1.75rem 1.5rem; border-radius: var(--radius);
+            box-shadow: var(--shadow-lg); margin-bottom: 1.5rem; position: relative; overflow: hidden;
+        }
+        header::after {
+            content: ""; position: absolute; top: -40%; right: -10%; width: 320px; height: 320px;
+            background: radial-gradient(circle, rgba(255,255,255,0.14) 0%, transparent 70%); border-radius: 50%; pointer-events: none;
+        }
+        header h1 { font-size: clamp(1.35rem, 2.5vw, 1.85rem); font-weight: 700; letter-spacing: -0.02em; margin-bottom: 0.35rem; position: relative; }
+        header p { font-size: 0.92rem; opacity: 0.92; position: relative; max-width: 1050px; }
+        
+        .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 0.9rem; margin-bottom: 1.25rem; }
+        .kpi-card { background: var(--surface); padding: 1rem 1.25rem; border-radius: var(--radius); box-shadow: var(--shadow); border: 1px solid rgba(30,58,138,0.08); display: flex; align-items: center; gap: 1rem; }
+        .kpi-icon { width: 44px; height: 44px; border-radius: 10px; background: var(--primary-bg); color: var(--primary); display: flex; align-items: center; justify-content: center; font-size: 1.25rem; flex-shrink: 0; }
+        .kpi-label { font-size: 0.78rem; color: var(--text-muted); font-weight: 600; text-transform: uppercase; }
+        .kpi-val { font-size: 1.35rem; font-weight: 700; color: var(--primary-dark); line-height: 1.15; }
+
+        .controls { background: var(--surface); border-radius: var(--radius); padding: 1.25rem 1.5rem; box-shadow: var(--shadow); margin-bottom: 1.25rem; border: 1px solid rgba(30,58,138,0.1); }
+        .controls-grid { display: grid; grid-template-columns: 1fr; gap: 0.9rem; }
+        .controls-filters { display: contents; }
+        @media (min-width: 1200px) { .controls-grid { grid-template-columns: 1.9fr 0.8fr 1.05fr 0.85fr 1.1fr auto; align-items: end; } }
+        @media (min-width: 768px) and (max-width: 1199px) { .controls-grid { grid-template-columns: 1fr 1fr 1fr; align-items: end; } }
+        .sort-control { display: flex; gap: 0.4rem; align-items: stretch; width: 100%; flex-wrap: nowrap; }
+        .sort-control select { flex: 1 1 auto; min-width: 0; width: auto; }
+        .sort-dir-btn { flex: 0 0 42px; width: 42px; padding: 0.58rem 0; display: inline-flex; align-items: center; justify-content: center; background: var(--primary-bg-soft); color: var(--primary-dark); border: none; border-radius: var(--radius-sm); font-size: 0.85rem; font-weight: 700; cursor: pointer; transition: all 0.15s ease; white-space: nowrap; }
+        .sort-dir-btn:hover { background: #bfdbfe; color: #1e3a8a; }
+        .sort-dir-btn:active { transform: scale(0.96); }
+        
+        .form-group { display: flex; flex-direction: column; gap: 0.3rem; }
+        .form-group label { font-size: 0.76rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: var(--text-muted); }
+        input[type="search"], select { padding: 0.58rem 0.8rem; border: 1px solid var(--border); border-radius: var(--radius-sm); font-size: 0.9rem; background: #fff; color: var(--text); transition: border-color 0.2s, box-shadow 0.2s; width: 100%; }
+        input[type="search"]:focus, select:focus { outline: none; border-color: var(--primary-light); box-shadow: 0 0 0 3px rgba(59,130,246,0.2); }
+        
+        .btn { display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem; padding: 0.58rem 1rem; border: none; border-radius: var(--radius-sm); font-size: 0.85rem; font-weight: 600; cursor: pointer; transition: all 0.15s ease; white-space: nowrap; }
+        .btn-primary { background: var(--primary); color: white; }
+        .btn-primary:hover { background: var(--primary-dark); box-shadow: 0 4px 12px rgba(23,37,84,0.25); }
+        .btn-secondary { background: var(--primary-bg-soft); color: var(--primary-dark); }
+        .btn-secondary:hover { background: #bfdbfe; color: #1e3a8a; }
+        .btn:active { transform: scale(0.98); }
+        .uni-pill { display: inline-block; background: #eff6ff; color: #1e40af; border: 1px solid #bfdbfe; padding: 0.2rem 0.6rem; border-radius: 6px; font-weight: 700; font-size: 0.82rem; white-space: nowrap; }
+        .cat-pill { display: inline-block; padding: 0.2rem 0.55rem; border-radius: 6px; font-weight: 700; font-size: 0.78rem; white-space: nowrap; }
+        .cat-mtr { background: #fef2f2; color: #b91c1c; border: 1px solid #fecaca; }
+        .cat-kmb-uni { background: #fffbeb; color: #b45309; border: 1px solid #fde68a; }
+        .cat-kmb { background: #f0fdf4; color: #15803d; border: 1px solid #bbf7d0; }
+        .discount-badge { font-weight: 700; color: var(--primary-dark); }
+        .hours-cell { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 0.82rem; white-space: pre-line; line-height: 1.35; color: #1e293b; }
+        .hours-multi { font-size: 0.76rem; color: #0f172a; line-height: 1.3; }
+        .weekend-cell { background-color: #fafaf9; }
+        .remark-text { font-size: 0.8rem; color: #475569; line-height: 1.4; max-width: 280px; }
+        .link-pill { display: inline-flex; align-items: center; gap: 0.25rem; background: #f0fdf4; color: #15803d; border: 1px solid #bbf7d0; padding: 0.2rem 0.55rem; border-radius: 6px; font-weight: 600; font-size: 0.76rem; text-decoration: none; transition: background 0.15s; }
+        .link-pill:hover { background: #dcfce7; text-decoration: underline; }
+
+        .table-card { background: var(--surface); border-radius: var(--radius); box-shadow: var(--shadow); border: 1px solid rgba(30,58,138,0.1); overflow: hidden; }
+        .table-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+        table { width: 100%; border-collapse: collapse; font-size: 0.85rem; min-width: 1250px; }
+        thead { background: linear-gradient(90deg, var(--primary-dark), #1e40af); color: white; position: sticky; top: 0; z-index: 10; }
+        th { padding: 0.85rem 0.75rem; text-align: left; font-weight: 600; font-size: 0.77rem; letter-spacing: 0.02em; white-space: nowrap; cursor: pointer; user-select: none; transition: background 0.15s; }
+        th:hover { background: rgba(255,255,255,0.12); }
+        th .sort-icon { display: inline-block; margin-left: 0.25rem; opacity: 0.6; font-size: 0.7rem; }
+        th.sorted-asc .sort-icon::after { content: "▲"; opacity: 1; }
+        th.sorted-desc .sort-icon::after { content: "▼"; opacity: 1; }
+        th:not(.sorted-asc):not(.sorted-desc) .sort-icon::after { content: "↕"; }
+        th.no-sort { cursor: default; }
+        th.no-sort .sort-icon { display: none; }
+        tbody tr { border-bottom: 1px solid var(--border); transition: background 0.15s; }
+        tbody tr:nth-child(even) { background: #f8fafc; }
+        tbody tr:hover { background: var(--primary-bg-soft); }
+        td { padding: 0.75rem 0.75rem; vertical-align: top; }
+
+        /* Card Mode for Mobile & Compact Screens */
+        .cards-view { display: none; flex-direction: column; gap: 0.75rem; padding: 0.85rem; }
+        .table-card.view-table .table-scroll { display: block; }
+        .table-card.view-table .cards-view { display: none; }
+        .table-card.view-cards .table-scroll { display: none; }
+        .table-card.view-cards .cards-view { display: flex; }
+        .uni-card { background: white; border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 0.85rem 1rem; box-shadow: 0 1px 3px rgba(0,0,0,0.05); }
+        .uni-card.expanded { border-color: var(--primary-light); box-shadow: 0 4px 12px rgba(30,58,138,0.1); }
+        .uni-card .card-header { display: flex; justify-content: space-between; align-items: flex-start; cursor: pointer; user-select: none; }
+        .uni-card .card-title { font-size: 1.05rem; font-weight: 700; color: var(--primary-dark); display: flex; align-items: center; gap: 0.5rem; }
+        .card-expand-trigger { background: var(--primary-bg-soft); border: none; color: var(--primary-dark); width: 1.7rem; height: 1.7rem; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; font-size: 0.68rem; transition: transform 0.2s ease; flex-shrink: 0; }
+        .uni-card.expanded .card-expand-trigger { transform: rotate(180deg); background: var(--primary); color: white; }
+        
+        .card-week-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 0.4rem; margin-top: 0.65rem; background: #f8fafc; padding: 0.6rem; border-radius: 6px; border: 1px solid #edf2f7; }
+        .card-day-box { font-size: 0.78rem; display: flex; flex-direction: column; gap: 0.15rem; }
+        .card-day-name { font-weight: 700; color: var(--text-muted); font-size: 0.7rem; }
+        .card-day-hours { font-family: ui-monospace, monospace; font-weight: 600; color: #1e293b; font-size: 0.77rem; }
+        .card-details { display: none; margin-top: 0.75rem; padding-top: 0.75rem; border-top: 1px dashed var(--border); font-size: 0.82rem; }
+        .uni-card.expanded .card-details { display: block; }
+
+        .modal-backdrop { display: none; position: fixed; inset: 0; background: rgba(15,23,42,0.55); backdrop-filter: blur(4px); z-index: 1000; align-items: center; justify-content: center; padding: 1rem; animation: modalFade 0.2s ease; }
+        .modal-backdrop.open { display: flex; }
+        @keyframes modalFade { from { opacity: 0; } to { opacity: 1; } }
+        .modal-card { background: white; border-radius: var(--radius); width: 100%; max-width: 480px; box-shadow: var(--shadow-lg); border: 1px solid var(--border); overflow: hidden; max-height: 85vh; display: flex; flex-direction: column; }
+        .modal-header { padding: 1rem 1.25rem; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; background: #f8fafc; }
+        .modal-header h3 { font-size: 1.05rem; font-weight: 700; color: var(--text); }
+        .modal-done-btn { color: var(--primary-light); font-weight: 700; font-size: 0.9rem; background: transparent; border: none; cursor: pointer; padding: 0.35rem 0.65rem; border-radius: var(--radius-sm); }
+        .modal-done-btn:hover { background: var(--primary-bg-soft); }
+        .modal-body { padding: 0.75rem 1.25rem; overflow-y: auto; flex: 1; }
+        .column-toggle-row { display: flex; align-items: center; justify-content: space-between; padding: 0.65rem 0; border-bottom: 1px solid #f1f5f9; }
+        .column-toggle-row:last-child { border-bottom: none; }
+        .switch { position: relative; display: inline-block; width: 42px; height: 23px; }
+        .switch input { opacity: 0; width: 0; height: 0; }
+        .slider { position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0; background-color: #cbd5e1; transition: .25s; border-radius: 24px; }
+        .slider:before { position: absolute; content: ""; height: 17px; width: 17px; left: 3px; bottom: 3px; background-color: white; transition: .25s; border-radius: 50%; box-shadow: 0 1px 3px rgba(0,0,0,0.2); }
+        input:checked + .slider { background-color: var(--primary-light); }
+        input:checked + .slider:before { transform: translateX(19px); }
+        .col-hidden { display: none !important; }
+
+        .pagination { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; padding: 0.85rem 1.25rem; background: #f8fafc; border-top: 1px solid var(--border); font-size: 0.85rem; }
+
+        @media (max-width: 768px) {
+            .container { padding: 0.4rem 0.4rem 1.5rem; }
+            header { padding: 0.75rem 0.85rem; margin-bottom: 0.5rem; border-radius: 8px; }
+            header h1 { font-size: 1.1rem; }
+            header p { font-size: 0.75rem; }
+            .kpi-grid { grid-template-columns: repeat(2, 1fr); gap: 0.4rem; margin-bottom: 0.5rem; }
+            .kpi-card { padding: 0.5rem 0.6rem; gap: 0.5rem; }
+            .kpi-icon { width: 34px; height: 34px; font-size: 1rem; }
+            .kpi-val { font-size: 1.15rem; }
+            .controls { padding: 0.6rem 0.65rem; margin-bottom: 0.5rem; }
+            .controls-actions { display: flex; gap: 0.35rem; width: 100%; }
+            .controls-actions .btn { flex: 1 1 0; min-width: 0; padding: 0.4rem 0.3rem; font-size: 0.78rem; height: 34px; }
+            .sort-control { gap: 0.3rem; }
+            .sort-control select { font-size: 0.85rem; padding: 0.45rem 0.5rem; }
+            .sort-dir-btn { flex: 0 0 38px; width: 38px; padding: 0.4rem 0; font-size: 0.8rem; height: auto; }
+        }
+        footer { text-align: center; margin-top: 2rem; font-size: 0.78rem; color: var(--text-muted); }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>香港港鐵及九巴優惠站總覽</h1>
+            <p>涵蓋港鐵特惠站、九巴大專優惠站及九巴優惠站共 76 個地點，按地區、香港 18 區及優惠類別分類，提供具體拍卡位置與車費優惠詳情</p>
+        </header>
+
+        <div class="kpi-grid">
+            <div class="kpi-card">
+                <div class="kpi-icon">🚏</div>
+                <div>
+                    <div class="kpi-label">優惠站總數</div>
+                    <div class="kpi-val" id="kpiTotalStations">76</div>
+                </div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-icon">🚇</div>
+                <div>
+                    <div class="kpi-label">港鐵特惠站</div>
+                    <div class="kpi-val" id="kpiMtrCount">32</div>
+                </div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-icon">🎓</div>
+                <div>
+                    <div class="kpi-label">九巴大專優惠站</div>
+                    <div class="kpi-val" id="kpiKmbUniCount">33</div>
+                </div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-icon">🚌</div>
+                <div>
+                    <div class="kpi-label">九巴優惠站</div>
+                    <div class="kpi-val" id="kpiKmbCount">11</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="controls">
+            <div class="controls-grid">
+                <div class="form-group">
+                    <label for="search">搜尋車站、院校、商場或位置</label>
+                    <input type="search" id="search" placeholder="例如：何文田、香港大學、海港城、$4…" autocomplete="off" />
+                </div>
+                <div class="controls-filters">
+                    <div class="form-group">
+                        <label for="regionFilter">地區 / 18區篩選</label>
+                        <select id="regionFilter">
+                            <option value="">全部地區及18區</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="catFilter">類別篩選</label>
+                        <select id="catFilter">
+                            <option value="">全部類別</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="viewMode">顯示版型</label>
+                        <select id="viewMode">
+                            <option value="table">表格模式 (Table)</option>
+                            <option value="cards">卡片模式 (Cards)</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="sortSelect">排序</label>
+                        <div class="sort-control">
+                            <select id="sortSelect" aria-label="排序方式">
+                                <option value="id" selected>編號 (No.)</option>
+                                <option value="region">地區</option>
+                                <option value="district">18區</option>
+                                <option value="category">類別</option>
+                                <option value="station">指定港鐵站 / 院校或地點</option>
+                                <option value="location">優惠站具體位置</option>
+                            </select>
+                            <button type="button" class="sort-dir-btn" id="sortDirBtn" title="切換排序方向" aria-label="切換排序方向：目前為升序">▲</button>
+                        </div>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="hidden md:block">&nbsp;</label>
+                    <div class="controls-actions">
+                        <button type="button" class="btn btn-secondary" id="expandAllBtn" title="展開或收合卡片">全部展開</button>
+                        <button type="button" class="btn btn-secondary" id="colToggleBtn" title="自訂表格欄位顯示">欄位設定</button>
+                        <button type="button" class="btn btn-secondary" id="resetBtn">重設</button>
+                        <button type="button" class="btn btn-primary" id="exportBtn" title="匯出 CSV">匯出 CSV</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="stats-bar">
+            <div>
+                顯示 <strong id="showingCount">76</strong> / 符合條件 <strong id="totalCount">76</strong> 個優惠站
+            </div>
+            <div style="font-size:0.78rem; color:var(--text-muted);">
+                💡 提示：可使用上方篩選器按地區、18區或優惠站類別快速查找
+            </div>
+        </div>
+
+        <div class="table-card" id="tableCard">
+            <div class="table-scroll">
+                <table>
+                    <thead>
+                        <tr>
+                            <th data-key="region">地區 <span class="sort-icon"></span></th>
+                            <th data-key="district">18區 <span class="sort-icon"></span></th>
+                            <th data-key="category">類別 <span class="sort-icon"></span></th>
+                            <th data-key="station">指定港鐵站 / 院校或地點 <span class="sort-icon"></span></th>
+                            <th data-key="location">優惠站具體位置 <span class="sort-icon"></span></th>
+                            <th data-key="discount">優惠金額及適用條件 <span class="sort-icon"></span></th>
+                        </tr>
+                    </thead>
+                    <tbody id="tableBody"></tbody>
+                </table>
+            </div>
+
+            <div class="cards-view" id="cardsView"></div>
+
+            <div class="pagination">
+                <div>共 <strong id="footerCount">76</strong> 個優惠站</div>
+                <div style="color:var(--text-muted); font-size:0.8rem;">
+                    涵蓋港鐵特惠站、九巴大專優惠站及九巴優惠站
+                </div>
+            </div>
+        </div>
+
+        <footer>
+            註：各優惠站之具體位置、適用八達通卡種、拍卡時限及車費扣減條件，均以港鐵及九巴官方最新公布為準。
+        </footer>
+    </div>
+
+    <!-- Column Visibility Modal -->
+    <div class="modal-backdrop" id="colModal">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h3>自訂表格欄位顯示</h3>
+                <button type="button" class="modal-done-btn" id="modalDoneBtn">完成</button>
+            </div>
+            <div class="modal-body" id="colModalBody"></div>
+        </div>
+    </div>
+
+    <script>
+        const tableData = [
+            { id: 1, region: "香港島", district: "中西區", category: "港鐵特惠站", station: "中環／香港／上環", location: "中環至半山自動扶手電梯系統", discount: "$2（成人八達通同日於指定港鐵站入閘）" },
+            { id: 2, region: "香港島", district: "中西區", category: "港鐵特惠站", station: "上環", location: "偉利廣場", discount: "$2（成人八達通同日於指定港鐵站入閘）" },
+            { id: 3, region: "香港島", district: "中西區", category: "九巴大專優惠站", station: "香港大學", location: "連接梁銶琚樓及鈕魯詩樓的通道", discount: "$2（拍卡後乘搭）／ $4（乘搭→拍卡→乘搭）" },
+            { id: 4, region: "香港島", district: "灣仔區", category: "九巴大專優惠站", station: "香港演藝學院", location: "地下電梯大堂", discount: "$2（拍卡後乘搭）／ $4（乘搭→拍卡→乘搭）" },
+            { id: 5, region: "香港島", district: "灣仔區", category: "九巴大專優惠站", station: "香港專業教育學院（摩理臣山）", location: "主樓地下大堂內門旁邊", discount: "$2（拍卡後乘搭）／ $4（乘搭→拍卡→乘搭）" },
+            { id: 6, region: "香港島", district: "東區", category: "港鐵特惠站", station: "炮台山／北角", location: "和富", discount: "$2（成人八達通同日於指定港鐵站入閘）" },
+            { id: 7, region: "香港島", district: "東區", category: "九巴大專優惠站", station: "香港樹仁大學", location: "樹仁大學宿舍文康大樓1樓", discount: "$2（拍卡後乘搭）／ $4（乘搭→拍卡→乘搭）" },
+            { id: 8, region: "香港島", district: "南區", category: "港鐵特惠站", station: "黃竹坑", location: "深灣辦公室大樓", discount: "$2（成人八達通同日於指定港鐵站入閘）" },
+            { id: 9, region: "九龍", district: "油尖旺區", category: "港鐵特惠站", station: "柯士甸／尖沙咀", location: "海港城港威商場", discount: "$2（成人八達通同日於指定港鐵站入閘）" },
+            { id: 10, region: "九龍", district: "油尖旺區", category: "港鐵特惠站", station: "尖東／尖沙咀", location: "半島中心", discount: "$2（成人八達通同日於指定港鐵站入閘）" },
+            { id: 11, region: "九龍", district: "油尖旺區", category: "港鐵特惠站", station: "油麻地", location: "駿發花園商場", discount: "$2（成人八達通同日於指定港鐵站入閘）" },
+            { id: 12, region: "九龍", district: "油尖旺區", category: "港鐵特惠站", station: "旺角／奧運／太子", location: "大角咀市政大廈", discount: "$2（成人八達通同日於指定港鐵站入閘）" },
+            { id: 13, region: "九龍", district: "油尖旺區", category: "港鐵特惠站", station: "南昌／奧運", location: "港灣豪庭廣場", discount: "$2（成人八達通同日於指定港鐵站入閘）" },
+            { id: 14, region: "九龍", district: "油尖旺區", category: "九巴大專優惠站", station: "香港理工大學", location: "VA座平台", discount: "$2（拍卡後乘搭）／ $4（乘搭→拍卡→乘搭）" },
+            { id: 15, region: "九龍", district: "油尖旺區", category: "九巴大專優惠站", station: "香港理工大學香港專上學院（西九龍校園）", location: "北座2樓（近升降機）", discount: "$2（拍卡後乘搭）／ $4（乘搭→拍卡→乘搭）" },
+            { id: 16, region: "九龍", district: "油尖旺區", category: "九巴優惠站", station: "九龍清真寺", location: "地下", discount: "$1（同工作天內拍卡後乘搭九巴）" },
+            { id: 17, region: "九龍", district: "油尖旺區", category: "九巴優惠站", station: "M+", location: "M+ 藝術廣場訪客升降機旁", discount: "$1（同工作天內拍卡後乘搭九巴）" },
+            { id: 18, region: "九龍", district: "油尖旺區", category: "九巴優惠站", station: "香港故宮文化博物館", location: "上落客區升降機旁近LG售賣機", discount: "$1（同工作天內拍卡後乘搭九巴）" },
+            { id: 19, region: "九龍", district: "深水埗區", category: "港鐵特惠站", station: "南昌", location: "海盈邨", discount: "$2（成人八達通同日於指定港鐵站入閘）" },
+            { id: 20, region: "九龍", district: "深水埗區", category: "港鐵特惠站", station: "美孚", location: "盈暉薈", discount: "$2（成人八達通同日於指定港鐵站入閘）" },
+            { id: 21, region: "九龍", district: "深水埗區", category: "港鐵特惠站", station: "石硤尾", location: "白田商場", discount: "$2（成人八達通同日於指定港鐵站入閘）" },
+            { id: 22, region: "九龍", district: "深水埗區", category: "九巴大專優惠站", station: "香港專業教育學院（黃克競）", location: "地下幸福街出口旁", discount: "$2（拍卡後乘搭）／ $4（乘搭→拍卡→乘搭）" },
+            { id: 23, region: "九龍", district: "深水埗區", category: "九巴優惠站", station: "美孚曼坊", location: "一樓近101B號舖", discount: "$1（同工作天內拍卡後乘搭九巴）" },
+            { id: 24, region: "九龍", district: "九龍城區", category: "港鐵特惠站", station: "何文田", location: "何文田廣場", discount: "$2（成人八達通同日於指定港鐵站入閘）" },
+            { id: 25, region: "九龍", district: "九龍城區", category: "港鐵特惠站", station: "何文田", location: "愛民廣場", discount: "$2（成人八達通同日於指定港鐵站入閘）" },
+            { id: 26, region: "九龍", district: "九龍城區", category: "港鐵特惠站", station: "何文田／黃埔", location: "家維商場", discount: "$2（成人八達通同日於指定港鐵站入閘）" },
+            { id: 27, region: "九龍", district: "九龍城區", category: "港鐵特惠站", station: "宋皇臺／土瓜灣", location: "欣榮商場", discount: "$2（成人八達通同日於指定港鐵站入閘）" },
+            { id: 28, region: "九龍", district: "九龍城區", category: "港鐵特惠站", station: "土瓜灣", location: "土瓜灣體育館", discount: "$2（成人八達通同日於指定港鐵站入閘）" },
+            { id: 29, region: "九龍", district: "九龍城區", category: "九巴大專優惠站", station: "香港理工大學香港專上學院（紅磡灣校園）", location: "UG樓層（近逆向自動售貨機）", discount: "$2（拍卡後乘搭）／ $4（乘搭→拍卡→乘搭）" },
+            { id: 30, region: "九龍", district: "九龍城區", category: "九巴大專優惠站", station: "香港都會大學", location: "正校園郭德勝樓（C座）0樓平台", discount: "$2（拍卡後乘搭）／ $4（乘搭→拍卡→乘搭）" },
+            { id: 31, region: "九龍", district: "九龍城區", category: "九巴大專優惠站", station: "香港浸會大學", location: "逸夫行政樓入口", discount: "$2（拍卡後乘搭）／ $4（乘搭→拍卡→乘搭）" },
+            { id: 32, region: "九龍", district: "黃大仙區", category: "港鐵特惠站", station: "黃大仙", location: "啟德花園購物商場", discount: "$2（成人八達通同日於指定港鐵站入閘）" },
+            { id: 33, region: "九龍", district: "黃大仙區", category: "港鐵特惠站", station: "鑽石山", location: "鳳德商場", discount: "$2（成人八達通同日於指定港鐵站入閘）" },
+            { id: 34, region: "九龍", district: "黃大仙區", category: "港鐵特惠站", station: "彩虹", location: "彩雲商場", discount: "$2（成人八達通同日於指定港鐵站入閘）" },
+            { id: 35, region: "九龍", district: "觀塘區", category: "港鐵特惠站", station: "九龍灣", location: "企業廣場", discount: "$2（成人八達通同日於指定港鐵站入閘）" },
+            { id: 36, region: "九龍", district: "觀塘區", category: "港鐵特惠站", station: "藍田", location: "平田商場", discount: "$2（成人八達通同日於指定港鐵站入閘）" },
+            { id: 37, region: "九龍", district: "觀塘區", category: "九巴大專優惠站", station: "職業訓練局九龍灣大樓", location: "地下學生廣場", discount: "$2（拍卡後乘搭）／ $4（乘搭→拍卡→乘搭）" },
+            { id: 38, region: "九龍", district: "觀塘區", category: "九巴大專優惠站", station: "香港專業教育學院（觀塘）", location: "地下近樓梯C", discount: "$2（拍卡後乘搭）／ $4（乘搭→拍卡→乘搭）" },
+            { id: 39, region: "新界", district: "荃灣區", category: "港鐵特惠站", station: "荃灣／荃灣西", location: "荃新天地", discount: "$2（成人八達通同日於指定港鐵站入閘）" },
+            { id: 40, region: "新界", district: "荃灣區", category: "港鐵特惠站", station: "荃灣", location: "愉景新城", discount: "$2（成人八達通同日於指定港鐵站入閘）" },
+            { id: 41, region: "新界", district: "荃灣區", category: "港鐵特惠站", station: "荃灣", location: "大鴻輝(荃灣)中心", discount: "$2（成人八達通同日於指定港鐵站入閘）" },
+            { id: 42, region: "新界", district: "荃灣區", category: "港鐵特惠站", station: "大窩口", location: "悅來坊", discount: "$2（成人八達通同日於指定港鐵站入閘）" },
+            { id: 43, region: "新界", district: "荃灣區", category: "九巴優惠站", station: "帝景酒店", location: "酒店一樓大堂", discount: "$1（同工作天內拍卡後乘搭九巴）" },
+            { id: 44, region: "新界", district: "荃灣區", category: "九巴優惠站", station: "馬灣挪亞方舟", location: "入口廣場票務處", discount: "$1（同工作天內拍卡後乘搭九巴）" },
+            { id: 45, region: "新界", district: "葵青區", category: "港鐵特惠站", station: "大窩口", location: "葵涌商場", discount: "$2（成人八達通同日於指定港鐵站入閘）" },
+            { id: 46, region: "新界", district: "葵青區", category: "港鐵特惠站", station: "大窩口", location: "大窩口第二商場", discount: "$2（成人八達通同日於指定港鐵站入閘）" },
+            { id: 47, region: "新界", district: "葵青區", category: "港鐵特惠站", station: "葵興", location: "葵盛東商場", discount: "$2（成人八達通同日於指定港鐵站入閘）" },
+            { id: 48, region: "新界", district: "葵青區", category: "港鐵特惠站", station: "葵興", location: "葵星中心", discount: "$2（成人八達通同日於指定港鐵站入閘）" },
+            { id: 49, region: "新界", district: "葵青區", category: "港鐵特惠站", station: "青衣", location: "長發街市", discount: "$2（成人八達通同日於指定港鐵站入閘）" },
+            { id: 50, region: "新界", district: "葵青區", category: "港鐵特惠站", station: "青衣", location: "青衣市政大廈", discount: "$2（成人八達通同日於指定港鐵站入閘）" },
+            { id: 51, region: "新界", district: "葵青區", category: "九巴大專優惠站", station: "香港專業教育學院（青衣）", location: "一樓B座圓形廣場", discount: "$2（拍卡後乘搭）／ $4（乘搭→拍卡→乘搭）" },
+            { id: 52, region: "新界", district: "葵青區", category: "九巴大專優惠站", station: "香港專業教育學院（葵涌）", location: "地下近樓梯F", discount: "$2（拍卡後乘搭）／ $4（乘搭→拍卡→乘搭）" },
+            { id: 53, region: "新界", district: "屯門區", category: "九巴大專優惠站", station: "嶺南大學", location: "康樂樓地下", discount: "$2（拍卡後乘搭）／ $4（乘搭→拍卡→乘搭）" },
+            { id: 54, region: "新界", district: "屯門區", category: "九巴大專優惠站", station: "香港專業教育學院（屯門）及青年學院（屯門）", location: "LG 走廊（近載貨升降機）", discount: "$2（拍卡後乘搭）／ $4（乘搭→拍卡→乘搭）" },
+            { id: 55, region: "新界", district: "元朗區", category: "九巴優惠站", station: "元朗同心村", location: "地下便利店門外", discount: "$1（同工作天內拍卡後乘搭九巴）" },
+            { id: 56, region: "新界", district: "元朗區", category: "九巴優惠站", station: "天水圍Wetland Seasons Bay", location: "地下側門（近香港濕地公園巴士站）", discount: "$1（同工作天內拍卡後乘搭九巴）" },
+            { id: 57, region: "新界", district: "元朗區", category: "九巴優惠站", station: "天水圍Wetland Seasons Park", location: "地下正門大堂", discount: "$1（同工作天內拍卡後乘搭九巴）" },
+            { id: 58, region: "新界", district: "元朗區", category: "九巴優惠站", station: "江夏圍村過渡性房屋", location: "食品市集外（251C線巴士站附近）", discount: "$1（同工作天內拍卡後乘搭九巴）" },
+            { id: 59, region: "新界", district: "沙田區", category: "港鐵特惠站", station: "大圍", location: "美林商場", discount: "$2（成人八達通同日於指定港鐵站入閘）" },
+            { id: 60, region: "新界", district: "沙田區", category: "港鐵特惠站", station: "大圍", location: "新翠商場", discount: "$2（成人八達通同日於指定港鐵站入閘）" },
+            { id: 61, region: "新界", district: "沙田區", category: "港鐵特惠站", station: "第一城", location: "置富第一城", discount: "$2（成人八達通同日於指定港鐵站入閘）" },
+            { id: 62, region: "新界", district: "沙田區", category: "港鐵特惠站", station: "火炭", location: "沙田商業中心", discount: "$2（成人八達通同日於指定港鐵站入閘）" },
+            { id: 63, region: "新界", district: "沙田區", category: "港鐵特惠站", station: "火炭", location: "穗禾商場", discount: "$2（成人八達通同日於指定港鐵站入閘）" },
+            { id: 64, region: "新界", district: "沙田區", category: "港鐵特惠站", station: "恆安／馬鞍山", location: "頌安商場", discount: "$2（成人八達通同日於指定港鐵站入閘）" },
+            { id: 65, region: "新界", district: "沙田區", category: "港鐵特惠站", station: "馬鞍山", location: "耀安商場", discount: "$2（成人八達通同日於指定港鐵站入閘）" },
+            { id: 66, region: "新界", district: "沙田區", category: "九巴大專優惠站", station: "香港中文大學", location: "范克廉樓地下庭園；伍何曼原樓五樓大堂", discount: "$2（拍卡後乘搭）／ $4（乘搭→拍卡→乘搭）" },
+            { id: 67, region: "新界", district: "沙田區", category: "九巴大專優惠站", station: "香港恒生大學", location: "學院禮堂地下有蓋平台", discount: "$2（拍卡後乘搭）／ $4（乘搭→拍卡→乘搭）" },
+            { id: 68, region: "新界", district: "沙田區", category: "九巴大專優惠站", station: "香港專業教育學院（沙田）", location: "地下028室外", discount: "$2（拍卡後乘搭）／ $4（乘搭→拍卡→乘搭）" },
+            { id: 69, region: "新界", district: "沙田區", category: "九巴大專優惠站", station: "香港專業進修學校（港專賽馬會本科校園－馬鞍山）", location: "地下大堂休息範圍", discount: "$2（拍卡後乘搭）／ $4（乘搭→拍卡→乘搭）" },
+            { id: 70, region: "新界", district: "大埔區", category: "九巴大專優惠站", station: "香港教育大學", location: "大埔校園教學大樓南翼B1座地下", discount: "$2（拍卡後乘搭）／ $4（乘搭→拍卡→乘搭）" },
+            { id: 71, region: "新界", district: "西貢區", category: "港鐵特惠站", station: "坑口", location: "富寧花園商場", discount: "$2（成人八達通同日於指定港鐵站入閘）" },
+            { id: 72, region: "新界", district: "西貢區", category: "港鐵特惠站", station: "將軍澳", location: "TKO Spot", discount: "$2（成人八達通同日於指定港鐵站入閘）" },
+            { id: 73, region: "新界", district: "西貢區", category: "九巴大專優惠站", station: "香港科技大學", location: "科大廣場", discount: "$2（拍卡後乘搭）／ $4（乘搭→拍卡→乘搭）" },
+            { id: 74, region: "新界", district: "西貢區", category: "九巴大專優惠站", station: "香港知專設計學院及香港專業教育學院（李惠利）", location: "香港知專設計學院C座地下", discount: "$2（拍卡後乘搭）／ $4（乘搭→拍卡→乘搭）" },
+            { id: 75, region: "新界", district: "西貢區", category: "九巴大專優惠站", station: "香港教育大學將軍澳教學中心", location: "地下正門旁邊", discount: "$2（拍卡後乘搭）／ $4（乘搭→拍卡→乘搭）" },
+            { id: 76, region: "新界", district: "西貢區", category: "九巴優惠站", station: "將軍澳Ocean PopWalk海天晉滙", location: "一樓近106號舖", discount: "$2（同工作天內拍卡後乘搭九巴）" }
+        ];
+
+        const columnDefs = [
+            { key: "region", label: "地區", default: true },
+            { key: "district", label: "18區", default: true },
+            { key: "category", label: "類別", default: true },
+            { key: "station", label: "指定港鐵站 / 院校或地點", default: true },
+            { key: "location", label: "優惠站具體位置", default: true },
+            { key: "discount", label: "優惠金額及適用條件", default: true }
+        ];
+
+        let colVisibility = {};
+        columnDefs.forEach(c => colVisibility[c.key] = c.default);
+
+        const expandedCards = new Set();
+        let filtered = [...tableData];
+        let sortKey = "id";
+        let sortDir = "asc";
+        let userPickedSort = false;
+        let currentViewMode = "table";
+
+        const searchInput = document.getElementById("search");
+        const regionFilter = document.getElementById("regionFilter");
+        const catFilter = document.getElementById("catFilter");
+        const viewModeSelect = document.getElementById("viewMode");
+        const sortSelect = document.getElementById("sortSelect");
+        const sortDirBtn = document.getElementById("sortDirBtn");
+        const expandAllBtn = document.getElementById("expandAllBtn");
+        const resetBtn = document.getElementById("resetBtn");
+        const exportBtn = document.getElementById("exportBtn");
+        const colToggleBtn = document.getElementById("colToggleBtn");
+        const colModal = document.getElementById("colModal");
+        const colModalBody = document.getElementById("colModalBody");
+        const modalDoneBtn = document.getElementById("modalDoneBtn");
+        const tableCard = document.getElementById("tableCard");
+        const tableBody = document.getElementById("tableBody");
+        const cardsView = document.getElementById("cardsView");
+        const showingCount = document.getElementById("showingCount");
+        const totalCount = document.getElementById("totalCount");
+        const footerCount = document.getElementById("footerCount");
+
+        // Update KPI counts dynamically
+        document.getElementById("kpiTotalStations").textContent = tableData.length;
+        document.getElementById("kpiMtrCount").textContent = tableData.filter(d => d.category === "港鐵特惠站").length;
+        document.getElementById("kpiKmbUniCount").textContent = tableData.filter(d => d.category === "九巴大專優惠站").length;
+        document.getElementById("kpiKmbCount").textContent = tableData.filter(d => d.category === "九巴優惠站").length;
+
+        // Populate Region & 18 Districts Filter (grouped by Region)
+        const regions = [...new Set(tableData.map(item => item.region))];
+        regions.forEach(reg => {
+            const group = document.createElement("optgroup");
+            group.label = reg;
+
+            const allRegOpt = document.createElement("option");
+            allRegOpt.value = "region:" + reg;
+            allRegOpt.textContent = reg + "（全部）";
+            group.appendChild(allRegOpt);
+
+            const districts = [...new Set(tableData.filter(d => d.region === reg).map(d => d.district))];
+            districts.forEach(dist => {
+                const opt = document.createElement("option");
+                opt.value = "district:" + dist;
+                opt.textContent = dist;
+                group.appendChild(opt);
+            });
+
+            regionFilter.appendChild(group);
+        });
+
+        // Populate Category Filter
+        [...new Set(tableData.map(item => item.category))].forEach(cat => {
+            const opt = document.createElement("option");
+            opt.value = cat;
+            opt.textContent = cat;
+            catFilter.appendChild(opt);
+        });
+
+        function buildColModal() {
+            colModalBody.innerHTML = "";
+            columnDefs.forEach(col => {
+                const row = document.createElement("div");
+                row.className = "column-toggle-row";
+                row.innerHTML = `
+                    <span style="font-size:0.9rem; font-weight:600;">${col.label}</span>
+                    <label class="switch">
+                        <input type="checkbox" ${colVisibility[col.key] ? "checked" : ""} data-col="${col.key}">
+                        <span class="slider"></span>
+                    </label>
+                `;
+                row.querySelector("input").addEventListener("change", (e) => {
+                    colVisibility[col.key] = e.target.checked;
+                    applyColumnVisibility();
+                });
+                colModalBody.appendChild(row);
+            });
+        }
+
+        function applyColumnVisibility() {
+            const ths = document.querySelectorAll("thead th");
+            ths.forEach((th, idx) => {
+                const key = columnDefs[idx]?.key;
+                if (key && !colVisibility[key]) {
+                    th.classList.add("col-hidden");
+                } else {
+                    th.classList.remove("col-hidden");
+                }
+            });
+            document.querySelectorAll("#tableBody tr").forEach(tr => {
+                Array.from(tr.children).forEach((td, idx) => {
+                    const key = columnDefs[idx]?.key;
+                    if (key && !colVisibility[key]) {
+                        td.classList.add("col-hidden");
+                    } else {
+                        td.classList.remove("col-hidden");
+                    }
+                });
+            });
+        }
+
+        function getCategoryBadge(cat) {
+            if (cat === "港鐵特惠站") return `<span class="cat-pill cat-mtr">${cat}</span>`;
+            if (cat === "九巴大專優惠站") return `<span class="cat-pill cat-kmb-uni">${cat}</span>`;
+            return `<span class="cat-pill cat-kmb">${cat}</span>`;
+        }
+
+        function formatDiscount(text) {
+            return text.replace(/(\$\d+)/g, '<span class="discount-badge">$1</span>');
+        }
+
+        function updateViewMode() {
+            currentViewMode = viewModeSelect.value;
+            tableCard.classList.remove("view-table", "view-cards");
+            tableCard.classList.add(currentViewMode === "cards" ? "view-cards" : "view-table");
+            expandAllBtn.style.display = currentViewMode === "cards" ? "inline-flex" : "none";
+        }
+
+        function render() {
+            const q = searchInput.value.trim().toLowerCase();
+            const regVal = regionFilter.value;
+            const catVal = catFilter.value;
+
+            filtered = tableData.filter(item => {
+                if (regVal) {
+                    if (regVal.startsWith("region:") && item.region !== regVal.slice(7)) return false;
+                    if (regVal.startsWith("district:") && item.district !== regVal.slice(9)) return false;
+                }
+                if (catVal && item.category !== catVal) return false;
+                if (q) {
+                    const hay = `${item.region} ${item.district} ${item.category} ${item.station} ${item.location} ${item.discount}`.toLowerCase();
+                    if (!hay.includes(q)) return false;
+                }
+                return true;
+            });
+
+            filtered.sort((a, b) => {
+                let va = a[sortKey];
+                let vb = b[sortKey];
+                if (typeof va === "number" && typeof vb === "number") {
+                    return sortDir === "asc" ? va - vb : vb - va;
+                }
+                const cmp = String(va).localeCompare(String(vb), "zh-Hant-HK");
+                return sortDir === "asc" ? cmp : -cmp;
+            });
+
+            // Update header sort indicators
+            document.querySelectorAll("thead th").forEach(th => {
+                th.classList.remove("sorted-asc", "sorted-desc");
+                if (th.dataset.key === sortKey) {
+                    th.classList.add(sortDir === "asc" ? "sorted-asc" : "sorted-desc");
+                }
+            });
+
+            // Render Table Rows
+            tableBody.innerHTML = "";
+            if (filtered.length === 0) {
+                tableBody.innerHTML = `<tr><td colspan="6" style="text-align:center; padding:2rem; color:var(--text-muted);">找不到符合條件的優惠站</td></tr>`;
+            } else {
+                filtered.forEach(item => {
+                    const tr = document.createElement("tr");
+                    tr.innerHTML = `
+                        <td><strong>${item.region}</strong></td>
+                        <td><span class="uni-pill">${item.district}</span></td>
+                        <td>${getCategoryBadge(item.category)}</td>
+                        <td><strong>${item.station}</strong></td>
+                        <td>${item.location}</td>
+                        <td>${formatDiscount(item.discount)}</td>
+                    `;
+                    tableBody.appendChild(tr);
+                });
+            }
+
+            // Render Cards View
+            cardsView.innerHTML = "";
+            if (filtered.length === 0) {
+                cardsView.innerHTML = `<div style="text-align:center; padding:2rem; color:var(--text-muted);">找不到符合條件的優惠站</div>`;
+            } else {
+                filtered.forEach(item => {
+                    const isExpanded = expandedCards.has(item.id);
+                    const card = document.createElement("div");
+                    card.className = "uni-card" + (isExpanded ? " expanded" : "");
+                    card.innerHTML = `
+                        <div class="card-header">
+                            <div>
+                                <div style="display:flex; flex-wrap:wrap; gap:0.4rem; align-items:center; margin-bottom:0.35rem;">
+                                    <span class="uni-pill">${item.region} · ${item.district}</span>
+                                    ${getCategoryBadge(item.category)}
+                                </div>
+                                <div class="card-title">${item.station}</div>
+                            </div>
+                            <button type="button" class="card-expand-trigger" aria-label="展開詳情">▼</button>
+                        </div>
+                        <div style="margin-top:0.45rem; font-size:0.85rem; color:#334155;">
+                            📍 <strong>位置：</strong>${item.location}
+                        </div>
+                        <div class="card-details">
+                            <div>💰 <strong>優惠金額及適用條件：</strong>${formatDiscount(item.discount)}</div>
+                        </div>
+                    `;
+                    card.querySelector(".card-header").addEventListener("click", () => {
+                        if (expandedCards.has(item.id)) {
+                            expandedCards.delete(item.id);
+                            card.classList.remove("expanded");
+                        } else {
+                            expandedCards.add(item.id);
+                            card.classList.add("expanded");
+                        }
+                    });
+                    cardsView.appendChild(card);
+                });
+            }
+
+            applyColumnVisibility();
+            showingCount.textContent = filtered.length;
+            totalCount.textContent = filtered.length;
+            footerCount.textContent = filtered.length;
+        }
+
+        function exportCSV() {
+            const headers = ["地區", "18區", "類別", "指定港鐵站 / 院校或地點", "優惠站具體位置", "優惠金額及適用條件"];
+            const rows = filtered.map(item => [
+                item.region,
+                item.district,
+                item.category,
+                item.station,
+                item.location,
+                item.discount
+            ].map(val => `"${String(val).replace(/"/g, '""')}"`).join(","));
+            const csvContent = "\uFEFF" + [headers.join(","), ...rows].join("\n");
+            const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement("a");
+            a.href = url;
+            a.download = "香港港鐵及九巴優惠站.csv";
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        }
+
+        // Event Listeners
+        searchInput.addEventListener("input", render);
+        regionFilter.addEventListener("change", render);
+        catFilter.addEventListener("change", render);
+        viewModeSelect.addEventListener("change", () => {
+            updateViewMode();
+            render();
+        });
+
+        sortSelect.addEventListener("change", () => {
+            sortKey = sortSelect.value;
+            render();
+        });
+
+        sortDirBtn.addEventListener("click", () => {
+            sortDir = sortDir === "asc" ? "desc" : "asc";
+            sortDirBtn.textContent = sortDir === "asc" ? "▲" : "▼";
+            sortDirBtn.setAttribute("aria-label", `切換排序方向：目前為${sortDir === "asc" ? "升序" : "降序"}`);
+            render();
+        });
+
+        document.querySelectorAll("thead th[data-key]").forEach(th => {
+            th.addEventListener("click", () => {
+                const key = th.dataset.key;
+                if (sortKey === key) {
+                    sortDir = sortDir === "asc" ? "desc" : "asc";
+                } else {
+                    sortKey = key;
+                    sortDir = "asc";
+                }
+                if (sortSelect.querySelector(`option[value="${key}"]`)) {
+                    sortSelect.value = key;
+                }
+                sortDirBtn.textContent = sortDir === "asc" ? "▲" : "▼";
+                render();
+            });
+        });
+
+        expandAllBtn.addEventListener("click", () => {
+            const allExpanded = filtered.length > 0 && filtered.every(item => expandedCards.has(item.id));
+            if (allExpanded) {
+                filtered.forEach(item => expandedCards.delete(item.id));
+                expandAllBtn.textContent = "全部展開";
+            } else {
+                filtered.forEach(item => expandedCards.add(item.id));
+                expandAllBtn.textContent = "全部收合";
+            }
+            render();
+        });
+
+        colToggleBtn.addEventListener("click", () => {
+            buildColModal();
+            colModal.classList.add("open");
+        });
+
+        modalDoneBtn.addEventListener("click", () => {
+            colModal.classList.remove("open");
+        });
+
+        colModal.addEventListener("click", (e) => {
+            if (e.target === colModal) {
+                colModal.classList.remove("open");
+            }
+        });
+
+        resetBtn.addEventListener("click", () => {
+            searchInput.value = "";
+            regionFilter.value = "";
+            catFilter.value = "";
+            sortKey = "id";
+            sortDir = "asc";
+            sortSelect.value = "id";
+            sortDirBtn.textContent = "▲";
+            expandedCards.clear();
+            expandAllBtn.textContent = "全部展開";
+            columnDefs.forEach(c => colVisibility[c.key] = c.default);
+            render();
+        });
+
+        exportBtn.addEventListener("click", exportCSV);
+
+        // Initial setup
+        if (window.innerWidth <= 768) {
+            viewModeSelect.value = "cards";
+        }
+        updateViewMode();
+        render();
+    </script>
+</body>
+</html>
