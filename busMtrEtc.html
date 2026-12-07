@@ -523,7 +523,7 @@
           <!-- Live Browser Storage Status Indicator -->
           <div id="storage-status-badge" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 text-[11px] font-bold">
             <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 shrink-0"></span>
-            <span id="storage-status-text" data-i18n="storageOk">瀏覽器自動儲存：已啟用</span>
+            <span id="storage-status-text" data-i18n="storageOk">瀏覽器儲存：按「完成」儲存設定</span>
           </div>
           <div class="grid grid-cols-2 gap-2">
             <button onclick="exportFavorites()" class="flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:border-blue-500/60 hover:text-blue-600 dark:hover:text-blue-400 text-xs font-bold text-slate-700 dark:text-slate-200 transition active:scale-[0.98]">
@@ -963,7 +963,7 @@
       } catch (e) {}
     }
 
-    // Fallback Layer: UTF-8 safe URL Hash sync (preserves pinned items when bookmarked or reloaded)
+    // Fallback Layer: UTF-8 safe URL Hash sync (ONLY used when localStorage & IndexedDB are blocked)
     function encodeBase64UrlUtf8(str) {
       try {
         const bytes = new TextEncoder().encode(str);
@@ -996,6 +996,15 @@
         if (Array.isArray(parsed)) return parsed;
       } catch (e) {}
       return null;
+    }
+
+    function clearFavsUrlHash() {
+      try {
+        const hash = window.location.hash || '';
+        if (!hash.includes('p=')) return;
+        if (!window.history || typeof window.history.replaceState !== 'function') return;
+        window.history.replaceState(null, '', window.location.pathname + window.location.search);
+      } catch (e) {}
     }
 
     function syncFavsToUrlHash(favs) {
@@ -1073,7 +1082,7 @@
         }
       } catch (e) {}
 
-      // Priority 3: URL hash snapshot
+      // Priority 3: URL hash snapshot (for sandboxed preview environments)
       const hashList = readFavsFromUrlHash();
       if (Array.isArray(hashList)) {
         return { list: hashList, fromStorage: true };
@@ -2306,7 +2315,7 @@
     }
 
     /* =======================================================================
-     * 12. OVERVIEW / PINNED LIVE DASHBOARD (一眼睇晒) & HKO 8-DAY WEATHER
+     * 11. OVERVIEW / PINNED LIVE DASHBOARD (一眼睇晒) & HKO 8-DAY WEATHER
      * ======================================================================= */
     function getHkoWeatherSvg(iconCode) {
       const code = parseInt(iconCode, 10);
@@ -2559,6 +2568,7 @@
       const todayDate = formatHkoShortDate(data.today.dateStr);
       const todayTempStr = data.today.temp !== null ? `${data.today.temp}°C` : '--°';
       const todayRhStr = data.today.rh !== null ? `${data.today.rh}%` : '--%';
+      const todayTip = `${todayLabel} (${todayDate}): ${todayTempStr} · ${state.lang === 'zh' ? '濕度' : 'RH'} ${todayRhStr}`;
 
       const dayColsHtml = (data.days || []).map((d) => {
         const weekLbl = formatHkoShortWeek(d.week, d.forecastDate);
@@ -2570,7 +2580,7 @@
         const tip = `${weekLbl} (${dateLbl}): ${minT}-${maxT}°C · ${state.lang === 'zh' ? '濕度' : 'RH'} ${minRh}-${maxRh}% ${d.forecastWeather ? '· ' + d.forecastWeather : ''}`;
 
         return `
-          <button type="button" onclick="showToast('${escapeHtml(tip).replace(/'/g, "\\'")}')"
+          <button type="button" data-tip="${escapeHtml(tip)}" onclick="showToast(this.dataset.tip)"
             class="min-w-0 flex flex-col items-center justify-between py-2 px-0.5 rounded-xl hover:bg-slate-100/80 dark:hover:bg-slate-800/60 transition active:scale-95">
             <div class="text-[10px] sm:text-xs font-extrabold text-slate-800 dark:text-slate-100 leading-tight whitespace-nowrap">${escapeHtml(weekLbl)}</div>
             <div class="text-[9px] sm:text-[10px] font-semibold text-slate-400 dark:text-slate-500 tabular-nums leading-tight mt-0.5">${escapeHtml(dateLbl)}</div>
@@ -2585,7 +2595,7 @@
       container.innerHTML = `
         <div class="w-full flex items-stretch gap-1.5">
           <!-- Today Highlighted Pill Card -->
-          <button type="button" onclick="showToast('${escapeHtml(`${todayLabel} (${todayDate}): ${todayTempStr} · ${state.lang === 'zh' ? '濕度' : 'RH'} ${todayRhStr}`)}')"
+          <button type="button" data-tip="${escapeHtml(todayTip)}" onclick="showToast(this.dataset.tip)"
             class="w-[15.5%] min-w-[50px] sm:w-[74px] shrink-0 rounded-2xl bg-white dark:bg-[#131A2A] border-2 border-blue-500 dark:border-blue-400 py-2 px-1 shadow-sm flex flex-col items-center justify-between transition active:scale-95">
             <div class="text-[10px] sm:text-xs font-extrabold text-slate-900 dark:text-white leading-tight whitespace-nowrap">${todayLabel}</div>
             <div class="text-[9px] sm:text-[10px] font-semibold text-slate-400 dark:text-slate-400 tabular-nums leading-tight mt-0.5">${escapeHtml(todayDate)}</div>
@@ -3034,7 +3044,7 @@
     }
 
     /* =======================================================================
-     * 11. FAVORITES, SETTINGS MODAL, DRAG-AND-DROP & EXPORT/IMPORT
+     * 12. FAVORITES, SETTINGS MODAL, DRAG-AND-DROP & EXPORT/IMPORT
      * ======================================================================= */
     function getActiveModalFavorites() {
       return state.modalDraft ? state.modalDraft.favorites : state.favorites;
@@ -3111,6 +3121,10 @@
         }
       } catch (e) {}
 
+      // If browser storage is active (e.g., GitHub Pages), keep the URL clean without #p=...
+      if (state.storageWritable || state.storageIdbOk) {
+        clearFavsUrlHash();
+      }
       updateStorageStatusUI();
     }
 
@@ -3119,10 +3133,19 @@
       const lsOk = safeLocalSet(FAV_STORAGE_KEY, payload);
       state.storageWritable = lsOk;
       writeWindowNameStore(FAV_STORAGE_KEY, state.favorites);
-      syncFavsToUrlHash(state.favorites);
+
+      // Only fall back to URL hash when browser storage is blocked; otherwise keep GitHub Pages URL clean
+      if (lsOk || state.storageIdbOk) {
+        clearFavsUrlHash();
+      } else {
+        syncFavsToUrlHash(state.favorites);
+      }
 
       idbSet(FAV_STORAGE_KEY, state.favorites).then(ok => {
-        if (ok) state.storageIdbOk = true;
+        if (ok) {
+          state.storageIdbOk = true;
+          clearFavsUrlHash();
+        }
         updateStorageStatusUI();
       }).catch(() => {});
 
@@ -3995,6 +4018,7 @@
         setTimeout(() => refreshActiveView(), 600);
       });
     }
+
     window.addEventListener('DOMContentLoaded', async () => {
       initTheme();
       applyTranslations();
