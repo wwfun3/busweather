@@ -412,19 +412,22 @@
   <!-- ===================================================================== -->
   <!-- FAVORITES SETTINGS MODAL (Add / Remove / Drag Re-order / Backup 常用) -->
   <!-- ===================================================================== -->
-  <div id="fav-settings-modal" onclick="if (event.target === this) closeFavSettingsModal()" class="fixed inset-0 z-50 hidden bg-slate-950/60 glass-nav flex items-end sm:items-center justify-center p-0 sm:p-4">
+  <div id="fav-settings-modal" onclick="if (event.target === this) cancelFavSettingsModal()" class="fixed inset-0 z-50 hidden bg-slate-950/60 glass-nav flex items-end sm:items-center justify-center p-0 sm:p-4">
     <div class="w-full sm:max-w-lg max-h-[88vh] flex flex-col rounded-t-3xl sm:rounded-3xl bg-white dark:bg-[#131A2A] border border-slate-200/80 dark:border-slate-800 shadow-2xl overflow-hidden">
       <!-- Modal Header -->
       <div class="flex items-center justify-between px-5 py-4 border-b border-slate-200/80 dark:border-slate-800 shrink-0">
-        <div class="flex items-center gap-2">
-          <span class="w-8 h-8 rounded-xl bg-blue-500/15 text-blue-600 dark:text-blue-400 flex items-center justify-center">
+        <div class="flex items-center gap-2 min-w-0">
+          <span class="w-8 h-8 rounded-xl bg-blue-500/15 text-blue-600 dark:text-blue-400 flex items-center justify-center shrink-0">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"/>
             </svg>
           </span>
-          <h3 class="text-base font-extrabold tracking-tight" data-i18n="managePinned">管理常用班次</h3>
+          <div class="min-w-0">
+            <h3 class="text-base font-extrabold tracking-tight leading-tight" data-i18n="managePinned">管理常用班次</h3>
+            <p class="text-[11px] font-semibold text-amber-600 dark:text-amber-400 leading-tight mt-0.5" data-i18n="manualSaveHint">修改後請按「完成」儲存變更</p>
+          </div>
         </div>
-        <button onclick="closeFavSettingsModal()" class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-500 hover:text-slate-800 dark:hover:text-white transition">✕</button>
+        <button onclick="cancelFavSettingsModal()" title="取消" class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-500 hover:text-slate-800 dark:hover:text-white transition shrink-0">✕</button>
       </div>
 
       <!-- Modal Scrollable Body -->
@@ -493,7 +496,7 @@
           <!-- Bus Pinning Shortcut -->
           <div class="pt-1 flex items-center justify-between gap-2 border-t border-slate-200/70 dark:border-slate-800/80">
             <span class="text-[11px] text-slate-500 dark:text-slate-400" data-i18n="addBusHint">想加入九巴或城巴分站？</span>
-            <button onclick="closeFavSettingsModal(); switchTab('bus');" class="text-[11px] font-bold text-blue-600 dark:text-blue-400 hover:underline shrink-0" data-i18n="goToBus">前往巴士搜尋 →</button>
+            <button onclick="cancelFavSettingsModal(); switchTab('bus');" class="text-[11px] font-bold text-blue-600 dark:text-blue-400 hover:underline shrink-0" data-i18n="goToBus">前往巴士搜尋 →</button>
           </div>
         </div>
 
@@ -541,9 +544,12 @@
       </div>
 
       <!-- Modal Footer -->
-      <div class="flex items-center justify-between gap-3 px-5 py-3.5 border-t border-slate-200/80 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-900/40 shrink-0 safe-bottom">
+      <div class="flex items-center justify-between gap-2 px-5 py-3.5 border-t border-slate-200/80 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-900/40 shrink-0 safe-bottom">
         <button onclick="resetDefaultFavorites()" class="px-3 py-2 rounded-xl text-xs font-bold text-slate-500 hover:text-rose-500 hover:bg-rose-500/10 transition" data-i18n="resetDefaults">重設預設</button>
-        <button onclick="closeFavSettingsModal()" class="px-5 py-2 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-xs font-extrabold shadow-sm transition active:scale-95" data-i18n="done">完成</button>
+        <div class="flex items-center gap-2">
+          <button onclick="cancelFavSettingsModal()" class="px-4 py-2 rounded-xl bg-slate-200/80 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-xs font-bold hover:bg-slate-300/80 dark:hover:bg-slate-700 transition active:scale-95" data-i18n="cancel">取消</button>
+          <button onclick="saveAndCloseFavSettingsModal()" class="px-5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-extrabold shadow-sm shadow-blue-600/25 transition active:scale-95" data-i18n="done">完成</button>
+        </div>
       </div>
     </div>
   </div>
@@ -603,6 +609,8 @@
         quickAdd: '快速加入常用',
         addToPinned: '＋ 加入常用',
         currentPinned: '已釘選項目 (拖曳左側或長按排序)',
+        manualSaveHint: '修改後請按「完成」儲存變更',
+        cancel: '取消',
         done: '完成',
         addBusHint: '想加入九巴或城巴分站？',
         goToBus: '前往巴士搜尋 →',
@@ -614,7 +622,7 @@
         showWeatherLabel: '天文台 8 日天氣及濕度',
         showWeatherChartLabel: '天文台 8 日氣溫及濕度圖表',
         defaultTabLabel: '預設啟動分頁',
-        storageOk: '瀏覽器自動儲存：已啟用',
+        storageOk: '瀏覽器儲存：按「完成」儲存設定',
         storageRestricted: '預覽/無痕環境限制寫入：請使用「匯出常用」備份',
         showAll: '全部顯示',
         hiddenTag: '已隱藏',
@@ -664,6 +672,8 @@
         quickAdd: 'Quick Add to Pinned',
         addToPinned: '+ Add to Pinned',
         currentPinned: 'Pinned Items (Drag handle or hold to reorder)',
+        manualSaveHint: 'Click "Done" to save any changes',
+        cancel: 'Cancel',
         done: 'Done',
         addBusHint: 'Want to pin a KMB or Citybus stop?',
         goToBus: 'Go to Bus Search →',
@@ -675,7 +685,7 @@
         showWeatherLabel: 'HKO 8-Day Weather & Humidity',
         showWeatherChartLabel: 'HKO 8-Day Temp & Humidity Chart',
         defaultTabLabel: 'Default Startup Tab',
-        storageOk: 'Browser auto-save: Active',
+        storageOk: 'Browser storage: Click "Done" to save',
         storageRestricted: 'Sandboxed/Private mode blocks storage: use Export to back up',
         showAll: 'Show All',
         hiddenTag: 'Hidden',
@@ -1122,6 +1132,7 @@
       gmbDirIdx: 0,
       // Favorites & Auto-refresh
       favorites: initialFavLoad.list,
+      modalDraft: null,
       favoritesLoadedFromSyncStore: initialFavLoad.fromStorage,
       storageWritable: true,
       storageIdbOk: false,
@@ -2992,6 +3003,22 @@
     /* =======================================================================
      * 11. FAVORITES, SETTINGS MODAL, DRAG-AND-DROP & EXPORT/IMPORT
      * ======================================================================= */
+    function getActiveModalFavorites() {
+      return state.modalDraft ? state.modalDraft.favorites : state.favorites;
+    }
+
+    function getActiveModalHomePrefs() {
+      return state.modalDraft ? state.modalDraft.homePrefs : state.homePrefs;
+    }
+
+    function hasUnsavedModalChanges() {
+      if (!state.modalDraft) return false;
+      return (
+        JSON.stringify(state.modalDraft.favorites) !== JSON.stringify(state.favorites) ||
+        JSON.stringify(state.modalDraft.homePrefs) !== JSON.stringify(state.homePrefs)
+      );
+    }
+
     function updateStorageStatusUI() {
       const badge = document.getElementById('storage-status-badge');
       const text = document.getElementById('storage-status-text');
@@ -3142,53 +3169,69 @@
     }
 
     function removeFavorite(idx) {
-      state.favorites.splice(idx, 1);
+      const targetList = getActiveModalFavorites();
+      targetList.splice(idx, 1);
+      if (state.modalDraft) {
+        renderModalFavoritesList();
+        return;
+      }
       saveFavorites();
       updateStarButtons();
-      if (!document.getElementById('fav-settings-modal').classList.contains('hidden')) {
-        renderModalFavoritesList();
-      }
       renderFavoritesDashboard();
     }
 
     function moveFavorite(idx, delta) {
+      const targetList = getActiveModalFavorites();
       const target = idx + delta;
-      if (target < 0 || target >= state.favorites.length) return;
-      const [moved] = state.favorites.splice(idx, 1);
-      state.favorites.splice(target, 0, moved);
-      saveFavorites();
+      if (target < 0 || target >= targetList.length) return;
+      const [moved] = targetList.splice(idx, 1);
+      targetList.splice(target, 0, moved);
+      if (!state.modalDraft) saveFavorites();
       renderModalFavoritesList();
     }
 
     function toggleHideFavorite(idx) {
-      const fav = state.favorites[idx];
+      const targetList = getActiveModalFavorites();
+      const fav = targetList[idx];
       if (!fav) return;
       fav.hidden = !fav.hidden;
-      saveFavorites();
+      if (!state.modalDraft) saveFavorites();
       renderModalFavoritesList();
       showToast(fav.hidden
-        ? (state.lang === 'zh' ? '已暫時隱藏此項目' : 'Temporarily hidden')
-        : (state.lang === 'zh' ? '已重新顯示此項目' : 'Item visible again')
+        ? (state.lang === 'zh' ? '已暫時隱藏（按「完成」儲存）' : 'Hidden (click "Done" to save)')
+        : (state.lang === 'zh' ? '已重新顯示（按「完成」儲存）' : 'Shown (click "Done" to save)')
       );
     }
 
     function unhideAllFavorites() {
+      const targetList = getActiveModalFavorites();
       let changed = false;
-      state.favorites.forEach(f => {
+      targetList.forEach(f => {
         if (f.hidden) {
           f.hidden = false;
           changed = true;
         }
       });
       if (changed) {
-        saveFavorites();
-        renderModalFavoritesList();
-        renderFavoritesDashboard();
-        showToast(state.lang === 'zh' ? '已顯示全部常用項目' : 'All pinned items shown');
+        if (state.modalDraft) {
+          renderModalFavoritesList();
+          showToast(state.lang === 'zh' ? '已全部顯示（按「完成」儲存）' : 'All shown (click "Done" to save)');
+        } else {
+          saveFavorites();
+          renderModalFavoritesList();
+          renderFavoritesDashboard();
+          showToast(state.lang === 'zh' ? '已顯示全部常用項目' : 'All pinned items shown');
+        }
       }
     }
 
     function resetDefaultFavorites() {
+      if (state.modalDraft) {
+        state.modalDraft.favorites = DEFAULT_FAVORITES.map(f => ({ ...f }));
+        renderModalFavoritesList();
+        showToast(state.lang === 'zh' ? '已載入預設清單（按「完成」儲存）' : 'Defaults loaded (click "Done" to save)');
+        return;
+      }
       state.favorites = DEFAULT_FAVORITES.map(f => ({ ...f }));
       saveFavorites();
       updateStarButtons();
@@ -3199,6 +3242,7 @@
 
     // --- Settings Modal Controls ---
     function syncHomePrefToggles() {
+      const prefs = getActiveModalHomePrefs();
       const setSwitch = (btnId, knobId, isOn) => {
         const btn = document.getElementById(btnId);
         const knob = document.getElementById(knobId);
@@ -3207,11 +3251,11 @@
         btn.className = `relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none ${isOn ? 'bg-blue-600' : 'bg-slate-300 dark:bg-slate-700'}`;
         knob.className = `pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow ring-0 transition duration-200 ease-in-out ${isOn ? 'translate-x-5' : 'translate-x-0'}`;
       };
-      setSwitch('toggle-quick-jump-btn', 'toggle-quick-jump-knob', state.homePrefs.showQuickJump);
-      setSwitch('toggle-weather-btn', 'toggle-weather-knob', state.homePrefs.showWeather);
-      setSwitch('toggle-weather-chart-btn', 'toggle-weather-chart-knob', state.homePrefs.showWeatherChart);
+      setSwitch('toggle-quick-jump-btn', 'toggle-quick-jump-knob', prefs.showQuickJump);
+      setSwitch('toggle-weather-btn', 'toggle-weather-knob', prefs.showWeather);
+      setSwitch('toggle-weather-chart-btn', 'toggle-weather-chart-knob', prefs.showWeatherChart);
 
-      const currentDefault = normalizeDefaultTab(state.homePrefs.defaultTab);
+      const currentDefault = normalizeDefaultTab(prefs.defaultTab);
       document.querySelectorAll('.default-tab-btn').forEach(btn => {
         const active = btn.dataset.defaultTab === currentDefault;
         btn.className = active
@@ -3221,9 +3265,10 @@
     }
 
     function setDefaultTabPref(tab) {
+      const prefs = getActiveModalHomePrefs();
       const normalized = normalizeDefaultTab(tab);
-      state.homePrefs.defaultTab = normalized;
-      saveHomePrefs();
+      prefs.defaultTab = normalized;
+      if (!state.modalDraft) saveHomePrefs();
       syncHomePrefToggles();
       const tabNames = {
         home: t('navHome'),
@@ -3233,8 +3278,8 @@
         gmb: t('navGmb')
       };
       showToast(state.lang === 'zh'
-        ? `已設「${tabNames[normalized]}」為預設啟動分頁`
-        : `Default startup tab set to ${tabNames[normalized]}`
+        ? `已選擇「${tabNames[normalized]}」（按「完成」儲存）`
+        : `Selected ${tabNames[normalized]} (click "Done" to save)`
       );
     }
 
@@ -3262,8 +3307,13 @@
     }
 
     function toggleHomePref(key) {
-      if (!(key in state.homePrefs)) return;
-      state.homePrefs[key] = !state.homePrefs[key];
+      const prefs = getActiveModalHomePrefs();
+      if (!(key in prefs)) return;
+      prefs[key] = !prefs[key];
+      if (state.modalDraft) {
+        syncHomePrefToggles();
+        return;
+      }
       saveHomePrefs();
       applyHomeDisplayPrefs();
       if ((key === 'showWeather' || key === 'showWeatherChart') && (state.homePrefs.showWeather || state.homePrefs.showWeatherChart)) {
@@ -3274,6 +3324,11 @@
     function openFavSettingsModal() {
       const modal = document.getElementById('fav-settings-modal');
       if (!modal) return;
+      // Stage changes in a draft snapshot so nothing saves until user clicks "Done"
+      state.modalDraft = {
+        favorites: JSON.parse(JSON.stringify(state.favorites)),
+        homePrefs: { ...state.homePrefs }
+      };
       updateStorageStatusUI();
       syncHomePrefToggles();
       populateModalSelectors();
@@ -3282,12 +3337,37 @@
       document.body.classList.add('overflow-hidden');
     }
 
-    function closeFavSettingsModal() {
+    function cancelFavSettingsModal() {
+      const modal = document.getElementById('fav-settings-modal');
+      if (!modal || modal.classList.contains('hidden')) return;
+      const hadChanges = hasUnsavedModalChanges();
+      state.modalDraft = null;
+      modal.classList.add('hidden');
+      document.body.classList.remove('overflow-hidden');
+      if (hadChanges) {
+        showToast(state.lang === 'zh' ? '已取消未儲存的變更' : 'Unsaved changes discarded');
+      }
+    }
+
+    function saveAndCloseFavSettingsModal() {
       const modal = document.getElementById('fav-settings-modal');
       if (!modal) return;
+      if (state.modalDraft) {
+        state.favorites = JSON.parse(JSON.stringify(state.modalDraft.favorites));
+        state.homePrefs = { ...state.modalDraft.homePrefs };
+        state.modalDraft = null;
+        saveFavorites();
+        saveHomePrefs();
+        applyHomeDisplayPrefs();
+        updateStarButtons();
+        if (state.homePrefs.showWeather || state.homePrefs.showWeatherChart) {
+          loadHkoWeather();
+        }
+      }
       modal.classList.add('hidden');
       document.body.classList.remove('overflow-hidden');
       renderFavoritesDashboard();
+      showToast(state.lang === 'zh' ? '設定已儲存' : 'Settings saved');
     }
 
     function setModalAddTab(tab) {
@@ -3335,51 +3415,55 @@
     }
 
     function addFavoriteFromModal(type) {
+      const targetList = getActiveModalFavorites();
       if (type === 'MTR') {
         const line = document.getElementById('modal-mtr-line').value;
         const sta = document.getElementById('modal-mtr-sta').value;
-        if (state.favorites.some(f => f.type === 'MTR' && f.line === line && f.sta === sta)) {
+        if (targetList.some(f => f.type === 'MTR' && f.line === line && f.sta === sta)) {
           showToast(state.lang === 'zh' ? '此車站已在常用清單中' : 'Already in Pinned');
           return;
         }
         const st = MTR_STATIONS[sta] || { zh: sta, en: sta };
-        state.favorites.push({ type: 'MTR', line, sta, nameZh: st.zh, nameEn: st.en });
+        targetList.push({ type: 'MTR', line, sta, nameZh: st.zh, nameEn: st.en });
       } else if (type === 'LRT') {
         const id = document.getElementById('modal-lrt-sta').value;
-        if (state.favorites.some(f => f.type === 'LRT' && f.id === id)) {
+        if (targetList.some(f => f.type === 'LRT' && f.id === id)) {
           showToast(state.lang === 'zh' ? '此輕鐵站已在常用清單中' : 'Already in Pinned');
           return;
         }
         const st = LRT_STATIONS.find(s => s.id === id) || { id, zh: id, en: id };
-        state.favorites.push({ type: 'LRT', id: st.id, nameZh: st.zh, nameEn: st.en });
+        targetList.push({ type: 'LRT', id: st.id, nameZh: st.zh, nameEn: st.en });
       }
-      saveFavorites();
-      updateStarButtons();
+      if (!state.modalDraft) {
+        saveFavorites();
+        updateStarButtons();
+      }
       renderModalFavoritesList();
-      showToast(state.lang === 'zh' ? '已加入常用' : 'Added to Pinned');
+      showToast(state.lang === 'zh' ? '已加入清單（按「完成」儲存）' : 'Added (click "Done" to save)');
     }
 
     function renderModalFavoritesList() {
       const list = document.getElementById('modal-fav-list');
       const countEl = document.getElementById('modal-fav-count');
       const unhideAllBtn = document.getElementById('btn-unhide-all');
-      const hiddenCount = state.favorites.filter(f => f.hidden).length;
-      const visibleCount = state.favorites.length - hiddenCount;
+      const favList = getActiveModalFavorites();
+      const hiddenCount = favList.filter(f => f.hidden).length;
+      const visibleCount = favList.length - hiddenCount;
 
       if (countEl) {
-        countEl.textContent = hiddenCount > 0 ? `${visibleCount}/${state.favorites.length}` : String(state.favorites.length);
+        countEl.textContent = hiddenCount > 0 ? `${visibleCount}/${favList.length}` : String(favList.length);
       }
       if (unhideAllBtn) {
         unhideAllBtn.classList.toggle('hidden', hiddenCount === 0);
       }
       if (!list) return;
 
-      if (!state.favorites.length) {
+      if (!favList.length) {
         list.innerHTML = `<div class="rounded-xl border border-dashed border-slate-300 dark:border-slate-700 p-4 text-center text-xs text-slate-400">${t('emptyFav')}</div>`;
         return;
       }
 
-      list.innerHTML = state.favorites.map((fav, idx) => {
+      list.innerHTML = favList.map((fav, idx) => {
         let badgeHtml = '';
         let title = state.lang === 'zh' ? fav.nameZh : fav.nameEn;
         let sub = '';
@@ -3431,7 +3515,7 @@
             <div class="flex items-center gap-1 py-2 shrink-0">
               <button type="button" onclick="toggleHideFavorite(${idx})" title="${eyeTitle}" class="w-7 h-7 rounded-lg border flex items-center justify-center transition ${eyeBtnClass}">${eyeIcon}</button>
               <button type="button" onclick="moveFavorite(${idx}, -1)" ${idx === 0 ? 'disabled' : ''} class="w-6 h-7 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-[11px] font-bold disabled:opacity-30 hover:text-blue-500 transition">↑</button>
-              <button type="button" onclick="moveFavorite(${idx}, 1)" ${idx === state.favorites.length - 1 ? 'disabled' : ''} class="w-6 h-7 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-[11px] font-bold disabled:opacity-30 hover:text-blue-500 transition">↓</button>
+              <button type="button" onclick="moveFavorite(${idx}, 1)" ${idx === favList.length - 1 ? 'disabled' : ''} class="w-6 h-7 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-[11px] font-bold disabled:opacity-30 hover:text-blue-500 transition">↓</button>
               <button type="button" onclick="removeFavorite(${idx})" class="w-7 h-7 rounded-lg bg-rose-500/10 text-rose-500 hover:bg-rose-500 hover:text-white text-xs font-bold transition">✕</button>
             </div>
           </div>
@@ -3563,9 +3647,10 @@
           row.classList.remove('ring-2', 'ring-blue-500', 'shadow-2xl', 'bg-white', 'dark:bg-[#1B2438]');
 
           if (newIdx !== activeIdx) {
-            const [moved] = state.favorites.splice(activeIdx, 1);
-            state.favorites.splice(newIdx, 0, moved);
-            saveFavorites();
+            const targetList = getActiveModalFavorites();
+            const [moved] = targetList.splice(activeIdx, 1);
+            targetList.splice(newIdx, 0, moved);
+            if (!state.modalDraft) saveFavorites();
           }
           renderModalFavoritesList();
         };
@@ -3708,8 +3793,8 @@
         app: 'HK Transit Live ETA Pro',
         version: 3,
         exportedAt: new Date().toISOString(),
-        homePrefs: state.homePrefs,
-        favorites: state.favorites
+        homePrefs: getActiveModalHomePrefs(),
+        favorites: getActiveModalFavorites()
       };
       const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
       const url = URL.createObjectURL(blob);
@@ -3747,6 +3832,22 @@
 
           if (!valid.length) {
             showToast(state.lang === 'zh' ? '檔案中沒有有效的常用項目' : 'No valid pinned items found');
+            return;
+          }
+
+          if (state.modalDraft) {
+            state.modalDraft.favorites = valid;
+            if (parsed && !Array.isArray(parsed) && parsed.homePrefs && typeof parsed.homePrefs === 'object') {
+              state.modalDraft.homePrefs = {
+                showQuickJump: parsed.homePrefs.showQuickJump !== false,
+                showWeather: parsed.homePrefs.showWeather !== false,
+                showWeatherChart: parsed.homePrefs.showWeatherChart === true,
+                defaultTab: normalizeDefaultTab(parsed.homePrefs.defaultTab)
+              };
+            }
+            syncHomePrefToggles();
+            renderModalFavoritesList();
+            showToast(state.lang === 'zh' ? `已匯入 ${valid.length} 個項目（按「完成」儲存）` : `Imported ${valid.length} items (click "Done" to save)`);
             return;
           }
 
