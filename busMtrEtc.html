@@ -81,7 +81,7 @@
             <span class="text-[10px] font-bold uppercase px-1.5 py-0.5 rounded-md bg-blue-500/15 text-blue-600 dark:text-blue-400 tracking-wider">PRO</span>
           </h1>
           <div class="flex items-center gap-1 text-[11px] text-slate-500 dark:text-slate-400 font-medium whitespace-nowrap">
-            <span class="inline-block w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse-soft shrink-0"></span>
+            <span id="live-status-dot" class="inline-block w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse-soft shrink-0"></span>
             <span id="last-updated-text" class="tabular-nums">--:--:--</span>
             <span class="text-slate-300 dark:text-slate-700">•</span>
             <span id="countdown-text" class="tabular-nums">30s</span>
@@ -97,6 +97,13 @@
           <svg id="gps-icon" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M12 2v3m0 14v3m10-10h-3M5 12H2m15.364-5.364l-2.121 2.121M8.757 15.243l-2.121 2.121m10.728 0l-2.121-2.121M8.757 8.757L6.636 6.636M12 8a4 4 0 100 8 4 4 0 000-8z"/>
           </svg>
+        </button>
+
+        <!-- Auto-Refresh Toggle Button -->
+        <button id="btn-auto-refresh" onclick="toggleAutoRefresh()" title="開啟/暫停自動更新"
+          class="px-2 py-2 rounded-xl bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 hover:bg-emerald-500/25 text-[11px] sm:text-xs font-extrabold transition active:scale-95 flex items-center gap-1">
+          <span id="auto-refresh-dot" class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse-soft shrink-0"></span>
+          <span id="auto-refresh-label">自動</span>
         </button>
 
         <!-- Manual Refresh Button -->
@@ -466,6 +473,25 @@
               <button type="button" onclick="setDefaultTabPref('gmb')" data-default-tab="gmb" class="default-tab-btn py-1.5 px-1 rounded-xl text-[11px] font-extrabold border transition" data-i18n="navGmb">小巴</button>
             </div>
           </div>
+          <div class="space-y-2 border-t border-slate-200/70 dark:border-slate-800/80 pt-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-bold text-slate-700 dark:text-slate-200" data-i18n="refreshSecLabel">自動更新間隔 (秒)</span>
+              <span class="text-[10px] font-semibold text-slate-400">10 - 300s</span>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <div class="grid grid-cols-4 gap-1.5 flex-1">
+                <button type="button" onclick="setRefreshSecPref(15)" data-refresh-sec="15" class="refresh-sec-btn py-1.5 px-1 rounded-xl text-[11px] font-extrabold border transition tabular-nums">15s</button>
+                <button type="button" onclick="setRefreshSecPref(30)" data-refresh-sec="30" class="refresh-sec-btn py-1.5 px-1 rounded-xl text-[11px] font-extrabold border transition tabular-nums">30s</button>
+                <button type="button" onclick="setRefreshSecPref(45)" data-refresh-sec="45" class="refresh-sec-btn py-1.5 px-1 rounded-xl text-[11px] font-extrabold border transition tabular-nums">45s</button>
+                <button type="button" onclick="setRefreshSecPref(60)" data-refresh-sec="60" class="refresh-sec-btn py-1.5 px-1 rounded-xl text-[11px] font-extrabold border transition tabular-nums">60s</button>
+              </div>
+              <div class="flex items-center gap-1 shrink-0">
+                <input id="modal-refresh-sec-input" type="number" min="10" max="300" step="1" onchange="setRefreshSecPref(this.value)"
+                  class="w-16 px-2 py-1.5 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-extrabold text-center tabular-nums focus:outline-none focus:ring-2 focus:ring-blue-500/50" />
+                <span class="text-xs font-bold text-slate-400">s</span>
+              </div>
+            </div>
+          </div>
         </div>
 
         <!-- Quick Add Section -->
@@ -657,13 +683,17 @@
         showWeatherLabel: '天文台 8 日天氣及濕度',
         showWeatherChartLabel: '天文台 8 日氣溫及濕度圖表',
         defaultTabLabel: '預設啟動分頁',
+        refreshSecLabel: '自動更新間隔 (秒)',
         storageOk: '瀏覽器儲存：按「完成」儲存設定',
         storageRestricted: '預覽/無痕環境限制寫入：請使用「匯出常用」備份',
         showAll: '全部顯示',
         hiddenTag: '已隱藏',
         allHiddenMsg: '所有常用項目已暫時隱藏，可點擊下方按鈕重新顯示。',
         flipDir: '切換方向',
-        routeNotFound: '找不到此路綫，請檢查路綫編號。'
+        routeNotFound: '找不到此路綫，請檢查路綫編號。',
+        autoOn: '自動',
+        autoOff: '暫停',
+        paused: '已暫停'
       },
       en: {
         appTitle: 'Live ETA',
@@ -725,13 +755,17 @@
         showWeatherLabel: 'HKO 8-Day Weather & Humidity',
         showWeatherChartLabel: 'HKO 8-Day Temp & Humidity Chart',
         defaultTabLabel: 'Default Startup Tab',
+        refreshSecLabel: 'Auto-Refresh Interval (sec)',
         storageOk: 'Browser storage: Click "Done" to save',
         storageRestricted: 'Sandboxed/Private mode blocks storage: use Export to back up',
         showAll: 'Show All',
         hiddenTag: 'Hidden',
         allHiddenMsg: 'All pinned items are temporarily hidden.',
         flipDir: 'Flip Dir.',
-        routeNotFound: 'Route not found. Please check the route number.'
+        routeNotFound: 'Route not found. Please check the route number.',
+        autoOn: 'Auto',
+        autoOff: 'Off',
+        paused: 'Paused'
       }
     };
 
@@ -1120,6 +1154,12 @@
       return VALID_TABS.includes(tab) ? tab : 'home';
     }
 
+    function normalizeRefreshSec(sec) {
+      const n = parseInt(sec, 10);
+      if (Number.isNaN(n)) return 30;
+      return Math.min(300, Math.max(10, n));
+    }
+
     function loadHomePrefs() {
       try {
         const raw = safeLocalGet(HOME_PREFS_KEY);
@@ -1130,7 +1170,8 @@
               showQuickJump: parsed.showQuickJump !== false,
               showWeather: parsed.showWeather !== false,
               showWeatherChart: parsed.showWeatherChart === true,
-              defaultTab: normalizeDefaultTab(parsed.defaultTab)
+              defaultTab: normalizeDefaultTab(parsed.defaultTab),
+              refreshIntervalSec: normalizeRefreshSec(parsed.refreshIntervalSec)
             };
           }
         }
@@ -1142,11 +1183,12 @@
             showQuickJump: wn[HOME_PREFS_KEY].showQuickJump !== false,
             showWeather: wn[HOME_PREFS_KEY].showWeather !== false,
             showWeatherChart: wn[HOME_PREFS_KEY].showWeatherChart === true,
-            defaultTab: normalizeDefaultTab(wn[HOME_PREFS_KEY].defaultTab)
+            defaultTab: normalizeDefaultTab(wn[HOME_PREFS_KEY].defaultTab),
+            refreshIntervalSec: normalizeRefreshSec(wn[HOME_PREFS_KEY].refreshIntervalSec)
           };
         }
       } catch (e) {}
-      return { showQuickJump: true, showWeather: true, showWeatherChart: false, defaultTab: 'home' };
+      return { showQuickJump: true, showWeather: true, showWeatherChart: false, defaultTab: 'home', refreshIntervalSec: 30 };
     }
 
     function saveHomePrefs() {
@@ -1156,6 +1198,7 @@
     }
 
     const initialFavLoad = loadStoredFavorites();
+    const initialHomePrefs = loadHomePrefs();
 
     const state = {
       lang: safeLocalGet('hk_eta_lang') || 'zh',
@@ -1185,13 +1228,14 @@
       favoritesLoadedFromSyncStore: initialFavLoad.fromStorage,
       storageWritable: true,
       storageIdbOk: false,
-      homePrefs: loadHomePrefs(),
+      homePrefs: initialHomePrefs,
       lastFavCards: {},
       weatherCache: { zh: null, en: null, fetchedAt: 0 },
       weatherChartTab: 'temp',
+      autoRefresh: safeLocalGet('hk_eta_auto_refresh') !== 'false',
       isRefreshing: false,
-      refreshIntervalSec: 30,
-      countdown: 30,
+      refreshIntervalSec: initialHomePrefs.refreshIntervalSec,
+      countdown: initialHomePrefs.refreshIntervalSec,
       refreshTimerId: null,
       clockTimerId: null,
       toastTimerId: null
@@ -1335,7 +1379,15 @@
     function applyTranslations() {
       document.querySelectorAll('[data-i18n]').forEach(el => {
         const key = el.getAttribute('data-i18n');
-        if (key) el.textContent = t(key);
+        if (!key) return;
+        if (key === 'homeSubtitle') {
+          const sec = state.refreshIntervalSec || 30;
+          el.textContent = state.lang === 'zh'
+            ? `實時同步香港開放數據平台 (每 ${sec} 秒自動更新)`
+            : `Live HK Open Data APIs (Auto-refresh every ${sec}s)`;
+          return;
+        }
+        el.textContent = t(key);
       });
       const langBtn = document.getElementById('btn-lang');
       if (langBtn) langBtn.textContent = state.lang === 'zh' ? 'EN' : '繁';
@@ -1358,7 +1410,65 @@
           ? '輸入小巴路綫 (例: 43, 44, 44A, 40)...'
           : 'Enter minibus route (e.g. 43, 44, 44A, 40)...';
       }
+      updateAutoRefreshUI();
       updateStarButtons();
+    }
+
+    function updateAutoRefreshUI() {
+      const btn = document.getElementById('btn-auto-refresh');
+      const dot = document.getElementById('auto-refresh-dot');
+      const lbl = document.getElementById('auto-refresh-label');
+      const statusDot = document.getElementById('live-status-dot');
+      const cdEl = document.getElementById('countdown-text');
+
+      if (btn) {
+        btn.className = state.autoRefresh
+          ? 'px-2 py-2 rounded-xl bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 hover:bg-emerald-500/25 text-[11px] sm:text-xs font-extrabold transition active:scale-95 flex items-center gap-1'
+          : 'px-2 py-2 rounded-xl bg-slate-100 dark:bg-slate-800/90 text-slate-500 dark:text-slate-400 hover:bg-slate-200 dark:hover:bg-slate-700 text-[11px] sm:text-xs font-extrabold transition active:scale-95 flex items-center gap-1';
+        btn.setAttribute('aria-pressed', String(state.autoRefresh));
+      }
+      if (dot) {
+        dot.className = state.autoRefresh
+          ? 'w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse-soft shrink-0'
+          : 'w-1.5 h-1.5 rounded-full bg-slate-400 shrink-0';
+      }
+      if (lbl) {
+        lbl.textContent = state.autoRefresh ? t('autoOn') : t('autoOff');
+      }
+      if (statusDot) {
+        statusDot.className = state.autoRefresh
+          ? 'inline-block w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse-soft shrink-0'
+          : 'inline-block w-1.5 h-1.5 rounded-full bg-slate-400 shrink-0';
+      }
+      if (cdEl) {
+        cdEl.textContent = state.autoRefresh ? `${state.countdown}s` : t('paused');
+      }
+    }
+
+    function toggleAutoRefresh() {
+      state.autoRefresh = !state.autoRefresh;
+      safeLocalSet('hk_eta_auto_refresh', state.autoRefresh ? 'true' : 'false');
+      if (state.autoRefresh) {
+        state.countdown = state.refreshIntervalSec;
+        updateAutoRefreshUI();
+        showToast(state.lang === 'zh'
+          ? `已開啟自動更新 (每 ${state.refreshIntervalSec} 秒)`
+          : `Auto-refresh enabled (${state.refreshIntervalSec}s)`
+        );
+        refreshActiveView();
+      } else {
+        updateAutoRefreshUI();
+        showToast(state.lang === 'zh' ? '已暫停自動更新' : 'Auto-refresh paused');
+      }
+    }
+
+    function manualRefresh() {
+      const icon = document.getElementById('refresh-icon');
+      if (icon) {
+        icon.classList.add('rotate-180');
+        setTimeout(() => icon.classList.remove('rotate-180'), 500);
+      }
+      refreshActiveView();
     }
 
     function toggleLanguage() {
@@ -1369,7 +1479,9 @@
       renderMtrStationPills();
       renderLrtAreaButtons();
       renderLrtStationPills();
-      if (!document.getElementById('fav-settings-modal').classList.contains('hidden')) {
+      const settingsModal = document.getElementById('fav-settings-modal');
+      if (settingsModal && !settingsModal.classList.contains('hidden')) {
+        syncHomePrefToggles();
         populateModalSelectors();
         renderModalFavoritesList();
       }
@@ -1419,34 +1531,25 @@
       state.isRefreshing = true;
       state.countdown = state.refreshIntervalSec;
       const cdEl = document.getElementById('countdown-text');
-      if (cdEl) cdEl.textContent = `${state.countdown}s`;
+      if (cdEl) cdEl.textContent = state.autoRefresh ? `${state.countdown}s` : t('paused');
 
       try {
         if (state.activeTab === 'home') {
           if (state.homePrefs.showWeather || state.homePrefs.showWeatherChart) loadHkoWeather();
           await renderFavoritesDashboard();
         } else if (state.activeTab === 'mtr') {
-          await loadMtrEta();
+          await loadMtrEta(true);
         } else if (state.activeTab === 'lrt') {
-          await loadLrtEta();
+          await loadLrtEta(true);
         } else if (state.activeTab === 'bus' && state.busRoute) {
-          await searchBusRoute(state.busDir);
+          await searchBusRoute(state.busDir, true);
         } else if (state.activeTab === 'gmb' && state.gmbRoute) {
-          await searchGmbRoute();
+          await searchGmbRoute(true);
         }
         markLastUpdated();
       } finally {
         state.isRefreshing = false;
       }
-    }
-
-    function manualRefresh() {
-      const icon = document.getElementById('refresh-icon');
-      if (icon) {
-        icon.classList.add('rotate-180');
-        setTimeout(() => icon.classList.remove('rotate-180'), 500);
-      }
-      refreshActiveView();
     }
 
     /* =======================================================================
@@ -1507,15 +1610,19 @@
     function selectMtrStation(sta) {
       state.mtrSta = sta;
       renderMtrStationPills();
-      loadMtrEta();
+      loadMtrEta(false);
     }
 
-    async function loadMtrEta() {
+    async function loadMtrEta(silent = false) {
       const container = document.getElementById('mtr-eta-container');
       if (!container) return;
       const lineObj = MTR_LINES.find(l => l.code === state.mtrLine) || MTR_LINES[0];
       const staName = MTR_STATIONS[state.mtrSta]?.[state.lang] || state.mtrSta;
-      container.innerHTML = `<div class="rounded-2xl bg-white dark:bg-[#131A2A] border border-slate-200/80 dark:border-slate-800 p-8 text-center text-xs text-slate-400 animate-pulse">${t('loading')}</div>`;
+      const viewKey = `${state.mtrLine}-${state.mtrSta}-${state.lang}`;
+      if (!silent || container.dataset.viewKey !== viewKey || !container.dataset.loaded) {
+        container.dataset.loaded = '';
+        container.innerHTML = `<div class="rounded-2xl bg-white dark:bg-[#131A2A] border border-slate-200/80 dark:border-slate-800 p-8 text-center text-xs text-slate-400 animate-pulse">${t('loading')}</div>`;
+      }
 
       try {
         const json = await getMtrScheduleData(state.mtrLine, state.mtrSta);
@@ -1536,10 +1643,14 @@
           : '';
 
         if (!boards.length) {
+          container.dataset.viewKey = viewKey;
+          container.dataset.loaded = '1';
           container.innerHTML = `${delayBanner}<div class="rounded-2xl bg-white dark:bg-[#131A2A] border border-slate-200/80 dark:border-slate-800 p-6 text-center text-xs text-slate-400">${escapeHtml(json.message || t('noTrain'))}</div>`;
           return;
         }
 
+        container.dataset.viewKey = viewKey;
+        container.dataset.loaded = '1';
         container.innerHTML = delayBanner + boards.map(board => {
           const firstDestCode = board.trains[0].dest;
           const firstDestName = MTR_STATIONS[firstDestCode]?.[state.lang] || firstDestCode;
@@ -1579,10 +1690,14 @@
           `;
         }).join('');
       } catch (e) {
+        if (silent && container.dataset.loaded === '1' && container.dataset.viewKey === viewKey) {
+          return;
+        }
+        container.dataset.loaded = '';
         container.innerHTML = `
           <div class="rounded-2xl bg-white dark:bg-[#131A2A] border border-rose-500/30 p-5 flex items-center justify-between gap-3 text-xs text-rose-500">
             <span>${t('apiError')} ${escapeHtml(formatApiErrorHint(e))}</span>
-            <button onclick="loadMtrEta()" class="px-3 py-1.5 rounded-xl bg-rose-500/15 font-bold">${state.lang === 'zh' ? '重試' : 'Retry'}</button>
+            <button onclick="loadMtrEta(false)" class="px-3 py-1.5 rounded-xl bg-rose-500/15 font-bold">${state.lang === 'zh' ? '重試' : 'Retry'}</button>
           </div>
         `;
       }
@@ -1644,7 +1759,7 @@
     function selectLrtStation(id) {
       state.lrtSta = id;
       renderLrtStationPills();
-      loadLrtEta();
+      loadLrtEta(false);
     }
 
     function renderCarIndicator(trainLength) {
@@ -1660,15 +1775,21 @@
       `;
     }
 
-    async function loadLrtEta() {
+    async function loadLrtEta(silent = false) {
       const container = document.getElementById('lrt-eta-container');
       if (!container) return;
       const staObj = LRT_STATIONS.find(s => s.id === state.lrtSta) || LRT_STATIONS[0];
-      container.innerHTML = `<div class="rounded-2xl bg-white dark:bg-[#131A2A] border border-slate-200/80 dark:border-slate-800 p-8 text-center text-xs text-slate-400 animate-pulse">${t('loading')}</div>`;
+      const viewKey = `${state.lrtSta}-${state.lang}`;
+      if (!silent || container.dataset.viewKey !== viewKey || !container.dataset.loaded) {
+        container.dataset.loaded = '';
+        container.innerHTML = `<div class="rounded-2xl bg-white dark:bg-[#131A2A] border border-slate-200/80 dark:border-slate-800 p-8 text-center text-xs text-slate-400 animate-pulse">${t('loading')}</div>`;
+      }
 
       try {
         const json = await getLrtScheduleData(state.lrtSta);
         const platforms = json.platform_list || [];
+        container.dataset.viewKey = viewKey;
+        container.dataset.loaded = '1';
         if (!platforms.length) {
           container.innerHTML = `<div class="rounded-2xl bg-white dark:bg-[#131A2A] border border-slate-200/80 dark:border-slate-800 p-6 text-center text-xs text-slate-400">${t('noTrain')}</div>`;
           return;
@@ -1709,10 +1830,14 @@
           `;
         }).join('');
       } catch (e) {
+        if (silent && container.dataset.loaded === '1' && container.dataset.viewKey === viewKey) {
+          return;
+        }
+        container.dataset.loaded = '';
         container.innerHTML = `
           <div class="rounded-2xl bg-white dark:bg-[#131A2A] border border-rose-500/30 p-5 flex items-center justify-between gap-3 text-xs text-rose-500">
             <span>${t('apiError')}</span>
-            <button onclick="loadLrtEta()" class="px-3 py-1.5 rounded-xl bg-rose-500/15 font-bold">${state.lang === 'zh' ? '重試' : 'Retry'}</button>
+            <button onclick="loadLrtEta(false)" class="px-3 py-1.5 rounded-xl bg-rose-500/15 font-bold">${state.lang === 'zh' ? '重試' : 'Retry'}</button>
           </div>
         `;
       }
@@ -1752,7 +1877,7 @@
     function quickPickBus(route) {
       const input = document.getElementById('bus-route-input');
       if (input) input.value = route;
-      searchBusRoute('outbound');
+      searchBusRoute('outbound', false);
     }
 
     // Fetch single KMB stop metadata with localStorage caching (avoids bulk /stop endpoint blocked by WAF 403)
@@ -1769,7 +1894,7 @@
       return null;
     }
 
-    async function searchBusRoute(dirOverride) {
+    async function searchBusRoute(dirOverride, silent = false) {
       const input = document.getElementById('bus-route-input');
       const route = (input?.value || state.busRoute || '').trim().toUpperCase();
       if (!route) return;
@@ -1777,6 +1902,25 @@
       if (dirOverride) state.busDir = dirOverride;
 
       const container = document.getElementById('bus-result-container');
+      const viewKey = `${state.busOp}-${route}-${state.busDir}-${state.lang}`;
+
+      // When refreshing the already-rendered route, silently update open stop ETAs in-place without flashing or collapsing
+      if (silent && container.dataset.loaded === '1' && container.dataset.viewKey === viewKey) {
+        if (state.busOp === 'MTRB') {
+          await loadMtrBusRoute(route, true);
+          return;
+        }
+        const openBoxes = Array.from(container.querySelectorAll('[data-eta-type]')).filter(el => !el.classList.contains('hidden'));
+        await Promise.all(openBoxes.map(box => {
+          const { etaType, stopId, route: r, dirCode } = box.dataset;
+          if (etaType === 'KMB') return toggleKmbStopEta(stopId, r, dirCode, box.id, true);
+          if (etaType === 'CTB') return toggleCtbStopEta(stopId, r, dirCode, box.id, true);
+          return Promise.resolve();
+        }));
+        return;
+      }
+
+      container.dataset.loaded = '';
       container.innerHTML = `<div class="rounded-2xl bg-white dark:bg-[#131A2A] border border-slate-200/80 dark:border-slate-800 p-8 text-center text-xs text-slate-400 animate-pulse">${t('loading')}</div>`;
 
       try {
@@ -1785,9 +1929,12 @@
         } else if (state.busOp === 'CTB') {
           await loadCtbRoute(route, state.busDir);
         } else {
-          await loadMtrBusRoute(route);
+          await loadMtrBusRoute(route, false);
         }
+        container.dataset.viewKey = `${state.busOp}-${route}-${state.busDir}-${state.lang}`;
+        container.dataset.loaded = '1';
       } catch (e) {
+        container.dataset.loaded = '';
         container.innerHTML = `
           <div class="rounded-2xl bg-white dark:bg-[#131A2A] border border-rose-500/30 p-5 flex items-center justify-between gap-3 text-xs text-rose-500">
             <span>${t('apiError')}</span>
@@ -1868,7 +2015,7 @@
                     ${isPinned ? '★' : '☆'}
                   </button>
                 </div>
-                <div id="kmb-eta-${idx}" class="hidden mt-2.5 pl-8 space-y-1.5"></div>
+                <div id="kmb-eta-${idx}" data-eta-type="KMB" data-stop-id="${escapeHtml(s.stop)}" data-route="${escapeHtml(route)}" data-dir-code="${dirCode}" class="hidden mt-2.5 pl-8 space-y-1.5"></div>
               </div>
             `;
           }).join('')}
@@ -1899,15 +2046,17 @@
       Promise.all(nameWorkers).catch(() => {});
     }
 
-    async function toggleKmbStopEta(stopId, route, dirCode, boxId) {
+    async function toggleKmbStopEta(stopId, route, dirCode, boxId, forceSilent = false) {
       const box = document.getElementById(boxId);
       if (!box) return;
-      if (!box.classList.contains('hidden') && box.dataset.loaded === '1') {
+      if (!forceSilent && !box.classList.contains('hidden') && box.dataset.loaded === '1') {
         box.classList.add('hidden');
         return;
       }
       box.classList.remove('hidden');
-      box.innerHTML = `<div class="text-xs text-slate-400 animate-pulse">${t('loading')}</div>`;
+      if (!forceSilent || box.dataset.loaded !== '1') {
+        box.innerHTML = `<div class="text-xs text-slate-400 animate-pulse">${t('loading')}</div>`;
+      }
 
       try {
         const json = await fetchJsonWithRetry(`https://data.etabus.gov.hk/v1/transport/kmb/eta/${stopId}/${encodeURIComponent(route)}/1`);
@@ -1934,7 +2083,9 @@
           `;
         }).join('');
       } catch (e) {
-        box.innerHTML = `<div class="text-xs text-rose-500">${t('apiError')}</div>`;
+        if (!forceSilent || box.dataset.loaded !== '1') {
+          box.innerHTML = `<div class="text-xs text-rose-500">${t('apiError')}</div>`;
+        }
       }
     }
 
@@ -2011,7 +2162,7 @@
                     ${isPinned ? '★' : '☆'}
                   </button>
                 </div>
-                <div id="ctb-eta-${idx}" class="hidden mt-2.5 pl-8 space-y-1.5"></div>
+                <div id="ctb-eta-${idx}" data-eta-type="CTB" data-stop-id="${escapeHtml(s.stop)}" data-route="${escapeHtml(route)}" data-dir-code="${dirCode}" class="hidden mt-2.5 pl-8 space-y-1.5"></div>
               </div>
             `;
           }).join('')}
@@ -2080,15 +2231,17 @@
       }
     }
 
-    async function toggleCtbStopEta(stopId, route, dirCode, boxId) {
+    async function toggleCtbStopEta(stopId, route, dirCode, boxId, forceSilent = false) {
       const box = document.getElementById(boxId);
       if (!box) return;
-      if (!box.classList.contains('hidden') && box.dataset.loaded === '1') {
+      if (!forceSilent && !box.classList.contains('hidden') && box.dataset.loaded === '1') {
         box.classList.add('hidden');
         return;
       }
       box.classList.remove('hidden');
-      box.innerHTML = `<div class="text-xs text-slate-400 animate-pulse">${t('loading')}</div>`;
+      if (!forceSilent || box.dataset.loaded !== '1') {
+        box.innerHTML = `<div class="text-xs text-slate-400 animate-pulse">${t('loading')}</div>`;
+      }
 
       try {
         const json = await fetchJsonWithRetry(`https://rt.data.gov.hk/v2/transport/citybus/eta/CTB/${stopId}/${encodeURIComponent(route)}`);
@@ -2115,12 +2268,14 @@
           `;
         }).join('');
       } catch (e) {
-        box.innerHTML = `<div class="text-xs text-rose-500">${t('apiError')}</div>`;
+        if (!forceSilent || box.dataset.loaded !== '1') {
+          box.innerHTML = `<div class="text-xs text-rose-500">${t('apiError')}</div>`;
+        }
       }
     }
 
     // --- MTR Bus Official API ---
-    async function loadMtrBusRoute(route) {
+    async function loadMtrBusRoute(route, silent = false) {
       const container = document.getElementById('bus-result-container');
       const json = await fetchJsonWithRetry('https://rt.data.gov.hk/v1/transport/mtr/bus/getSchedule', {
         method: 'POST',
@@ -2130,7 +2285,9 @@
 
       const stops = json.busStop || [];
       if (!stops.length) {
-        container.innerHTML = `<div class="rounded-2xl bg-white dark:bg-[#131A2A] border border-slate-200/80 dark:border-slate-800 p-6 text-center text-xs text-slate-400">${escapeHtml(json.routeStatusRemarkTitle || t('routeNotFound'))}</div>`;
+        if (!silent || container.dataset.loaded !== '1') {
+          container.innerHTML = `<div class="rounded-2xl bg-white dark:bg-[#131A2A] border border-slate-200/80 dark:border-slate-800 p-6 text-center text-xs text-slate-400">${escapeHtml(json.routeStatusRemarkTitle || t('routeNotFound'))}</div>`;
+        }
         return;
       }
 
@@ -2181,7 +2338,11 @@
           : 'py-1.5 rounded-lg text-xs font-extrabold text-slate-500 dark:text-slate-400 transition';
       });
       renderGmbQuickChips();
-      document.getElementById('gmb-result-container').innerHTML = '';
+      const container = document.getElementById('gmb-result-container');
+      if (container) {
+        container.dataset.loaded = '';
+        container.innerHTML = '';
+      }
     }
 
     function renderGmbQuickChips() {
@@ -2200,16 +2361,30 @@
       const input = document.getElementById('gmb-route-input');
       if (input) input.value = route;
       state.gmbDirIdx = 0;
-      searchGmbRoute();
+      searchGmbRoute(false);
     }
 
-    async function searchGmbRoute() {
+    async function searchGmbRoute(silent = false) {
       const input = document.getElementById('gmb-route-input');
       const route = (input?.value || state.gmbRoute || '').trim().toUpperCase();
       if (!route) return;
       state.gmbRoute = route;
 
       const container = document.getElementById('gmb-result-container');
+      if (!container) return;
+      const viewKey = `${state.gmbRegion}-${route}-${state.gmbDirIdx}-${state.lang}`;
+
+      // When refreshing the already-rendered route, silently update open stop ETAs in-place without flashing
+      if (silent && container.dataset.loaded === '1' && container.dataset.viewKey === viewKey) {
+        const openBoxes = Array.from(container.querySelectorAll('[data-gmb-eta]')).filter(el => !el.classList.contains('hidden'));
+        await Promise.all(openBoxes.map(box => {
+          const { routeId, routeSeq, stopSeq } = box.dataset;
+          return toggleGmbStopEta(routeId, routeSeq, stopSeq, box.id, true);
+        }));
+        return;
+      }
+
+      container.dataset.loaded = '';
       container.innerHTML = `<div class="rounded-2xl bg-white dark:bg-[#131A2A] border border-slate-200/80 dark:border-slate-800 p-8 text-center text-xs text-slate-400 animate-pulse">${t('loading')}</div>`;
 
       try {
@@ -2232,6 +2407,8 @@
         const orig = state.lang === 'zh' ? dirObj.orig_tc : dirObj.orig_en;
         const dest = state.lang === 'zh' ? dirObj.dest_tc : dirObj.dest_en;
 
+        container.dataset.viewKey = `${state.gmbRegion}-${route}-${state.gmbDirIdx}-${state.lang}`;
+        container.dataset.loaded = '1';
         container.innerHTML = `
           <div class="rounded-2xl bg-white dark:bg-[#131A2A] border border-slate-200/80 dark:border-slate-800 p-4 shadow-sm flex items-center justify-between gap-3">
             <div class="flex items-center gap-3 min-w-0">
@@ -2259,17 +2436,18 @@
                       <div class="text-[11px] text-slate-400">${t('tapForEta')}</div>
                     </div>
                   </button>
-                  <div id="gmb-eta-${idx}" class="hidden mt-2.5 pl-8 space-y-1.5"></div>
+                  <div id="gmb-eta-${idx}" data-gmb-eta="1" data-route-id="${primary.route_id}" data-route-seq="${dirObj.route_seq}" data-stop-seq="${st.stop_seq}" class="hidden mt-2.5 pl-8 space-y-1.5"></div>
                 </div>
               `;
             }).join('')}
           </div>
         `;
       } catch (e) {
+        container.dataset.loaded = '';
         container.innerHTML = `
           <div class="rounded-2xl bg-white dark:bg-[#131A2A] border border-rose-500/30 p-5 flex items-center justify-between gap-3 text-xs text-rose-500">
             <span>${t('apiError')}</span>
-            <button onclick="searchGmbRoute()" class="px-3 py-1.5 rounded-xl bg-rose-500/15 font-bold">${state.lang === 'zh' ? '重試' : 'Retry'}</button>
+            <button onclick="searchGmbRoute(false)" class="px-3 py-1.5 rounded-xl bg-rose-500/15 font-bold">${state.lang === 'zh' ? '重試' : 'Retry'}</button>
           </div>
         `;
       }
@@ -2279,18 +2457,20 @@
       const dirs = (state.gmbRouteObj && state.gmbRouteObj.directions) || [];
       if (dirs.length < 2) return;
       state.gmbDirIdx = (state.gmbDirIdx + 1) % dirs.length;
-      searchGmbRoute();
+      searchGmbRoute(false);
     }
 
-    async function toggleGmbStopEta(routeId, routeSeq, stopSeq, boxId) {
+    async function toggleGmbStopEta(routeId, routeSeq, stopSeq, boxId, forceSilent = false) {
       const box = document.getElementById(boxId);
       if (!box) return;
-      if (!box.classList.contains('hidden') && box.dataset.loaded === '1') {
+      if (!forceSilent && !box.classList.contains('hidden') && box.dataset.loaded === '1') {
         box.classList.add('hidden');
         return;
       }
       box.classList.remove('hidden');
-      box.innerHTML = `<div class="text-xs text-slate-400 animate-pulse">${t('loading')}</div>`;
+      if (!forceSilent || box.dataset.loaded !== '1') {
+        box.innerHTML = `<div class="text-xs text-slate-400 animate-pulse">${t('loading')}</div>`;
+      }
 
       try {
         const json = await fetchJsonWithRetry(`https://data.etagmb.gov.hk/eta/route-stop/${routeId}/${routeSeq}/${stopSeq}`);
@@ -2317,7 +2497,9 @@
           `;
         }).join('');
       } catch (e) {
-        box.innerHTML = `<div class="text-xs text-rose-500">${t('apiError')}</div>`;
+        if (!forceSilent || box.dataset.loaded !== '1') {
+          box.innerHTML = `<div class="text-xs text-rose-500">${t('apiError')}</div>`;
+        }
       }
     }
 
@@ -2426,7 +2608,6 @@
       return state.lang === 'zh' ? `${m}月${d}日` : `${m}/${d}`;
     }
 
-    // Build smooth monotone cubic Bezier SVG path (avoids overshoot on flat plateaus)
     function buildSmoothSvgPath(points) {
       if (!points || !points.length) return '';
       if (points.length === 1) return `M ${points[0].x.toFixed(1)} ${points[0].y.toFixed(1)}`;
@@ -2520,7 +2701,6 @@
         const todayForecast = rawForecast.find(d => d.forecastDate === todayYmd);
         const next7Days = rawForecast.filter(d => d.forecastDate !== todayYmd).slice(0, 7);
 
-        // Build full 8-day series (Today + Next 7 Days) for the trend charts
         const day1Entry = todayForecast ? {
           dateStr: todayForecast.forecastDate,
           minTemp: todayForecast.forecastMintemp ? Number(todayForecast.forecastMintemp.value) : currTemp,
@@ -2601,7 +2781,6 @@
       container.dataset.loaded = '1';
       container.innerHTML = `
         <div class="w-full flex items-stretch gap-1.5">
-          <!-- Today Highlighted Pill Card -->
           <button type="button" data-tip="${escapeHtml(todayTip)}" onclick="showToast(this.dataset.tip)"
             class="w-[15.5%] min-w-[50px] sm:w-[74px] shrink-0 rounded-2xl bg-white dark:bg-[#131A2A] border-2 border-blue-500 dark:border-blue-400 py-2 px-1 shadow-sm flex flex-col items-center justify-between transition active:scale-95">
             <div class="text-[10px] sm:text-xs font-extrabold text-slate-900 dark:text-white leading-tight whitespace-nowrap">${todayLabel}</div>
@@ -2613,7 +2792,6 @@
             </div>
           </button>
 
-          <!-- Next 7 Days Auto-Sized Full-Width Card -->
           <div class="flex-1 min-w-0 rounded-2xl bg-white dark:bg-[#131A2A] border border-slate-200/80 dark:border-slate-800 px-1 sm:px-2 shadow-sm grid grid-cols-7 items-stretch">
             ${dayColsHtml}
           </div>
@@ -2630,7 +2808,6 @@
       const highVals = days.map(d => isTemp ? d.maxTemp : d.maxRh);
       const lowVals = days.map(d => isTemp ? d.minTemp : d.minRh);
 
-      // Compute clean Y-axis scale & tick intervals
       const rawMin = Math.min(...lowVals);
       const rawMax = Math.max(...highVals);
       const step = isTemp ? 2 : 5;
@@ -2647,7 +2824,6 @@
         ticks.push(v);
       }
 
-      // Responsive SVG coordinate system (auto-scales to 100% width on mobile)
       const W = 380;
       const H = 178;
       const padL = 34;
@@ -2716,7 +2892,6 @@
       container.dataset.loaded = '1';
       container.innerHTML = `
         <div class="w-full rounded-2xl bg-white dark:bg-[#131A2A] border border-slate-200/80 dark:border-slate-800 p-3 sm:p-3.5 shadow-sm space-y-2">
-          <!-- Top Header: Title + 2-Tab Switcher -->
           <div class="flex items-start justify-between gap-2">
             <div class="min-w-0">
               <div class="flex items-center gap-1.5">
@@ -2726,7 +2901,6 @@
               <p class="text-[10px] sm:text-[11px] text-slate-400 dark:text-slate-400 mt-0.5">${subText}</p>
             </div>
 
-            <!-- 2-Tab Switcher (氣溫 °C / 濕度 %) -->
             <div class="flex items-center gap-0.5 p-0.5 rounded-xl bg-slate-100 dark:bg-slate-800/90 shrink-0">
               <button type="button" onclick="switchWeatherChartTab('temp')"
                 class="px-2.5 py-1 rounded-lg text-[11px] font-extrabold transition ${isTemp ? 'bg-white dark:bg-[#131A2A] text-rose-500 shadow-sm' : 'text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200'}">
@@ -2739,7 +2913,6 @@
             </div>
           </div>
 
-          <!-- High / Low Legend Row -->
           <div class="flex items-center justify-end gap-3 text-[10px] sm:text-[11px] font-bold">
             <span class="inline-flex items-center gap-1" style="color:${highColor}">
               <span class="w-2 h-2 rounded-full inline-block" style="background-color:${highColor}"></span>
@@ -2751,7 +2924,6 @@
             </span>
           </div>
 
-          <!-- Responsive Smooth Dual-Curve SVG Chart -->
           <div class="w-full overflow-hidden">
             <svg viewBox="0 0 ${W} ${H}" class="w-full h-auto block select-none text-slate-900 dark:text-slate-100" role="img" aria-label="${escapeHtml(titleText)}">
               <defs>
@@ -2816,14 +2988,12 @@
         container.innerHTML = `<div class="rounded-2xl bg-white dark:bg-[#131A2A] border border-slate-200/80 dark:border-slate-800 p-8 text-center text-xs text-slate-400 animate-pulse">${t('loading')}</div>`;
       }
 
-      // First resolve any unresolved default KMB favorites sequentially (only for visible items)
       for (const fav of visibleFavorites) {
         if (fav.type === 'KMB' && !fav.stopId && fav.autoResolve) {
           try { await resolveKmbFavorite(fav); } catch (e) {}
         }
       }
 
-      // Batch KMB stop-eta calls by unique stopId (reduces duplicate stop calls!)
       const kmbStopEtaBatch = {};
       const resolvedKmbStopIds = [...new Set(
         visibleFavorites
@@ -2837,12 +3007,9 @@
           if (batchJson && Array.isArray(batchJson.data)) {
             kmbStopEtaBatch[sid] = batchJson.data;
           }
-        } catch (e) {
-          // Individual card will fall back to per-route ETA or cached data
-        }
+        } catch (e) {}
       }
 
-      // Fetch visible favorite cards with controlled concurrency (max 2 in-flight) to prevent API throttling
       const cardsHtml = new Array(visibleFavorites.length);
       let cursor = 0;
 
@@ -3005,7 +3172,6 @@
           }
           return html;
         } catch (e) {
-          // Keep last valid card on transient network blips instead of flashing an error box
           if (state.lastFavCards[cardKey]) {
             const retryLabel = state.lang === 'zh' ? '連線暫時不穩 • 顯示上次資料' : 'Connection blip • Showing last ETA';
             return `
@@ -3086,7 +3252,6 @@
     }
 
     async function initPersistenceLayers() {
-      // Test real localStorage write capability
       const probeKey = '__hk_eta_probe__';
       const lsOk = safeLocalSet(probeKey, '1');
       if (lsOk) {
@@ -3094,7 +3259,6 @@
       }
       state.storageWritable = lsOk;
 
-      // Test & hydrate from IndexedDB (with a fast 350ms ceiling so startup is never delayed)
       try {
         const idbResult = await Promise.race([
           (async () => {
@@ -3121,14 +3285,18 @@
               showQuickJump: idbResult.savedPrefs.showQuickJump !== false,
               showWeather: idbResult.savedPrefs.showWeather !== false,
               showWeatherChart: idbResult.savedPrefs.showWeatherChart === true,
-              defaultTab: normalizeDefaultTab(idbResult.savedPrefs.defaultTab)
+              defaultTab: normalizeDefaultTab(idbResult.savedPrefs.defaultTab),
+              refreshIntervalSec: normalizeRefreshSec(idbResult.savedPrefs.refreshIntervalSec)
             };
+            state.refreshIntervalSec = state.homePrefs.refreshIntervalSec;
+            state.countdown = state.refreshIntervalSec;
             applyHomeDisplayPrefs();
+            applyTranslations();
+            updateAutoRefreshUI();
           }
         }
       } catch (e) {}
 
-      // If browser storage is active (e.g., GitHub Pages), keep the URL clean without #p=...
       if (state.storageWritable || state.storageIdbOk) {
         clearFavsUrlHash();
       }
@@ -3141,7 +3309,6 @@
       state.storageWritable = lsOk;
       writeWindowNameStore(FAV_STORAGE_KEY, state.favorites);
 
-      // Only fall back to URL hash when browser storage is blocked; otherwise keep GitHub Pages URL clean
       if (lsOk || state.storageIdbOk) {
         clearFavsUrlHash();
       } else {
@@ -3158,7 +3325,6 @@
 
       updateStorageStatusUI();
 
-      // Alert user gently if browser/preview blocks both localStorage & IndexedDB
       if (!lsOk && !state.storageIdbOk && !options.silent) {
         showToast(t('storageRestricted'));
       }
@@ -3325,6 +3491,34 @@
           ? 'default-tab-btn py-1.5 px-1 rounded-xl text-[11px] font-extrabold border border-blue-600 bg-blue-600 text-white shadow-sm transition active:scale-95'
           : 'default-tab-btn py-1.5 px-1 rounded-xl text-[11px] font-extrabold border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:border-blue-500/50 transition active:scale-95';
       });
+
+      const currentSec = normalizeRefreshSec(prefs.refreshIntervalSec);
+      document.querySelectorAll('.refresh-sec-btn').forEach(btn => {
+        const active = parseInt(btn.dataset.refreshSec, 10) === currentSec;
+        btn.className = active
+          ? 'refresh-sec-btn py-1.5 px-1 rounded-xl text-[11px] font-extrabold border border-blue-600 bg-blue-600 text-white shadow-sm transition tabular-nums active:scale-95'
+          : 'refresh-sec-btn py-1.5 px-1 rounded-xl text-[11px] font-extrabold border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:border-blue-500/50 transition tabular-nums active:scale-95';
+      });
+      const secInput = document.getElementById('modal-refresh-sec-input');
+      if (secInput) secInput.value = String(currentSec);
+    }
+
+    function setRefreshSecPref(sec) {
+      const prefs = getActiveModalHomePrefs();
+      const normalized = normalizeRefreshSec(sec);
+      prefs.refreshIntervalSec = normalized;
+      if (!state.modalDraft) {
+        state.refreshIntervalSec = normalized;
+        state.countdown = normalized;
+        saveHomePrefs();
+        applyTranslations();
+        updateAutoRefreshUI();
+      }
+      syncHomePrefToggles();
+      showToast(state.lang === 'zh'
+        ? `已設為每 ${normalized} 秒（按「完成」儲存）`
+        : `Set to ${normalized}s (click "Done" to save)`
+      );
     }
 
     function setDefaultTabPref(tab) {
@@ -3416,12 +3610,20 @@
       const modal = document.getElementById('fav-settings-modal');
       if (!modal) return;
       if (state.modalDraft) {
+        const prevSec = state.refreshIntervalSec;
         state.favorites = JSON.parse(JSON.stringify(state.modalDraft.favorites));
         state.homePrefs = { ...state.modalDraft.homePrefs };
+        state.homePrefs.refreshIntervalSec = normalizeRefreshSec(state.homePrefs.refreshIntervalSec);
         state.modalDraft = null;
+        state.refreshIntervalSec = state.homePrefs.refreshIntervalSec;
+        if (prevSec !== state.refreshIntervalSec || state.countdown > state.refreshIntervalSec) {
+          state.countdown = state.refreshIntervalSec;
+        }
         saveFavorites();
         saveHomePrefs();
         applyHomeDisplayPrefs();
+        applyTranslations();
+        updateAutoRefreshUI();
         updateStarButtons();
         if (state.homePrefs.showWeather || state.homePrefs.showWeatherChart) {
           loadHkoWeather();
@@ -3905,7 +4107,8 @@
                 showQuickJump: parsed.homePrefs.showQuickJump !== false,
                 showWeather: parsed.homePrefs.showWeather !== false,
                 showWeatherChart: parsed.homePrefs.showWeatherChart === true,
-                defaultTab: normalizeDefaultTab(parsed.homePrefs.defaultTab)
+                defaultTab: normalizeDefaultTab(parsed.homePrefs.defaultTab),
+                refreshIntervalSec: normalizeRefreshSec(parsed.homePrefs.refreshIntervalSec)
               };
             }
             syncHomePrefToggles();
@@ -3921,10 +4124,15 @@
               showQuickJump: parsed.homePrefs.showQuickJump !== false,
               showWeather: parsed.homePrefs.showWeather !== false,
               showWeatherChart: parsed.homePrefs.showWeatherChart === true,
-              defaultTab: normalizeDefaultTab(parsed.homePrefs.defaultTab)
+              defaultTab: normalizeDefaultTab(parsed.homePrefs.defaultTab),
+              refreshIntervalSec: normalizeRefreshSec(parsed.homePrefs.refreshIntervalSec)
             };
+            state.refreshIntervalSec = state.homePrefs.refreshIntervalSec;
+            state.countdown = state.refreshIntervalSec;
             saveHomePrefs();
             applyHomeDisplayPrefs();
+            applyTranslations();
+            updateAutoRefreshUI();
             if (state.homePrefs.showWeather || state.homePrefs.showWeatherChart) loadHkoWeather();
           }
           updateStarButtons();
@@ -3998,7 +4206,7 @@
     function startAutoRefreshEngine() {
       clearInterval(state.refreshTimerId);
       state.refreshTimerId = setInterval(() => {
-        if (document.hidden) return;
+        if (!state.autoRefresh || document.hidden) return;
         state.countdown -= 1;
         const cdEl = document.getElementById('countdown-text');
         if (state.countdown <= 0) {
@@ -4016,19 +4224,24 @@
       document.addEventListener('visibilitychange', () => {
         if (!document.hidden) {
           updateLiveClocks();
-          setTimeout(() => {
-            if (!document.hidden) refreshActiveView();
-          }, 800);
+          if (state.autoRefresh) {
+            setTimeout(() => {
+              if (!document.hidden && state.autoRefresh) refreshActiveView();
+            }, 800);
+          }
         }
       });
       window.addEventListener('online', () => {
-        setTimeout(() => refreshActiveView(), 600);
+        if (state.autoRefresh) {
+          setTimeout(() => refreshActiveView(), 600);
+        }
       });
     }
 
     window.addEventListener('DOMContentLoaded', async () => {
       initTheme();
       applyTranslations();
+      updateAutoRefreshUI();
       applyHomeDisplayPrefs();
       await initPersistenceLayers();
       renderMtrLinesBar();
