@@ -93,7 +93,7 @@
       <div class="flex items-center gap-1 sm:gap-1.5 shrink-0">
         <!-- GPS Nearest Button -->
         <button id="btn-gps" onclick="locateNearestStations()" title="定位最近車站"
-          class="p-2 sm:p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800/90 hover:bg-blue-50 dark:hover:bg-blue-900/30 text-slate-700 dark:text-slate-200 hover:text-blue-600 dark:hover:text-blue-400 transition active:scale-95">
+          class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl inline-flex items-center justify-center shrink-0 bg-slate-100 dark:bg-slate-800/90 hover:bg-blue-50 dark:hover:bg-blue-900/30 text-slate-700 dark:text-slate-200 hover:text-blue-600 dark:hover:text-blue-400 transition active:scale-95">
           <svg id="gps-icon" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M12 2v3m0 14v3m10-10h-3M5 12H2m15.364-5.364l-2.121 2.121M8.757 15.243l-2.121 2.121m10.728 0l-2.121-2.121M8.757 8.757L6.636 6.636M12 8a4 4 0 100 8 4 4 0 000-8z"/>
           </svg>
@@ -101,14 +101,14 @@
 
         <!-- Auto-Refresh Toggle Button -->
         <button id="btn-auto-refresh" onclick="toggleAutoRefresh()" title="開啟/暫停自動更新"
-          class="px-2 py-2 rounded-xl bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 hover:bg-emerald-500/25 text-[11px] sm:text-xs font-extrabold transition active:scale-95 flex items-center gap-1">
-          <span id="auto-refresh-dot" class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse-soft shrink-0"></span>
-          <span id="auto-refresh-label">自動</span>
+          class="relative w-8 h-8 sm:w-9 sm:h-9 rounded-xl inline-flex items-center justify-center shrink-0 bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 hover:bg-emerald-500/25 text-[11px] font-extrabold transition active:scale-95">
+          <span id="auto-refresh-dot" class="absolute top-1.5 right-1.5 w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse-soft"></span>
+          <span id="auto-refresh-label" class="leading-none tracking-tighter">自動</span>
         </button>
 
         <!-- Manual Refresh Button -->
         <button id="btn-refresh" onclick="manualRefresh()" title="立即更新"
-          class="p-2 sm:p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800/90 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition active:scale-95">
+          class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl inline-flex items-center justify-center shrink-0 bg-slate-100 dark:bg-slate-800/90 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition active:scale-95">
           <svg id="refresh-icon" class="w-4 h-4 transition-transform duration-500" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
           </svg>
@@ -116,13 +116,13 @@
 
         <!-- Language Toggle (繁 / EN) -->
         <button onclick="toggleLanguage()" id="btn-lang"
-          class="px-2 sm:px-2.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-800/90 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-bold text-slate-700 dark:text-slate-200 transition active:scale-95">
+          class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl inline-flex items-center justify-center shrink-0 bg-slate-100 dark:bg-slate-800/90 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-extrabold text-slate-700 dark:text-slate-200 transition active:scale-95">
           EN
         </button>
 
         <!-- Dark / Light Theme Toggle -->
         <button onclick="toggleTheme()" id="btn-theme" title="切換深淺色主題"
-          class="p-2 sm:p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800/90 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition active:scale-95">
+          class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl inline-flex items-center justify-center shrink-0 bg-slate-100 dark:bg-slate-800/90 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition active:scale-95">
           <svg id="icon-sun" class="w-4 h-4 hidden dark:block text-amber-400" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/>
           </svg>
@@ -1423,14 +1423,14 @@
 
       if (btn) {
         btn.className = state.autoRefresh
-          ? 'px-2 py-2 rounded-xl bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 hover:bg-emerald-500/25 text-[11px] sm:text-xs font-extrabold transition active:scale-95 flex items-center gap-1'
-          : 'px-2 py-2 rounded-xl bg-slate-100 dark:bg-slate-800/90 text-slate-500 dark:text-slate-400 hover:bg-slate-200 dark:hover:bg-slate-700 text-[11px] sm:text-xs font-extrabold transition active:scale-95 flex items-center gap-1';
+          ? 'relative w-8 h-8 sm:w-9 sm:h-9 rounded-xl inline-flex items-center justify-center shrink-0 bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 hover:bg-emerald-500/25 text-[11px] font-extrabold transition active:scale-95'
+          : 'relative w-8 h-8 sm:w-9 sm:h-9 rounded-xl inline-flex items-center justify-center shrink-0 bg-slate-100 dark:bg-slate-800/90 text-slate-500 dark:text-slate-400 hover:bg-slate-200 dark:hover:bg-slate-700 text-[11px] font-extrabold transition active:scale-95';
         btn.setAttribute('aria-pressed', String(state.autoRefresh));
       }
       if (dot) {
         dot.className = state.autoRefresh
-          ? 'w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse-soft shrink-0'
-          : 'w-1.5 h-1.5 rounded-full bg-slate-400 shrink-0';
+          ? 'absolute top-1.5 right-1.5 w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse-soft'
+          : 'absolute top-1.5 right-1.5 w-1.5 h-1.5 rounded-full bg-slate-400';
       }
       if (lbl) {
         lbl.textContent = state.autoRefresh ? t('autoOn') : t('autoOff');
