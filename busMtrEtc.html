@@ -58,10 +58,202 @@
     .safe-bottom {
       padding-bottom: env(safe-area-inset-bottom, 12px);
     }
+
+    /* =====================================================================
+     * VISUAL & INTERACTIVE ENHANCEMENTS (Enabled via Settings: visual-fx-on)
+     * Light, airy frosted glassmorphism, weather-reactive canvas, parallax
+     * transit motion graphics, and subtle 3D card micro-interactions.
+     * ===================================================================== */
+    #ambient-backdrop-root {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      overflow: hidden;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.45s ease, visibility 0.45s ease;
+    }
+    html.visual-fx-on #ambient-backdrop-root {
+      opacity: 1;
+      visibility: visible;
+    }
+    #ambient-weather-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      pointer-events: none;
+    }
+    #ambient-transit-layer {
+      position: absolute;
+      inset: -4%;
+      width: 108%;
+      height: 108%;
+      pointer-events: none;
+      will-change: transform;
+      transform: translate3d(0, 0, 0);
+      transition: opacity 0.4s ease;
+    }
+    /* Ensure foreground UI layers sit cleanly above ambient backdrop */
+    html.visual-fx-on body {
+      background: linear-gradient(160deg, #f0f6ff 0%, #f8fafc 48%, #eef4fb 100%);
+    }
+    html.dark.visual-fx-on body {
+      background: linear-gradient(160deg, #0b1120 0%, #0f172a 55%, #0c1424 100%);
+    }
+    html.visual-fx-on header,
+    html.visual-fx-on main,
+    html.visual-fx-on nav {
+      position: relative;
+      z-index: 10;
+    }
+    html.visual-fx-on header {
+      background-color: rgba(255, 255, 255, 0.72) !important;
+      border-bottom-color: rgba(148, 163, 184, 0.28) !important;
+      box-shadow: 0 4px 24px -6px rgba(15, 23, 42, 0.06);
+    }
+    html.dark.visual-fx-on header {
+      background-color: rgba(11, 15, 25, 0.72) !important;
+      border-bottom-color: rgba(51, 65, 85, 0.5) !important;
+    }
+    html.visual-fx-on nav {
+      background-color: rgba(255, 255, 255, 0.78) !important;
+      backdrop-filter: blur(20px) saturate(160%);
+      -webkit-backdrop-filter: blur(20px) saturate(160%);
+      border-top-color: rgba(148, 163, 184, 0.28) !important;
+      box-shadow: 0 -4px 24px -6px rgba(15, 23, 42, 0.05);
+    }
+    html.dark.visual-fx-on nav {
+      background-color: rgba(11, 15, 25, 0.8) !important;
+      border-top-color: rgba(51, 65, 85, 0.5) !important;
+    }
+
+    /* Frosted glassmorphism & layered depth for foreground cards (WCAG contrast preserved) */
+    html.visual-fx-on #app-main .rounded-2xl.bg-white,
+    html.visual-fx-on #app-main .rounded-xl.bg-white {
+      background-color: rgba(255, 255, 255, 0.78) !important;
+      backdrop-filter: blur(14px) saturate(150%);
+      -webkit-backdrop-filter: blur(14px) saturate(150%);
+      border-color: rgba(255, 255, 255, 0.85) !important;
+      box-shadow:
+        0 1px 2px rgba(15, 23, 42, 0.04),
+        0 8px 24px -8px rgba(30, 58, 138, 0.08),
+        inset 0 1px 0 rgba(255, 255, 255, 0.9);
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease, border-color 0.25s ease;
+    }
+    html.dark.visual-fx-on #app-main .rounded-2xl.bg-white,
+    html.dark.visual-fx-on #app-main .rounded-xl.bg-white {
+      background-color: rgba(19, 26, 42, 0.76) !important;
+      border-color: rgba(148, 163, 184, 0.16) !important;
+      box-shadow:
+        0 2px 6px rgba(0, 0, 0, 0.22),
+        0 12px 28px -10px rgba(2, 6, 23, 0.45),
+        inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    }
+    html.visual-fx-on #app-main .rounded-2xl.bg-white:hover,
+    html.visual-fx-on #app-main .quick-jump-btn:hover {
+      box-shadow:
+        0 4px 10px rgba(15, 23, 42, 0.05),
+        0 14px 32px -10px rgba(37, 99, 235, 0.14),
+        inset 0 1px 0 rgba(255, 255, 255, 0.95);
+    }
+    html.dark.visual-fx-on #app-main .rounded-2xl.bg-white:hover,
+    html.dark.visual-fx-on #app-main .quick-jump-btn:hover {
+      box-shadow:
+        0 6px 14px rgba(0, 0, 0, 0.3),
+        0 16px 34px -10px rgba(59, 130, 246, 0.22),
+        inset 0 1px 0 rgba(255, 255, 255, 0.1);
+    }
+    html.visual-fx-on .fx-tilt-active {
+      will-change: transform;
+    }
+
+    /* Transit SVG animated dash flow */
+    @keyframes transit-dash-flow {
+      0% { stroke-dashoffset: 240; }
+      100% { stroke-dashoffset: 0; }
+    }
+    html.visual-fx-on .transit-flow-line {
+      stroke-dasharray: 18 222;
+      animation: transit-dash-flow 9s linear infinite;
+    }
+    html.visual-fx-on .transit-flow-line-slow {
+      stroke-dasharray: 14 226;
+      animation: transit-dash-flow 14s linear infinite reverse;
+    }
+
+    /* Respect prefers-reduced-motion */
+    @media (prefers-reduced-motion: reduce) {
+      html.visual-fx-on .transit-flow-line,
+      html.visual-fx-on .transit-flow-line-slow {
+        animation: none !important;
+      }
+      html.visual-fx-on #app-main .rounded-2xl.bg-white,
+      html.visual-fx-on #app-main .rounded-xl.bg-white {
+        transition: none !important;
+        transform: none !important;
+      }
+      #ambient-transit-layer {
+        transform: none !important;
+      }
+    }
   </style>
 </head>
 
 <body class="bg-slate-50 text-slate-900 dark:bg-[#0B0F19] dark:text-slate-100 h-full h-[100dvh] flex flex-col overflow-hidden antialiased selection:bg-blue-500/30">
+
+  <!-- ===================================================================== -->
+  <!-- AMBIENT VISUAL ENHANCEMENTS LAYER (Weather Canvas + Parallax Transit) -->
+  <!-- Off by default; toggled via Settings -> Visual & Interactive FX       -->
+  <!-- ===================================================================== -->
+  <div id="ambient-backdrop-root" aria-hidden="true">
+    <canvas id="ambient-weather-canvas"></canvas>
+    <div id="ambient-transit-layer">
+      <svg class="w-full h-full opacity-[0.34] dark:opacity-[0.22]" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="transit-rail-grad" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="#3b82f6" stop-opacity="0"/>
+            <stop offset="35%" stop-color="#3b82f6" stop-opacity="0.45"/>
+            <stop offset="65%" stop-color="#6366f1" stop-opacity="0.45"/>
+            <stop offset="100%" stop-color="#0ea5e9" stop-opacity="0"/>
+          </linearGradient>
+          <linearGradient id="transit-grid-grad" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stop-color="#64748b" stop-opacity="0"/>
+            <stop offset="60%" stop-color="#64748b" stop-opacity="0.16"/>
+            <stop offset="100%" stop-color="#3b82f6" stop-opacity="0.22"/>
+          </linearGradient>
+        </defs>
+        <!-- Subtle Perspective Horizon Grid -->
+        <g stroke="url(#transit-grid-grad)" stroke-width="1">
+          <line x1="720" y1="540" x2="-120" y2="900"/>
+          <line x1="720" y1="540" x2="180" y2="900"/>
+          <line x1="720" y1="540" x2="460" y2="900"/>
+          <line x1="720" y1="540" x2="720" y2="900"/>
+          <line x1="720" y1="540" x2="980" y2="900"/>
+          <line x1="720" y1="540" x2="1260" y2="900"/>
+          <line x1="720" y1="540" x2="1560" y2="900"/>
+          <line x1="0" y1="620" x2="1440" y2="620" stroke-opacity="0.45"/>
+          <line x1="0" y1="700" x2="1440" y2="700" stroke-opacity="0.55"/>
+          <line x1="0" y1="795" x2="1440" y2="795" stroke-opacity="0.65"/>
+        </g>
+        <!-- Minimalist Curved Transit Paths -->
+        <path d="M -80 240 C 280 180, 560 320, 960 220 C 1180 165, 1340 210, 1520 180" stroke="url(#transit-rail-grad)" stroke-width="1.5"/>
+        <path class="transit-flow-line" d="M -80 240 C 280 180, 560 320, 960 220 C 1180 165, 1340 210, 1520 180" stroke="#2563eb" stroke-width="2.2" stroke-linecap="round"/>
+        <path d="M -60 660 C 340 590, 660 720, 1040 610 C 1220 558, 1360 590, 1520 560" stroke="url(#transit-rail-grad)" stroke-width="1.5"/>
+        <path class="transit-flow-line-slow" d="M -60 660 C 340 590, 660 720, 1040 610 C 1220 558, 1360 590, 1520 560" stroke="#0ea5e9" stroke-width="2.2" stroke-linecap="round"/>
+        <!-- Floating Minimalist Transit Station Nodes -->
+        <g fill="#3b82f6" fill-opacity="0.32" stroke="#2563eb" stroke-opacity="0.4" stroke-width="1.2">
+          <circle cx="320" cy="222" r="4.5"/>
+          <circle cx="710" cy="264" r="5"/>
+          <circle cx="1090" cy="198" r="4"/>
+          <circle cx="420" cy="642" r="4.5"/>
+          <circle cx="880" cy="650" r="5"/>
+        </g>
+      </svg>
+    </div>
+  </div>
 
   <!-- ===================================================================== -->
   <!-- TOP STICKY HEADER                                                     -->
@@ -463,6 +655,13 @@
               <span id="toggle-weather-chart-knob" class="pointer-events-none inline-block h-5 w-5 translate-x-0 transform rounded-full bg-white shadow ring-0 transition duration-200 ease-in-out"></span>
             </button>
           </div>
+          <div class="flex items-center justify-between gap-3 py-1 border-t border-slate-200/70 dark:border-slate-800/80 pt-2.5">
+            <span class="text-xs font-bold text-slate-700 dark:text-slate-200" data-i18n="visualEnhancementsLabel">動態視覺與互動效果 (天氣背景與 3D 質感)</span>
+            <button type="button" role="switch" aria-checked="false" id="toggle-visual-fx-btn" onclick="toggleHomePref('visualEnhancements')"
+              class="relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent bg-slate-300 dark:bg-slate-700 transition-colors duration-200 ease-in-out focus:outline-none">
+              <span id="toggle-visual-fx-knob" class="pointer-events-none inline-block h-5 w-5 translate-x-0 transform rounded-full bg-white shadow ring-0 transition duration-200 ease-in-out"></span>
+            </button>
+          </div>
           <div class="space-y-2 border-t border-slate-200/70 dark:border-slate-800/80 pt-2.5">
             <span class="block text-xs font-bold text-slate-700 dark:text-slate-200" data-i18n="defaultTabLabel">預設啟動分頁</span>
             <div class="grid grid-cols-5 gap-1.5">
@@ -682,6 +881,7 @@
         showQuickJumpLabel: '頂部快捷按鈕 (常用/港鐵/輕鐵/巴士/小巴)',
         showWeatherLabel: '天文台 8 日天氣及濕度',
         showWeatherChartLabel: '天文台 8 日氣溫及濕度圖表',
+        visualEnhancementsLabel: '動態視覺與互動效果 (天氣背景與 3D 質感)',
         defaultTabLabel: '預設啟動分頁',
         refreshSecLabel: '自動更新間隔 (秒)',
         storageOk: '瀏覽器儲存：按「完成」儲存設定',
@@ -754,6 +954,7 @@
         showQuickJumpLabel: 'Top Quick Buttons (Pinned/MTR/LRT/Bus/GMB)',
         showWeatherLabel: 'HKO 8-Day Weather & Humidity',
         showWeatherChartLabel: 'HKO 8-Day Temp & Humidity Chart',
+        visualEnhancementsLabel: 'Visual & Interactive Enhancements (Ambient FX & 3D)',
         defaultTabLabel: 'Default Startup Tab',
         refreshSecLabel: 'Auto-Refresh Interval (sec)',
         storageOk: 'Browser storage: Click "Done" to save',
@@ -1170,6 +1371,7 @@
               showQuickJump: parsed.showQuickJump !== false,
               showWeather: parsed.showWeather !== false,
               showWeatherChart: parsed.showWeatherChart === true,
+              visualEnhancements: parsed.visualEnhancements === true,
               defaultTab: normalizeDefaultTab(parsed.defaultTab),
               refreshIntervalSec: normalizeRefreshSec(parsed.refreshIntervalSec)
             };
@@ -1183,12 +1385,13 @@
             showQuickJump: wn[HOME_PREFS_KEY].showQuickJump !== false,
             showWeather: wn[HOME_PREFS_KEY].showWeather !== false,
             showWeatherChart: wn[HOME_PREFS_KEY].showWeatherChart === true,
+            visualEnhancements: wn[HOME_PREFS_KEY].visualEnhancements === true,
             defaultTab: normalizeDefaultTab(wn[HOME_PREFS_KEY].defaultTab),
             refreshIntervalSec: normalizeRefreshSec(wn[HOME_PREFS_KEY].refreshIntervalSec)
           };
         }
       } catch (e) {}
-      return { showQuickJump: true, showWeather: true, showWeatherChart: false, defaultTab: 'home', refreshIntervalSec: 30 };
+      return { showQuickJump: true, showWeather: true, showWeatherChart: false, visualEnhancements: false, defaultTab: 'home', refreshIntervalSec: 30 };
     }
 
     function saveHomePrefs() {
@@ -1374,6 +1577,7 @@
     function toggleTheme() {
       const isDark = document.documentElement.classList.toggle('dark');
       safeLocalSet('hk_eta_theme', isDark ? 'dark' : 'light');
+      if (window.VisualFxEngine) window.VisualFxEngine.syncThemeAndWeather();
     }
 
     function applyTranslations() {
@@ -2739,6 +2943,7 @@
 
         state.weatherCache[langKey] = weatherData;
         state.weatherCache.fetchedAt = Date.now();
+        if (window.VisualFxEngine) window.VisualFxEngine.setWeatherIcon(weatherData.today && weatherData.today.icon);
         if (state.homePrefs.showWeather) renderHkoWeatherWidget(weatherData);
         if (state.homePrefs.showWeatherChart) renderHkoWeatherChart(weatherData);
       } catch (e) {
@@ -3285,6 +3490,7 @@
               showQuickJump: idbResult.savedPrefs.showQuickJump !== false,
               showWeather: idbResult.savedPrefs.showWeather !== false,
               showWeatherChart: idbResult.savedPrefs.showWeatherChart === true,
+              visualEnhancements: idbResult.savedPrefs.visualEnhancements === true,
               defaultTab: normalizeDefaultTab(idbResult.savedPrefs.defaultTab),
               refreshIntervalSec: normalizeRefreshSec(idbResult.savedPrefs.refreshIntervalSec)
             };
@@ -3483,6 +3689,7 @@
       setSwitch('toggle-quick-jump-btn', 'toggle-quick-jump-knob', prefs.showQuickJump);
       setSwitch('toggle-weather-btn', 'toggle-weather-knob', prefs.showWeather);
       setSwitch('toggle-weather-chart-btn', 'toggle-weather-chart-knob', prefs.showWeatherChart);
+      setSwitch('toggle-visual-fx-btn', 'toggle-visual-fx-knob', Boolean(prefs.visualEnhancements));
 
       const currentDefault = normalizeDefaultTab(prefs.defaultTab);
       document.querySelectorAll('.default-tab-btn').forEach(btn => {
@@ -3559,6 +3766,12 @@
         const showChart = Boolean(state.homePrefs.showWeatherChart);
         weatherChartEl.classList.toggle('hidden', !showChart);
         weatherChartEl.style.display = showChart ? '' : 'none';
+      }
+      const enableFx = Boolean(state.homePrefs.visualEnhancements);
+      if (window.VisualFxEngine) {
+        window.VisualFxEngine.setEnabled(enableFx);
+      } else {
+        document.documentElement.classList.toggle('visual-fx-on', enableFx);
       }
       syncHomePrefToggles();
     }
@@ -4237,6 +4450,342 @@
         }
       });
     }
+
+    /* =======================================================================
+     * 14. VISUAL & INTERACTIVE ENHANCEMENTS ENGINE (Off by Default)
+     *     - Weather-Reactive Ambient HTML5 Canvas (Sunbeams/Clouds/Rain/Haze)
+     *     - Subtle 3D Parallax Transit Motion Graphics (Mouse & Device Tilt)
+     *     - Interactive 3D Perspective Tilt Micro-Interactions on Cards
+     * ======================================================================= */
+    const VisualFxEngine = (() => {
+      let enabled = false;
+      let rafId = null;
+      let canvas = null;
+      let ctx = null;
+      let transitLayer = null;
+      let width = 0;
+      let height = 0;
+      let weatherMode = 'clear'; // 'clear' | 'cloudy' | 'rain' | 'haze'
+      let particles = [];
+      let clouds = [];
+      let bokehOrbs = [];
+      let targetParallaxX = 0;
+      let targetParallaxY = 0;
+      let currentParallaxX = 0;
+      let currentParallaxY = 0;
+      let activeTiltEl = null;
+      let listenersBound = false;
+
+      const reducedMotionQuery = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
+      const isReducedMotion = () => Boolean(reducedMotionQuery && reducedMotionQuery.matches);
+      const isTouchDevice = () => ('ontouchstart' in window) || (navigator.maxTouchPoints > 0);
+
+      function mapHkoIconToMode(iconCode) {
+        const code = parseInt(iconCode, 10);
+        if (!code || isNaN(code)) return 'clear';
+        if ([53, 54, 62, 63, 64, 65].includes(code)) return 'rain';
+        if ([52, 60, 61, 76, 77].includes(code)) return 'cloudy';
+        if ([80, 81, 82, 83, 84, 85].includes(code)) return 'haze';
+        return 'clear';
+      }
+
+      function initSceneEntities() {
+        clouds = Array.from({ length: 6 }, (_, i) => ({
+          x: (Math.random() * 1.3 - 0.15) * (width || 1200),
+          y: (0.06 + (i % 3) * 0.16 + Math.random() * 0.08) * (height || 800),
+          r: 120 + Math.random() * 150,
+          vx: 0.12 + Math.random() * 0.2,
+          alpha: 0.22 + Math.random() * 0.18
+        }));
+        bokehOrbs = Array.from({ length: 12 }, () => ({
+          x: Math.random() * (width || 1200),
+          y: Math.random() * (height || 800),
+          r: 28 + Math.random() * 72,
+          vx: (Math.random() - 0.5) * 0.18,
+          vy: -0.06 - Math.random() * 0.14,
+          phase: Math.random() * Math.PI * 2
+        }));
+        particles = Array.from({ length: 58 }, () => ({
+          x: Math.random() * (width || 1200),
+          y: Math.random() * (height || 800),
+          len: 14 + Math.random() * 18,
+          vy: 4.5 + Math.random() * 3.5,
+          vx: -0.9 - Math.random() * 0.5,
+          alpha: 0.14 + Math.random() * 0.18
+        }));
+      }
+
+      function resizeCanvas() {
+        if (!canvas) return;
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        width = window.innerWidth;
+        height = window.innerHeight;
+        canvas.width = Math.floor(width * dpr);
+        canvas.height = Math.floor(height * dpr);
+        ctx = canvas.getContext('2d');
+        if (ctx) ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        if (!clouds.length) initSceneEntities();
+      }
+
+      function drawFrame(ts) {
+        if (!ctx || !width || !height) return;
+        const isDark = document.documentElement.classList.contains('dark');
+        const t = (ts || 0) * 0.001;
+
+        ctx.clearRect(0, 0, width, height);
+
+        // 1. Soft atmospheric sky wash
+        const bgGrad = ctx.createLinearGradient(0, 0, width * 0.4, height);
+        if (isDark) {
+          if (weatherMode === 'rain') {
+            bgGrad.addColorStop(0, 'rgba(15, 23, 42, 0.9)');
+            bgGrad.addColorStop(1, 'rgba(30, 41, 59, 0.7)');
+          } else {
+            bgGrad.addColorStop(0, 'rgba(15, 23, 42, 0.85)');
+            bgGrad.addColorStop(1, 'rgba(23, 37, 84, 0.45)');
+          }
+        } else {
+          if (weatherMode === 'rain') {
+            bgGrad.addColorStop(0, 'rgba(226, 232, 240, 0.75)');
+            bgGrad.addColorStop(0.55, 'rgba(241, 245, 249, 0.85)');
+            bgGrad.addColorStop(1, 'rgba(219, 234, 254, 0.65)');
+          } else if (weatherMode === 'cloudy' || weatherMode === 'haze') {
+            bgGrad.addColorStop(0, 'rgba(232, 240, 250, 0.8)');
+            bgGrad.addColorStop(0.5, 'rgba(248, 250, 252, 0.85)');
+            bgGrad.addColorStop(1, 'rgba(238, 242, 255, 0.7)');
+          } else {
+            bgGrad.addColorStop(0, 'rgba(224, 242, 254, 0.72)');
+            bgGrad.addColorStop(0.45, 'rgba(248, 250, 252, 0.85)');
+            bgGrad.addColorStop(1, 'rgba(254, 249, 195, 0.35)');
+          }
+        }
+        ctx.fillStyle = bgGrad;
+        ctx.fillRect(0, 0, width, height);
+
+        // 2. Clear/Sunny gentle sunbeams & bokeh orbs
+        if (weatherMode === 'clear') {
+          const sunX = width * 0.82 + currentParallaxX * 14;
+          const sunY = height * 0.12 + currentParallaxY * 10;
+          const sunGlow = ctx.createRadialGradient(sunX, sunY, 10, sunX, sunY, Math.max(width, height) * 0.45);
+          if (isDark) {
+            sunGlow.addColorStop(0, 'rgba(56, 189, 248, 0.14)');
+            sunGlow.addColorStop(1, 'rgba(56, 189, 248, 0)');
+          } else {
+            sunGlow.addColorStop(0, 'rgba(253, 224, 71, 0.24)');
+            sunGlow.addColorStop(0.45, 'rgba(186, 230, 253, 0.16)');
+            sunGlow.addColorStop(1, 'rgba(255, 255, 255, 0)');
+          }
+          ctx.fillStyle = sunGlow;
+          ctx.fillRect(0, 0, width, height);
+
+          for (const orb of bokehOrbs) {
+            if (!isReducedMotion()) {
+              orb.x += orb.vx;
+              orb.y += orb.vy;
+              if (orb.y < -orb.r) orb.y = height + orb.r;
+              if (orb.x < -orb.r) orb.x = width + orb.r;
+              if (orb.x > width + orb.r) orb.x = -orb.r;
+            }
+            const pulse = 0.75 + 0.25 * Math.sin(t * 0.8 + orb.phase);
+            const g = ctx.createRadialGradient(orb.x, orb.y, 0, orb.x, orb.y, orb.r);
+            if (isDark) {
+              g.addColorStop(0, `rgba(96, 165, 250, ${0.07 * pulse})`);
+              g.addColorStop(1, 'rgba(96, 165, 250, 0)');
+            } else {
+              g.addColorStop(0, `rgba(255, 255, 255, ${0.42 * pulse})`);
+              g.addColorStop(0.6, `rgba(147, 197, 253, ${0.14 * pulse})`);
+              g.addColorStop(1, 'rgba(147, 197, 253, 0)');
+            }
+            ctx.fillStyle = g;
+            ctx.beginPath();
+            ctx.arc(orb.x, orb.y, orb.r, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+
+        // 3. Soft drifting clouds (all modes, denser in cloudy/rain/haze)
+        const cloudBoost = weatherMode === 'clear' ? 0.55 : 1.0;
+        for (const c of clouds) {
+          if (!isReducedMotion()) {
+            c.x += c.vx * (weatherMode === 'rain' ? 1.5 : 1);
+            if (c.x - c.r * 1.5 > width) c.x = -c.r * 1.5;
+          }
+          const cx = c.x + currentParallaxX * 18;
+          const cy = c.y + currentParallaxY * 12;
+          const cg = ctx.createRadialGradient(cx, cy, c.r * 0.1, cx, cy, c.r);
+          if (isDark) {
+            cg.addColorStop(0, `rgba(148, 163, 184, ${c.alpha * 0.18 * cloudBoost})`);
+            cg.addColorStop(1, 'rgba(148, 163, 184, 0)');
+          } else {
+            cg.addColorStop(0, `rgba(255, 255, 255, ${c.alpha * 1.45 * cloudBoost})`);
+            cg.addColorStop(0.6, `rgba(226, 232, 240, ${c.alpha * 0.65 * cloudBoost})`);
+            cg.addColorStop(1, 'rgba(255, 255, 255, 0)');
+          }
+          ctx.fillStyle = cg;
+          ctx.beginPath();
+          ctx.ellipse(cx, cy, c.r * 1.35, c.r * 0.68, 0, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // 4. Light rain streaks (rain mode)
+        if (weatherMode === 'rain') {
+          ctx.lineWidth = 1.2;
+          ctx.lineCap = 'round';
+          for (const p of particles) {
+            if (!isReducedMotion()) {
+              p.x += p.vx;
+              p.y += p.vy;
+              if (p.y > height + 20) {
+                p.y = -20;
+                p.x = Math.random() * (width + 120);
+              }
+              if (p.x < -40) p.x = width + 40;
+            }
+            ctx.strokeStyle = isDark
+              ? `rgba(147, 197, 253, ${p.alpha * 0.75})`
+              : `rgba(59, 130, 246, ${p.alpha * 0.95})`;
+            ctx.beginPath();
+            ctx.moveTo(p.x, p.y);
+            ctx.lineTo(p.x + p.vx * 2.2, p.y + p.len);
+            ctx.stroke();
+          }
+        }
+
+        // 5. Smooth parallax update for transit SVG layer
+        if (transitLayer && !isReducedMotion()) {
+          currentParallaxX += (targetParallaxX - currentParallaxX) * 0.08;
+          currentParallaxY += (targetParallaxY - currentParallaxY) * 0.08;
+          const tx = (currentParallaxX * 14).toFixed(2);
+          const ty = (currentParallaxY * 10).toFixed(2);
+          const rx = (-currentParallaxY * 1.8).toFixed(2);
+          const ry = (currentParallaxX * 1.8).toFixed(2);
+          transitLayer.style.transform = `perspective(1000px) translate3d(${tx}px, ${ty}px, 0) rotateX(${rx}deg) rotateY(${ry}deg)`;
+        }
+      }
+
+      function loop(ts) {
+        if (!enabled || document.hidden) {
+          rafId = null;
+          return;
+        }
+        drawFrame(ts);
+        if (!isReducedMotion()) {
+          rafId = requestAnimationFrame(loop);
+        } else {
+          rafId = null;
+        }
+      }
+
+      function startLoop() {
+        if (!enabled || rafId) return;
+        resizeCanvas();
+        if (isReducedMotion()) {
+          drawFrame(0);
+          return;
+        }
+        rafId = requestAnimationFrame(loop);
+      }
+
+      function stopLoop() {
+        if (rafId) {
+          cancelAnimationFrame(rafId);
+          rafId = null;
+        }
+        if (transitLayer) transitLayer.style.transform = 'translate3d(0, 0, 0)';
+        clearActiveTilt();
+      }
+
+      function clearActiveTilt() {
+        if (activeTiltEl) {
+          activeTiltEl.style.transform = '';
+          activeTiltEl.classList.remove('fx-tilt-active');
+          activeTiltEl = null;
+        }
+      }
+
+      function bindListeners() {
+        if (listenersBound) return;
+        listenersBound = true;
+
+        window.addEventListener('resize', () => {
+          if (enabled) {
+            resizeCanvas();
+            if (isReducedMotion()) drawFrame(0);
+          }
+        }, { passive: true });
+
+        document.addEventListener('visibilitychange', () => {
+          if (!enabled) return;
+          if (document.hidden) stopLoop();
+          else startLoop();
+        });
+
+        window.addEventListener('mousemove', (e) => {
+          if (!enabled || isReducedMotion()) return;
+          targetParallaxX = ((e.clientX / Math.max(window.innerWidth, 1)) - 0.5) * 2;
+          targetParallaxY = ((e.clientY / Math.max(window.innerHeight, 1)) - 0.5) * 2;
+        }, { passive: true });
+
+        window.addEventListener('deviceorientation', (e) => {
+          if (!enabled || isReducedMotion() || e.gamma === null || e.beta === null) return;
+          targetParallaxX = Math.max(-1, Math.min(1, e.gamma / 30));
+          targetParallaxY = Math.max(-1, Math.min(1, (e.beta - 45) / 30));
+        }, { passive: true });
+
+        // Delegated 3D perspective tilt micro-interaction on foreground cards (desktop)
+        const mainEl = document.getElementById('app-main');
+        if (mainEl && !isTouchDevice()) {
+          mainEl.addEventListener('pointermove', (e) => {
+            if (!enabled || isReducedMotion() || e.pointerType === 'touch') return;
+            const card = e.target.closest('.rounded-2xl.bg-white, .quick-jump-btn');
+            if (!card) {
+              clearActiveTilt();
+              return;
+            }
+            if (activeTiltEl && activeTiltEl !== card) clearActiveTilt();
+            activeTiltEl = card;
+            const rect = card.getBoundingClientRect();
+            if (!rect.width || !rect.height) return;
+            const nx = ((e.clientX - rect.left) / rect.width) - 0.5;
+            const ny = ((e.clientY - rect.top) / rect.height) - 0.5;
+            const rotX = (-ny * 4.2).toFixed(2);
+            const rotY = (nx * 4.2).toFixed(2);
+            card.classList.add('fx-tilt-active');
+            card.style.transform = `perspective(900px) rotateX(${rotX}deg) rotateY(${rotY}deg) translate3d(0, -1.5px, 0)`;
+          }, { passive: true });
+
+          mainEl.addEventListener('pointerleave', clearActiveTilt, { passive: true });
+        }
+      }
+
+      return {
+        setEnabled(flag) {
+          enabled = Boolean(flag);
+          canvas = canvas || document.getElementById('ambient-weather-canvas');
+          transitLayer = transitLayer || document.getElementById('ambient-transit-layer');
+          document.documentElement.classList.toggle('visual-fx-on', enabled);
+          bindListeners();
+          if (enabled) {
+            const langKey = state.lang === 'zh' ? 'tc' : 'en';
+            const cached = state.weatherCache && state.weatherCache[langKey];
+            if (cached && cached.today && cached.today.icon) {
+              weatherMode = mapHkoIconToMode(cached.today.icon);
+            }
+            startLoop();
+          } else {
+            stopLoop();
+          }
+        },
+        setWeatherIcon(iconCode) {
+          weatherMode = mapHkoIconToMode(iconCode);
+          if (enabled && isReducedMotion()) drawFrame(0);
+        },
+        syncThemeAndWeather() {
+          if (enabled && isReducedMotion()) drawFrame(0);
+        }
+      };
+    })();
+    window.VisualFxEngine = VisualFxEngine;
 
     window.addEventListener('DOMContentLoaded', async () => {
       initTheme();
