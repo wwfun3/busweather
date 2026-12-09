@@ -1,0 +1,994 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Wifey's Daily Readiness Checklist</title>
+  
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  
+  <!-- Google Fonts: Fraunces (Display) & Plus Jakarta Sans (Body/UI) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            display: ['Fraunces', 'Georgia', 'serif'],
+            sans: ['Plus Jakarta Sans', 'Inter', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            paper: '#FDFBF7',
+            pool: {
+              50: '#F0F9FF',
+              100: '#E0F2FE',
+              200: '#BAE6FD',
+              500: '#0EA5E9',
+              700: '#0369A1',
+              900: '#0C4A6E',
+            }
+          },
+          boxShadow: {
+            'card': '0 10px 30px -5px rgba(12, 74, 110, 0.08), 0 4px 12px -2px rgba(12, 74, 110, 0.04)',
+            'item': '0 2px 8px -2px rgba(15, 23, 42, 0.05), 0 1px 3px -1px rgba(15, 23, 42, 0.03)',
+            'item-hover': '0 8px 20px -4px rgba(12, 74, 110, 0.12)',
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* Base styles & accessibility */
+    :root {
+      --bg-canvas: #EBF5FA;
+      --card-surface: #FDFBF7;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background: radial-gradient(circle at 15% 15%, #E0F2FE 0%, #F0F9FF 45%, #FEF9C3 100%);
+      color: #1E293B;
+      min-height: 100vh;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* Subtle Pool Water Ripple Background Pattern */
+    .pool-backdrop {
+      background-image: 
+        radial-gradient(ellipse at 85% 10%, rgba(56, 189, 248, 0.15) 0%, transparent 50%),
+        radial-gradient(ellipse at 10% 80%, rgba(251, 191, 36, 0.14) 0%, transparent 50%);
+    }
+
+    /* Custom Spring Checkmark Animation */
+    @keyframes checkPop {
+      0% { transform: scale(0.75); }
+      55% { transform: scale(1.18); }
+      100% { transform: scale(1); }
+    }
+
+    .animate-check-pop {
+      animation: checkPop 0.32s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    }
+
+    /* Gentle float for the bear & panda swimmers */
+    @keyframes gentleBob {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-3px); }
+    }
+
+    .swimmer-bob {
+      animation: gentleBob 3.4s ease-in-out infinite;
+    }
+    .swimmer-bob-delayed {
+      animation: gentleBob 3.4s ease-in-out 1.7s infinite;
+    }
+
+    /* Celebration Banner Entrance */
+    @keyframes slideUpFade {
+      from {
+        opacity: 0;
+        transform: translateY(10px) scale(0.98);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    .celebration-enter {
+      animation: slideUpFade 0.4s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    /* Progress ring smooth stroke transition */
+    .progress-ring-circle {
+      transition: stroke-dashoffset 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+      transform: rotate(-90deg);
+      transform-origin: 50% 50%;
+    }
+
+    /* Focus visible ring for keyboard navigation */
+    button:focus-visible, input:focus-visible {
+      outline: 3px solid #0284C7;
+      outline-offset: 2px;
+    }
+
+    /* Respect user motion preferences */
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body class="pool-backdrop antialiased selection:bg-sky-200 selection:text-sky-950">
+
+  <!-- Main Responsive Container -->
+  <div class="min-h-screen w-full flex flex-col items-center justify-start sm:py-8 sm:px-4">
+    
+    <!-- Primary Checklist Card -->
+    <main class="w-full max-w-[560px] bg-paper sm:rounded-[32px] shadow-card border-x sm:border border-sky-200/80 overflow-hidden flex flex-col min-h-screen sm:min-h-0">
+      
+      <!-- Top Poolside Header Banner -->
+      <header class="relative bg-gradient-to-b from-[#DDF2FD] via-[#EAF7FE] to-paper pt-6 pb-5 px-5 sm:px-7 border-b border-sky-100">
+        
+        <!-- Decorative Minimalist Water & Cute Bear/Panda Swim Emblem -->
+        <div class="flex flex-col items-center text-center">
+          <div class="w-full max-w-[290px] mb-2" aria-hidden="true">
+            <svg viewBox="0 0 320 96" class="w-full h-auto overflow-visible" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <!-- Subtle Sparkles & Hearts -->
+              <path d="M36 18L38.2 23.8L44 26L38.2 28.2L36 34L33.8 28.2L28 26L33.8 23.8L36 18Z" fill="#FBBF24"/>
+              <path d="M286 15L287.8 19.6L292.4 21.4L287.8 23.2L286 27.8L284.2 23.2L279.6 21.4L284.2 19.6L286 15Z" fill="#F472B6"/>
+              <path d="M160 12C160 12 155.5 7.8 152.5 10.5C149.8 12.9 152.2 17.5 160 22.5C167.8 17.5 170.2 12.9 167.5 10.5C164.5 7.8 160 12 160 12Z" fill="#FB7185"/>
+              
+              <!-- Pool Lane Buoys Left -->
+              <line x1="12" y1="68" x2="82" y2="54" stroke="#0284C7" stroke-width="3" stroke-linecap="round" stroke-dasharray="1 7"/>
+              <circle cx="24" cy="65.5" r="4" fill="#38BDF8" stroke="#0369A1" stroke-width="1.5"/>
+              <circle cx="42" cy="62" r="4" fill="#FFFFFF" stroke="#0369A1" stroke-width="1.5"/>
+              <circle cx="60" cy="58.5" r="4" fill="#38BDF8" stroke="#0369A1" stroke-width="1.5"/>
+              
+              <!-- Pool Lane Buoys Right -->
+              <line x1="238" y1="54" x2="308" y2="68" stroke="#0284C7" stroke-width="3" stroke-linecap="round" stroke-dasharray="1 7"/>
+              <circle cx="260" cy="58.5" r="4" fill="#38BDF8" stroke="#0369A1" stroke-width="1.5"/>
+              <circle cx="278" cy="62" r="4" fill="#FFFFFF" stroke="#0369A1" stroke-width="1.5"/>
+              <circle cx="296" cy="65.5" r="4" fill="#38BDF8" stroke="#0369A1" stroke-width="1.5"/>
+
+              <!-- Cute Brown Bear Swimmer (Left) -->
+              <g class="swimmer-bob">
+                <!-- Ears -->
+                <circle cx="101" cy="31" r="7" fill="#A47148" stroke="#4A2C18" stroke-width="2"/>
+                <circle cx="135" cy="31" r="7" fill="#A47148" stroke="#4A2C18" stroke-width="2"/>
+                <!-- Head -->
+                <rect x="96" y="29" width="44" height="36" rx="18" fill="#B8835A" stroke="#4A2C18" stroke-width="2"/>
+                <!-- Muzzle -->
+                <ellipse cx="118" cy="52" rx="9" ry="6.5" fill="#F3D9C1"/>
+                <circle cx="118" cy="49.5" r="2.2" fill="#4A2C18"/>
+                <path d="M115.5 53.5C116.8 55 119.2 55 120.5 53.5" stroke="#4A2C18" stroke-width="1.8" stroke-linecap="round"/>
+                <!-- Cheeks -->
+                <circle cx="104" cy="51" r="3" fill="#FDA4AF" opacity="0.75"/>
+                <circle cx="132" cy="51" r="3" fill="#FDA4AF" opacity="0.75"/>
+                <!-- Swim Goggles -->
+                <rect x="99" y="38" width="16" height="11" rx="5.5" fill="#E0F2FE" stroke="#475569" stroke-width="2"/>
+                <rect x="121" y="38" width="16" height="11" rx="5.5" fill="#E0F2FE" stroke="#475569" stroke-width="2"/>
+                <line x1="115" y1="43" x2="121" y2="43" stroke="#475569" stroke-width="2.2"/>
+                <!-- Eyes inside goggles -->
+                <circle cx="107" cy="43.5" r="2" fill="#334155"/>
+                <circle cx="129" cy="43.5" r="2" fill="#334155"/>
+              </g>
+
+              <!-- Cute Panda Swimmer (Right) -->
+              <g class="swimmer-bob-delayed">
+                <!-- Ears -->
+                <circle cx="185" cy="31" r="7" fill="#334155" stroke="#1E293B" stroke-width="2"/>
+                <circle cx="219" cy="31" r="7" fill="#334155" stroke="#1E293B" stroke-width="2"/>
+                <!-- Head -->
+                <rect x="180" y="29" width="44" height="36" rx="18" fill="#FFFFFF" stroke="#1E293B" stroke-width="2"/>
+                <!-- Nose & Smile -->
+                <circle cx="202" cy="49.5" r="2.2" fill="#1E293B"/>
+                <path d="M199.5 53.5C200.8 55 203.2 55 204.5 53.5" stroke="#1E293B" stroke-width="1.8" stroke-linecap="round"/>
+                <!-- Cheeks -->
+                <circle cx="188" cy="51" r="3" fill="#FDA4AF" opacity="0.8"/>
+                <circle cx="216" cy="51" r="3" fill="#FDA4AF" opacity="0.8"/>
+                <!-- Blue Swim Goggles -->
+                <rect x="183" y="38" width="16" height="11" rx="5.5" fill="#BAE6FD" stroke="#0284C7" stroke-width="2"/>
+                <rect x="205" y="38" width="16" height="11" rx="5.5" fill="#BAE6FD" stroke="#0284C7" stroke-width="2"/>
+                <line x1="199" y1="43" x2="205" y2="43" stroke="#0284C7" stroke-width="2.2"/>
+                <!-- Eyes inside goggles -->
+                <circle cx="191" cy="43.5" r="2" fill="#0F172A"/>
+                <circle cx="213" cy="43.5" r="2" fill="#0F172A"/>
+              </g>
+
+              <!-- Water Waves & Ripples Foreground -->
+              <path d="M24 72C46 65 64 78 86 72C108 66 126 78 148 72C170 66 188 78 210 72C232 66 252 78 274 72C284 69 292 71 298 73" stroke="#38BDF8" stroke-width="3" stroke-linecap="round"/>
+              <path d="M52 82C74 77 92 86 114 82C136 78 154 86 176 82C198 78 218 86 240 82C252 80 262 81 270 83" stroke="#7DD3FC" stroke-width="2.2" stroke-linecap="round"/>
+            </svg>
+          </div>
+
+          <!-- Title & Warm Love Note Subtitle -->
+          <h1 class="font-display text-2xl sm:text-[28px] font-bold tracking-tight text-slate-900 leading-tight">
+            Wifey's Daily Readiness Checklist
+          </h1>
+          <p class="mt-1.5 text-sm sm:text-[15px] font-semibold text-sky-800 flex items-center justify-center gap-1.5">
+            <span class="text-amber-500" aria-hidden="true">✦</span>
+            <span>For our pretty Wifey - Have a wonderful day!</span>
+            <span class="text-amber-500" aria-hidden="true">✦</span>
+          </p>
+        </div>
+
+        <!-- Readiness Status Bar & Progress Ring Card -->
+        <div class="mt-5 bg-white/90 backdrop-blur-sm rounded-2xl p-3.5 sm:p-4 border border-sky-200/70 shadow-sm flex items-center justify-between gap-3">
+          <div class="flex items-center gap-3.5">
+            <!-- SVG Progress Ring -->
+            <div class="relative w-13 h-13 flex items-center justify-center shrink-0">
+              <svg class="w-13 h-13" width="52" height="52" viewBox="0 0 52 52">
+                <circle
+                  cx="26" cy="26" r="21"
+                  fill="none"
+                  stroke="#E0F2FE"
+                  stroke-width="5"
+                />
+                <circle
+                  id="progress-ring-circle"
+                  class="progress-ring-circle"
+                  cx="26" cy="26" r="21"
+                  fill="none"
+                  stroke="#0284C7"
+                  stroke-width="5"
+                  stroke-linecap="round"
+                  stroke-dasharray="131.95"
+                  stroke-dashoffset="131.95"
+                />
+              </svg>
+              <span id="progress-percent" class="absolute text-xs font-extrabold text-sky-900">0%</span>
+            </div>
+
+            <div>
+              <div id="today-date" class="text-[11px] font-bold uppercase tracking-wider text-sky-700/80">
+                Today
+              </div>
+              <div id="readiness-counter" class="text-base sm:text-lg font-extrabold text-slate-800 leading-snug">
+                0 of 8 ready
+              </div>
+              <div id="readiness-hint" class="text-xs text-slate-500 font-medium">
+                Tap any item below as you pack
+              </div>
+            </div>
+          </div>
+
+          <!-- Quick Action Buttons -->
+          <div class="flex flex-col sm:flex-row items-end sm:items-center gap-1.5 shrink-0">
+            <button
+              id="btn-check-all"
+              type="button"
+              class="px-3 py-1.5 rounded-xl text-xs font-bold bg-sky-100 hover:bg-sky-200/80 active:scale-95 text-sky-800 transition cursor-pointer"
+              title="Mark all items ready"
+            >
+              Check All
+            </button>
+            <button
+              id="btn-reset"
+              type="button"
+              class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200/80 active:scale-95 text-slate-600 transition cursor-pointer"
+              title="Reset checklist for today"
+            >
+              Reset
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <!-- Main Interactive Checklist Body -->
+      <div class="flex-1 px-4 sm:px-6 pt-4 pb-6 flex flex-col gap-4">
+        
+        <!-- Celebratory Completion Banner (Hidden until 100% ready) -->
+        <div
+          id="celebration-banner"
+          role="status"
+          aria-live="polite"
+          class="hidden celebration-enter rounded-2xl bg-gradient-to-r from-amber-100 via-yellow-50 to-emerald-100 border border-amber-300/80 p-4 shadow-sm"
+        >
+          <div class="flex items-center gap-3.5">
+            <div class="w-11 h-11 rounded-2xl bg-white shadow-xs flex items-center justify-center shrink-0 text-amber-500">
+              <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 2l2.4 7.4h7.6l-6.2 4.5 2.4 7.4-6.2-4.5-6.2 4.5 2.4-7.4-6.2-4.5h7.6z"/>
+              </svg>
+            </div>
+            <div>
+              <h2 class="font-display font-bold text-base sm:text-lg text-slate-900">
+                All packed & ready! Have a wonderful day!
+              </h2>
+              <p class="text-xs sm:text-sm text-slate-700 mt-0.5">
+                You've checked off every single essential. Stay safe, hydrated, and radiant!
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- View Filter Tabs & Smart Sort Toggle -->
+        <div class="flex items-center justify-between gap-2 flex-wrap">
+          <div class="inline-flex p-1 rounded-xl bg-slate-200/70" role="tablist" aria-label="Filter checklist items">
+            <button
+              type="button"
+              data-filter="all"
+              role="tab"
+              aria-selected="true"
+              class="filter-tab px-3.5 py-1.5 rounded-lg text-xs font-bold bg-white text-slate-900 shadow-xs transition cursor-pointer"
+            >
+              All (<span id="count-all">8</span>)
+            </button>
+            <button
+              type="button"
+              data-filter="remaining"
+              role="tab"
+              aria-selected="false"
+              class="filter-tab px-3.5 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition cursor-pointer"
+            >
+              To Pack (<span id="count-remaining">8</span>)
+            </button>
+            <button
+              type="button"
+              data-filter="done"
+              role="tab"
+              aria-selected="false"
+              class="filter-tab px-3.5 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition cursor-pointer"
+            >
+              Done (<span id="count-done">0</span>)
+            </button>
+          </div>
+
+          <button
+            id="btn-toggle-sort"
+            type="button"
+            aria-pressed="false"
+            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 transition cursor-pointer"
+            title="Automatically move completed items to the bottom"
+          >
+            <svg class="w-3.5 h-3.5 text-sky-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 6h18M7 12h10M10 18h4"/>
+            </svg>
+            <span id="sort-label">Original Order</span>
+          </button>
+        </div>
+
+        <!-- Checklist Items Container -->
+        <ul id="checklist-container" class="flex flex-col gap-3" aria-label="Daily readiness items">
+          <!-- Rendered dynamically via JavaScript -->
+        </ul>
+
+        <!-- Empty State for Filter Views -->
+        <div id="empty-filter-state" class="hidden py-10 px-4 text-center rounded-2xl border border-dashed border-slate-300 bg-white/60">
+          <p id="empty-filter-text" class="text-sm font-semibold text-slate-600">No items in this view.</p>
+          <button
+            id="btn-show-all-fallback"
+            type="button"
+            class="mt-2.5 text-xs font-bold text-sky-700 hover:text-sky-800 underline cursor-pointer"
+          >
+            Show all items
+          </button>
+        </div>
+
+        <!-- Quick Add Custom One-Off Item for Today -->
+        <form id="custom-item-form" class="mt-2 pt-3 border-t border-slate-200/80">
+          <label for="custom-item-input" class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">
+            Add Extra Item for Today
+          </label>
+          <div class="flex items-center gap-2">
+            <input
+              id="custom-item-input"
+              type="text"
+              maxlength="48"
+              placeholder="e.g., House keys, AirPods, Lip balm..."
+              class="flex-1 min-h-[46px] px-4 rounded-xl bg-white border border-slate-300/90 text-sm text-slate-800 placeholder:text-slate-400 focus:border-sky-500 transition"
+            />
+            <button
+              type="submit"
+              class="min-h-[46px] px-4 rounded-xl bg-sky-700 hover:bg-sky-800 active:scale-95 text-white text-sm font-bold shadow-xs transition flex items-center gap-1.5 shrink-0 cursor-pointer"
+            >
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
+                <path d="M12 5v14M5 12h14"/>
+              </svg>
+              <span>Add</span>
+            </button>
+          </div>
+        </form>
+
+      </div>
+
+      <!-- Footer Sign-Off -->
+      <footer class="mt-auto py-5 px-6 bg-gradient-to-t from-[#E2F3FC] to-paper border-t border-sky-100 text-center">
+        <div class="inline-flex items-center justify-center gap-2 text-sm sm:text-[15px] font-display font-semibold text-slate-800">
+          <svg class="w-4 h-4 text-rose-500 shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+          </svg>
+          <span>Ready for anything, always loved!</span>
+          <svg class="w-4 h-4 text-rose-500 shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+          </svg>
+        </div>
+      </footer>
+
+    </main>
+  </div>
+
+  <!-- Non-intrusive Toast Notification (Replaces any alert/confirm dialogs) -->
+  <div
+    id="toast-message"
+    role="status"
+    aria-live="polite"
+    class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-opacity duration-200 bg-slate-900/95 text-white text-xs sm:text-sm font-semibold px-4 py-2.5 rounded-full shadow-lg flex items-center gap-2"
+  >
+    <span id="toast-text">Checklist updated</span>
+  </div>
+
+  <script>
+    (function () {
+      /**
+       * Core Checklist Configuration:
+       * Exact 8 items from the reference visual, paired with custom clean vector SVG icons
+       * and color-coded accent themes (Teal, Coral/Terracotta, Cobalt Blue, Mint Seafoam,
+       * Sky Aqua, Peach Apricot, Sunny Marigold, Sage Green).
+       */
+      const DEFAULT_ITEMS = [
+        {
+          id: 'recycle-bag',
+          title: 'RECYCLE BAG',
+          subtitle: 'Eco-friendly for shopping',
+          accentBg: 'bg-[#E6F4F4]',
+          accentBorder: 'border-[#5EB1B2]',
+          accentPill: 'bg-[#5EB1B2]',
+          iconColor: '#2A7B7C',
+          checkFill: '#3B9496',
+          svg: `
+            <svg viewBox="0 0 36 36" class="w-8 h-8" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M13 13V10C13 7.23858 15.2386 5 18 5C20.7614 5 23 7.23858 23 10V13" stroke="#2A7B7C" stroke-width="2.4" stroke-linecap="round"/>
+              <path d="M8 13H28L26.4 28.5C26.2 30.2 24.8 31.5 23.1 31.5H12.9C11.2 31.5 9.8 30.2 9.6 28.5L8 13Z" fill="#A7E3DC" stroke="#2A7B7C" stroke-width="2.2" stroke-linejoin="round"/>
+              <path d="M18 18.5C16.2 18.5 14.8 19.9 14.8 21.7C14.8 24.1 18 26.5 18 26.5C18 26.5 21.2 24.1 21.2 21.7C21.2 19.9 19.8 18.5 18 18.5Z" fill="#F59E0B"/>
+              <path d="M13 24.5C14.5 23 16.5 23.5 18 25" stroke="#2A7B7C" stroke-width="1.8" stroke-linecap="round"/>
+            </svg>`
+        },
+        {
+          id: 'sunglasses-swimsuit',
+          title: '(SUN)GLASSES',
+          subtitle: 'Sun protection & clear vision',
+          accentBg: 'bg-[#FDECE8]',
+          accentBorder: 'border-[#EB7A66]',
+          accentPill: 'bg-[#EB7A66]',
+          iconColor: '#C84B35',
+          checkFill: '#DF644E',
+          svg: `
+            <svg viewBox="0 0 36 36" class="w-8 h-8" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <!-- Sunglasses -->
+              <rect x="3.5" y="16" width="9.5" height="7" rx="3.2" fill="#334155" stroke="#9A3412" stroke-width="1.8"/>
+              <rect x="15" y="16" width="9.5" height="7" rx="3.2" fill="#334155" stroke="#9A3412" stroke-width="1.8"/>
+              <path d="M13 18.5H15" stroke="#9A3412" stroke-width="2"/>
+              <!-- Swimsuit -->
+              <path d="M24 7.5V12.5C22.2 14.5 22.2 18.5 23.5 21.5L22.5 26.5C25.5 29.5 29.5 29.5 32.5 26.5L31.5 21.5C32.8 18.5 32.8 14.5 31 12.5V7.5" fill="#FDA4AF" stroke="#9A3412" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M23.5 16.5H31.5" stroke="#FFF1F2" stroke-width="1.8"/>
+            </svg>`
+        },
+        {
+          id: 'powerbank',
+          title: 'POWERBANK',
+          subtitle: 'Stay charged all day',
+          accentBg: 'bg-[#E7F0FA]',
+          accentBorder: 'border-[#336EA8]',
+          accentPill: 'bg-[#336EA8]',
+          iconColor: '#1E4E8C',
+          checkFill: '#2B629B',
+          svg: `
+            <svg viewBox="0 0 36 36" class="w-8 h-8" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <rect x="9" y="6" width="15" height="24" rx="3.5" fill="#475569" stroke="#1E3A8A" stroke-width="2.2"/>
+              <path d="M17.2 12L13.5 18H16.8L15.8 23.5L19.8 17.2H16.5L17.2 12Z" fill="#FACC15"/>
+              <circle cx="13.5" cy="27" r="1" fill="#38BDF8"/>
+              <circle cx="16.5" cy="27" r="1" fill="#38BDF8"/>
+              <circle cx="19.5" cy="27" r="1" fill="#38BDF8"/>
+              <path d="M24 14H27.5C28.6 14 29.5 14.9 29.5 16V23C29.5 24.1 28.6 25 27.5 25H24" stroke="#1E3A8A" stroke-width="2" stroke-linecap="round"/>
+            </svg>`
+        },
+        {
+          id: 'tissues',
+          title: '(ICE/WET) TISSUES',
+          subtitle: 'Stay fresh & cool',
+          accentBg: 'bg-[#E7F7F0]',
+          accentBorder: 'border-[#73C6A6]',
+          accentPill: 'bg-[#73C6A6]',
+          iconColor: '#257A5B',
+          checkFill: '#45A983',
+          svg: `
+            <svg viewBox="0 0 36 36" class="w-8 h-8" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <rect x="6" y="14" width="24" height="15" rx="3.5" fill="#BAE6FD" stroke="#257A5B" stroke-width="2.2"/>
+              <path d="M13 14C13 10.5 15.5 8 18 8C20.5 8 23 10.5 23 14" fill="#FFFFFF" stroke="#257A5B" stroke-width="2"/>
+              <rect x="12" y="18" width="12" height="5" rx="2.5" fill="#FFFFFF" stroke="#257A5B" stroke-width="1.6"/>
+              <!-- Cool Snowflake & Droplet -->
+              <path d="M28 6.5C28 6.5 30.5 9.2 30.5 10.8C30.5 12.2 29.4 13.3 28 13.3C26.6 13.3 25.5 12.2 25.5 10.8C25.5 9.2 28 6.5 28 6.5Z" fill="#38BDF8" stroke="#0369A1" stroke-width="1.4"/>
+              <path d="M8 7V11M6 9H10" stroke="#0284C7" stroke-width="1.8" stroke-linecap="round"/>
+            </svg>`
+        },
+        {
+          id: 'waterbottle',
+          title: 'TINY WATERBOTTLE',
+          subtitle: 'Hydration on the go',
+          accentBg: 'bg-[#E8F6FC]',
+          accentBorder: 'border-[#6EC1E4]',
+          accentPill: 'bg-[#6EC1E4]',
+          iconColor: '#1D6F96',
+          checkFill: '#3B9EC9',
+          svg: `
+            <svg viewBox="0 0 36 36" class="w-8 h-8" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <rect x="14.5" y="5" width="7" height="4" rx="1.5" fill="#334155" stroke="#1D6F96" stroke-width="1.8"/>
+              <path d="M13.5 11.5C13.5 10.1 14.6 9 16 9H20C21.4 9 22.5 10.1 22.5 11.5V13.5L24 15.5V28.5C24 30.2 22.6 31.5 21 31.5H15C13.4 31.5 12 30.2 12 28.5V15.5L13.5 13.5V11.5Z" fill="#BAE6FD" stroke="#1D6F96" stroke-width="2.2" stroke-linejoin="round"/>
+              <path d="M18 19.5C18 19.5 20.5 22.3 20.5 24C20.5 25.4 19.4 26.5 18 26.5C16.6 26.5 15.5 25.4 15.5 24C15.5 22.3 18 19.5 18 19.5Z" fill="#0284C7"/>
+            </svg>`
+        },
+        {
+          id: 'lotion',
+          title: 'LOTION',
+          subtitle: 'Protect & moisturize skin',
+          accentBg: 'bg-[#FEF1E6]',
+          accentBorder: 'border-[#F2A679]',
+          accentPill: 'bg-[#F2A679]',
+          iconColor: '#B85A24',
+          checkFill: '#DE814B',
+          svg: `
+            <svg viewBox="0 0 36 36" class="w-8 h-8" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <!-- Sunscreen Tube -->
+              <path d="M7 9H17L15.5 25H8.5L7 9Z" fill="#FDBA74" stroke="#9A3412" stroke-width="2" stroke-linejoin="round"/>
+              <rect x="9.5" y="25" width="5" height="4.5" rx="1" fill="#FFF7ED" stroke="#9A3412" stroke-width="1.8"/>
+              <circle cx="12" cy="15.5" r="2.2" fill="#FFF7ED"/>
+              <!-- Pump Bottle -->
+              <rect x="19.5" y="14.5" width="9.5" height="15" rx="3" fill="#FED7AA" stroke="#9A3412" stroke-width="2"/>
+              <path d="M24.2 14.5V10.5H27.5" stroke="#9A3412" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>`
+        },
+        {
+          id: 'umbrella',
+          title: 'UMBRELLA',
+          subtitle: 'Rain or shine ready',
+          accentBg: 'bg-[#FEF9E3]',
+          accentBorder: 'border-[#F3C64F]',
+          accentPill: 'bg-[#F3C64F]',
+          iconColor: '#9E7312',
+          checkFill: '#D9A526',
+          svg: `
+            <svg viewBox="0 0 36 36" class="w-8 h-8" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M6 18C6 11.4 11.4 6 18 6C24.6 6 30 11.4 30 18H6Z" fill="#FACC15" stroke="#92400E" stroke-width="2.2" stroke-linejoin="round"/>
+              <path d="M12.5 18C12.5 11.4 15 6 18 6C21 6 23.5 11.4 23.5 18" fill="#FB7185" stroke="#92400E" stroke-width="2" stroke-linejoin="round"/>
+              <path d="M18 18V27.5C18 29.2 16.7 30.5 15 30.5C13.6 30.5 12.5 29.4 12.5 28" stroke="#92400E" stroke-width="2.2" stroke-linecap="round"/>
+              <circle cx="28.5" cy="8.5" r="2" fill="#F59E0B"/>
+            </svg>`
+        },
+        {
+          id: 'payments-others',
+          title: '$ / CHEQUE / OTHERS',
+          subtitle: 'Essential payments & everyday items',
+          accentBg: 'bg-[#E9F6F2]',
+          accentBorder: 'border-[#72C4B4]',
+          accentPill: 'bg-[#72C4B4]',
+          iconColor: '#267566',
+          checkFill: '#45A391',
+          svg: `
+            <svg viewBox="0 0 36 36" class="w-8 h-8" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <!-- Banknote -->
+              <rect x="6" y="9" width="21" height="12" rx="2.5" fill="#86EFAC" stroke="#166534" stroke-width="2"/>
+              <circle cx="16.5" cy="15" r="2.5" fill="#DCFCE7" stroke="#166534" stroke-width="1.6"/>
+              <!-- Cheque Card -->
+              <rect x="8" y="16" width="20" height="11" rx="2" fill="#E0F2FE" stroke="#1E40AF" stroke-width="1.8"/>
+              <line x1="11" y1="20" x2="21" y2="20" stroke="#1E40AF" stroke-width="1.6" stroke-linecap="round"/>
+              <line x1="11" y1="23.5" x2="17" y2="23.5" stroke="#1E40AF" stroke-width="1.6" stroke-linecap="round"/>
+              <!-- Key Ring -->
+              <circle cx="28" cy="24" r="3" fill="#FDE047" stroke="#854D0E" stroke-width="1.8"/>
+              <path d="M28 27V31.5H30.5" stroke="#854D0E" stroke-width="1.8" stroke-linecap="round"/>
+            </svg>`
+        }
+      ];
+
+      // Build today's local date key (YYYY-MM-DD) for daily LocalStorage persistence
+      function getTodayKey() {
+        const now = new Date();
+        const year = now.getFullYear();
+        const month = String(now.getMonth() + 1).padStart(2, '0');
+        const day = String(now.getDate()).padStart(2, '0');
+        return `wifey_checklist_${year}-${month}-${day}`;
+      }
+
+      // Format human-readable date for header
+      function formatDisplayDate() {
+        const now = new Date();
+        return now.toLocaleDateString(undefined, {
+          weekday: 'long',
+          month: 'short',
+          day: 'numeric'
+        });
+      }
+
+      const STORAGE_KEY = getTodayKey();
+
+      // Application State
+      let state = {
+        checkedIds: [],
+        customItems: [],
+        filter: 'all', // 'all' | 'remaining' | 'done'
+        sortDoneBottom: false
+      };
+
+      // Load saved state from LocalStorage safely
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (Array.isArray(parsed.checkedIds)) state.checkedIds = parsed.checkedIds;
+            if (Array.isArray(parsed.customItems)) state.customItems = parsed.customItems;
+            if (typeof parsed.sortDoneBottom === 'boolean') state.sortDoneBottom = parsed.sortDoneBottom;
+          }
+        } catch (err) {
+          console.warn('Unable to read saved checklist progress:', err);
+        }
+      }
+
+      // Persist state to LocalStorage safely
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify({
+            checkedIds: state.checkedIds,
+            customItems: state.customItems,
+            sortDoneBottom: state.sortDoneBottom
+          }));
+        } catch (err) {
+          console.warn('Unable to save checklist progress:', err);
+        }
+      }
+
+      // Show a brief floating toast message
+      let toastTimer = null;
+      function showToast(message) {
+        const toastEl = document.getElementById('toast-message');
+        const textEl = document.getElementById('toast-text');
+        if (!toastEl || !textEl) return;
+        textEl.textContent = message;
+        toastEl.classList.remove('opacity-0');
+        toastEl.classList.add('opacity-100');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          toastEl.classList.remove('opacity-100');
+          toastEl.classList.add('opacity-0');
+        }, 2100);
+      }
+
+      // Combine default 8 items with any custom items added today
+      function getAllItems() {
+        const mappedCustom = state.customItems.map((item) => ({
+          id: item.id,
+          title: item.title,
+          subtitle: 'Added for today',
+          isCustom: true,
+          accentBg: 'bg-[#F3E8FF]',
+          accentBorder: 'border-[#A78BFA]',
+          accentPill: 'bg-[#8B5CF6]',
+          iconColor: '#6D28D9',
+          checkFill: '#7C3AED',
+          svg: `
+            <svg viewBox="0 0 36 36" class="w-8 h-8" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M18 7L20.9 13.2L27.7 14.1L22.7 18.8L24 25.6L18 22.3L12 25.6L13.3 18.8L8.3 14.1L15.1 13.2L18 7Z" fill="#DDD6FE" stroke="#6D28D9" stroke-width="2.1" stroke-linejoin="round"/>
+            </svg>`
+        }));
+        return [...DEFAULT_ITEMS, ...mappedCustom];
+      }
+
+      // Toggle item completion status
+      function toggleItem(id) {
+        const idx = state.checkedIds.indexOf(id);
+        if (idx > -1) {
+          state.checkedIds.splice(idx, 1);
+        } else {
+          state.checkedIds.push(id);
+        }
+        saveState();
+        render();
+      }
+
+      // Remove a custom one-off item
+      function removeCustomItem(id, event) {
+        event.stopPropagation();
+        state.customItems = state.customItems.filter((item) => item.id !== id);
+        state.checkedIds = state.checkedIds.filter((checkedId) => checkedId !== id);
+        saveState();
+        render();
+        showToast('Custom item removed');
+      }
+
+      // Update Progress Ring, Counters, and Celebration Banner
+      function updateHeaderMetrics(allItems) {
+        const total = allItems.length;
+        const doneCount = allItems.filter((item) => state.checkedIds.includes(item.id)).length;
+        const remainingCount = total - doneCount;
+        const percent = total > 0 ? Math.round((doneCount / total) * 100) : 0;
+
+        // Progress ring math (r = 21 -> circumference = 2 * PI * 21 ≈ 131.95)
+        const circumference = 131.95;
+        const offset = circumference - (percent / 100) * circumference;
+
+        const ringCircle = document.getElementById('progress-ring-circle');
+        const percentEl = document.getElementById('progress-percent');
+        const counterEl = document.getElementById('readiness-counter');
+        const hintEl = document.getElementById('readiness-hint');
+        const celebrationBanner = document.getElementById('celebration-banner');
+
+        if (ringCircle) {
+          ringCircle.style.strokeDashoffset = offset;
+          ringCircle.style.stroke = percent === 100 ? '#10B981' : '#0284C7';
+        }
+        if (percentEl) percentEl.textContent = `${percent}%`;
+        if (counterEl) counterEl.textContent = `${doneCount} of ${total} ready`;
+
+        if (hintEl) {
+          if (doneCount === 0) {
+            hintEl.textContent = 'Tap any item below as you pack';
+          } else if (doneCount < total) {
+            hintEl.textContent = `${remainingCount} more ${remainingCount === 1 ? 'item' : 'items'} left to pack`;
+          } else {
+            hintEl.textContent = 'Every essential is packed & ready!';
+          }
+        }
+
+        // Filter counts
+        document.getElementById('count-all').textContent = total;
+        document.getElementById('count-remaining').textContent = remainingCount;
+        document.getElementById('count-done').textContent = doneCount;
+
+        // Celebration banner visibility
+        if (celebrationBanner) {
+          if (total > 0 && doneCount === total) {
+            celebrationBanner.classList.remove('hidden');
+          } else {
+            celebrationBanner.classList.add('hidden');
+          }
+        }
+      }
+
+      // Render Checklist Rows
+      function render() {
+        const allItems = getAllItems();
+        updateHeaderMetrics(allItems);
+
+        // Apply active filter
+        let visibleItems = allItems.filter((item) => {
+          const isDone = state.checkedIds.includes(item.id);
+          if (state.filter === 'remaining') return !isDone;
+          if (state.filter === 'done') return isDone;
+          return true;
+        });
+
+        // Optional sort: move packed items to bottom
+        if (state.sortDoneBottom && state.filter === 'all') {
+          visibleItems = [...visibleItems].sort((a, b) => {
+            const aDone = state.checkedIds.includes(a.id) ? 1 : 0;
+            const bDone = state.checkedIds.includes(b.id) ? 1 : 0;
+            return aDone - bDone;
+          });
+        }
+
+        const container = document.getElementById('checklist-container');
+        const emptyState = document.getElementById('empty-filter-state');
+        const emptyText = document.getElementById('empty-filter-text');
+
+        container.innerHTML = '';
+
+        if (visibleItems.length === 0) {
+          emptyState.classList.remove('hidden');
+          if (state.filter === 'remaining') {
+            emptyText.textContent = 'Nothing left to pack — everything is ready!';
+          } else if (state.filter === 'done') {
+            emptyText.textContent = 'No items checked off yet. Tap an item to start!';
+          } else {
+            emptyText.textContent = 'No items to display.';
+          }
+          return;
+        } else {
+          emptyState.classList.add('hidden');
+        }
+
+        visibleItems.forEach((item) => {
+          const isDone = state.checkedIds.includes(item.id);
+
+          const li = document.createElement('li');
+          li.className = 'list-none';
+
+          // Large, thumb-friendly interactive row button (min-height: 68px)
+          const rowBtn = document.createElement('button');
+          rowBtn.type = 'button';
+          rowBtn.setAttribute('role', 'checkbox');
+          rowBtn.setAttribute('aria-checked', String(isDone));
+          rowBtn.className = [
+            'w-full min-h-[72px] text-left rounded-2xl px-3.5 py-3 flex items-center gap-3.5 border-2 transition-all duration-200 cursor-pointer select-none group',
+            isDone
+              ? 'bg-slate-50/90 border-slate-200/90 opacity-75 shadow-none'
+              : `${item.accentBg} ${item.accentBorder} shadow-item hover:shadow-item-hover active:scale-[0.99]`
+          ].join(' ');
+
+          rowBtn.addEventListener('click', () => toggleItem(item.id));
+
+          // Left tactile checkbox indicator
+          const checkboxBox = document.createElement('span');
+          checkboxBox.className = [
+            'w-7 h-7 rounded-xl flex items-center justify-center shrink-0 border-2 transition-colors duration-200',
+            isDone
+              ? 'bg-emerald-500 border-emerald-600 text-white animate-check-pop'
+              : 'bg-white border-slate-400/80 group-hover:border-slate-600'
+          ].join(' ');
+
+          checkboxBox.innerHTML = isDone
+            ? `<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>`
+            : '';
+
+          // Item Custom SVG Icon Badge
+          const iconWrap = document.createElement('span');
+          iconWrap.className = [
+            'w-12 h-12 rounded-xl bg-white/95 border border-black/5 flex items-center justify-center shrink-0 shadow-2xs transition-transform duration-200',
+            isDone ? 'grayscale opacity-70' : 'group-hover:scale-105'
+          ].join(' ');
+          iconWrap.setAttribute('aria-hidden', 'true');
+          iconWrap.innerHTML = item.svg;
+
+          // Text Column (Title + Subtitle)
+          const textCol = document.createElement('span');
+          textCol.className = 'flex-1 min-w-0 flex flex-col justify-center';
+
+          const titleSpan = document.createElement('span');
+          titleSpan.className = [
+            'text-[15px] sm:text-base font-extrabold tracking-tight leading-snug transition-all',
+            isDone ? 'line-through text-slate-500' : 'text-slate-900'
+          ].join(' ');
+          titleSpan.textContent = item.title;
+
+          const subtitleSpan = document.createElement('span');
+          subtitleSpan.className = [
+            'text-xs sm:text-[13px] font-medium leading-tight mt-0.5 truncate',
+            isDone ? 'text-slate-400' : 'text-slate-700'
+          ].join(' ');
+          subtitleSpan.textContent = item.subtitle;
+
+          textCol.appendChild(titleSpan);
+          textCol.appendChild(subtitleSpan);
+
+          rowBtn.appendChild(checkboxBox);
+          rowBtn.appendChild(iconWrap);
+          rowBtn.appendChild(textCol);
+
+          // Right-side status pill or delete button for custom items
+          if (item.isCustom) {
+            const delBtn = document.createElement('span');
+            delBtn.role = 'button';
+            delBtn.tabIndex = 0;
+            delBtn.setAttribute('aria-label', `Delete ${item.title}`);
+            delBtn.className = 'p-2 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition shrink-0';
+            delBtn.innerHTML = `<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>`;
+            delBtn.addEventListener('click', (e) => removeCustomItem(item.id, e));
+            delBtn.addEventListener('keydown', (e) => {
+              if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                removeCustomItem(item.id, e);
+              }
+            });
+            rowBtn.appendChild(delBtn);
+          } else if (isDone) {
+            const readyBadge = document.createElement('span');
+            readyBadge.className = 'px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800 shrink-0';
+            readyBadge.textContent = 'Ready';
+            rowBtn.appendChild(readyBadge);
+          }
+
+          li.appendChild(rowBtn);
+          container.appendChild(li);
+        });
+      }
+
+      // Wire up interactive controls on DOM load
+      document.addEventListener('DOMContentLoaded', () => {
+        // Set formatted date
+        const dateEl = document.getElementById('today-date');
+        if (dateEl) dateEl.textContent = formatDisplayDate();
+
+        loadState();
+
+        // Sync Sort Button visual state
+        const sortBtn = document.getElementById('btn-toggle-sort');
+        const sortLabel = document.getElementById('sort-label');
+        function updateSortButtonUI() {
+          sortBtn.setAttribute('aria-pressed', String(state.sortDoneBottom));
+          if (state.sortDoneBottom) {
+            sortBtn.classList.add('bg-sky-50', 'border-sky-300', 'text-sky-900');
+            sortLabel.textContent = 'Packed at Bottom';
+          } else {
+            sortBtn.classList.remove('bg-sky-50', 'border-sky-300', 'text-sky-900');
+            sortLabel.textContent = 'Original Order';
+          }
+        }
+        updateSortButtonUI();
+
+        // Check All Shortcut
+        document.getElementById('btn-check-all').addEventListener('click', () => {
+          const allItems = getAllItems();
+          state.checkedIds = allItems.map((i) => i.id);
+          saveState();
+          render();
+          showToast('All items marked ready!');
+        });
+
+        // Reset for Today
+        document.getElementById('btn-reset').addEventListener('click', () => {
+          state.checkedIds = [];
+          saveState();
+          render();
+          showToast('Checklist reset for today');
+        });
+
+        // Filter Tabs
+        const filterTabs = document.querySelectorAll('.filter-tab');
+        function setActiveFilter(newFilter) {
+          state.filter = newFilter;
+          filterTabs.forEach((tab) => {
+            const isMatch = tab.dataset.filter === newFilter;
+            tab.setAttribute('aria-selected', String(isMatch));
+            if (isMatch) {
+              tab.className = 'filter-tab px-3.5 py-1.5 rounded-lg text-xs font-bold bg-white text-slate-900 shadow-xs transition cursor-pointer';
+            } else {
+              tab.className = 'filter-tab px-3.5 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition cursor-pointer';
+            }
+          });
+          render();
+        }
+
+        filterTabs.forEach((tab) => {
+          tab.addEventListener('click', () => setActiveFilter(tab.dataset.filter));
+        });
+
+        document.getElementById('btn-show-all-fallback').addEventListener('click', () => {
+          setActiveFilter('all');
+        });
+
+        // Toggle Sort Order
+        sortBtn.addEventListener('click', () => {
+          state.sortDoneBottom = !state.sortDoneBottom;
+          saveState();
+          updateSortButtonUI();
+          render();
+        });
+
+        // Add Custom One-Off Item
+        const customForm = document.getElementById('custom-item-form');
+        const customInput = document.getElementById('custom-item-input');
+        customForm.addEventListener('submit', (e) => {
+          e.preventDefault();
+          const rawValue = customInput.value.trim();
+          if (!rawValue) return;
+
+          const newItem = {
+            id: `custom-${Date.now()}`,
+            title: rawValue.toUpperCase()
+          };
+          state.customItems.push(newItem);
+          customInput.value = '';
+          saveState();
+
+          if (state.filter === 'done') {
+            setActiveFilter('all');
+          } else {
+            render();
+          }
+          showToast(`Added "${rawValue}"`);
+        });
+
+        // Initial render
+        render();
+      });
+    })();
+  </script>
+</body>
+</html>
