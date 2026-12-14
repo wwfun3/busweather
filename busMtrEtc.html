@@ -1522,6 +1522,7 @@
       'K52A-D010': { zh: '曾咀', en: 'Tsang Tsui' },
       'K52P-D010': { zh: '龍鼓灘', en: 'Lung Kwu Tan' },
       'K53-U010': { zh: '屯門站(輕鐵屯門站)', en: 'Tuen Mun Station (LR Tuen Mun Stop)' },
+      'K53-U011': { zh: '屯門站(輕鐵屯門站)', en: 'Tuen Mun Station (LR Tuen Mun Stop)' },
       'K53-U020': { zh: '屯門市中心', en: 'Tuen Mun Town Centre' },
       'K53-U030': { zh: '屯門官立中學', en: 'Tuen Mun Government Secondary School' },
       'K53-U040': { zh: '恒順園', en: 'Handsome Court' },
@@ -1623,8 +1624,8 @@
      * ======================================================================= */
     const FAV_STORAGE_KEY = 'hk_eta_favs_v3';
     const KMB_STOP_CACHE_KEY = 'hk_kmb_stop_names_v1';
-    const MTR_BUS_STOP_CACHE_KEY = 'hk_mtr_bus_stops_v2';
-    const MTR_BUS_STOPS_IDB_KEY = 'hk_mtr_bus_stops_idb_v2';
+    const MTR_BUS_STOP_CACHE_KEY = 'hk_mtr_bus_stops_v3';
+    const MTR_BUS_STOPS_IDB_KEY = 'hk_mtr_bus_stops_idb_v3';
     const HOME_PREFS_KEY = 'hk_eta_home_prefs_v4';
     const LEGACY_HOME_PREFS_KEY = 'hk_eta_home_prefs_v3';
     const IDB_DB_NAME = 'hk_transit_eta_store_v1';
@@ -2956,15 +2957,23 @@
       });
       renderBusQuickChips();
       document.getElementById('bus-result-container').innerHTML = '';
+      if (op === 'MTRB') {
+        ensureMtrBusStopNames().catch(() => {});
+      }
     }
 
     function renderBusQuickChips() {
       const chips = document.getElementById('bus-quick-chips');
       if (!chips) return;
       const list = QUICK_BUS_ROUTES[state.busOp] || [];
+      const hoverCls = state.busOp === 'KMB'
+        ? 'hover:bg-red-500/15 hover:text-red-600 dark:hover:text-red-400'
+        : (state.busOp === 'CTB'
+          ? 'hover:bg-amber-500/15 hover:text-amber-700 dark:hover:text-amber-400'
+          : 'hover:bg-blue-500/15 hover:text-blue-700 dark:hover:text-blue-400');
       chips.innerHTML = list.map(r => `
         <button type="button" onclick="quickPickBus('${r}')"
-          class="tactile-btn px-3 py-1 rounded-xl bg-slate-100/90 dark:bg-slate-800 hover:bg-blue-500/15 hover:text-blue-700 dark:hover:text-blue-400 text-xs font-extrabold text-slate-800 dark:text-slate-200">
+          class="tactile-btn px-3 py-1 rounded-xl bg-slate-100/90 dark:bg-slate-800 ${hoverCls} text-xs font-extrabold text-slate-800 dark:text-slate-200">
           ${r}
         </button>
       `).join('');
@@ -2973,18 +2982,31 @@
     function quickPickBus(route) {
       const input = document.getElementById('bus-route-input');
       if (input) input.value = route;
+      state.busDir = 'outbound';
       searchBusRoute('outbound', false);
     }
 
     async function getKmbStopInfo(stopId) {
       if (!stopId) return null;
       if (state.kmbStopNameCache[stopId]) return state.kmbStopNameCache[stopId];
-      const res = await fetchJsonWithRetry(`https://data.etabus.gov.hk/v1/transport/kmb/stop/${encodeURIComponent(stopId)}`, {}, 2, 8000);
+      if (Array.isArray(state.kmbAllStopsList)) {
+        const found = state.kmbAllStopsList.find(s => s.id === stopId);
+        if (found) {
+          const info = { name_tc: found.tc || stopId, name_en: found.en || stopId };
+          state.kmbStopNameCache[stopId] = info;
+          saveKmbStopNameCache();
+          return info;
+        }
+      }
+      const res = await fetchJsonWithRetry(`https://data.etabus.gov.hk/v1/transport/kmb/stop/${encodeURIComponent(stopId)}`, {}, 1, 8000);
       if (res && res.data) {
-        const compact = { name_tc: res.data.name_tc || stopId, name_en: res.data.name_en || stopId };
-        state.kmbStopNameCache[stopId] = compact;
+        const info = {
+          name_tc: res.data.name_tc || stopId,
+          name_en: res.data.name_en || stopId
+        };
+        state.kmbStopNameCache[stopId] = info;
         saveKmbStopNameCache();
-        return compact;
+        return info;
       }
       return null;
     }
@@ -2994,14 +3016,17 @@
       const route = (input?.value || state.busRoute || '').trim().toUpperCase();
       if (!route) return;
       state.busRoute = route;
-      if (dirOverride) state.busDir = dirOverride;
+      if (dirOverride === 'outbound' || dirOverride === 'inbound') {
+        state.busDir = dirOverride;
+      }
 
       const container = document.getElementById('bus-result-container');
+      if (!container) return;
       const viewKey = `${state.busOp}-${route}-${state.busDir}-${state.lang}`;
 
       if (silent && container.dataset.loaded === '1' && container.dataset.viewKey === viewKey) {
         if (state.busOp === 'MTRB') {
-          await loadMtrBusRoute(route, true);
+          try { await loadMtrBusRoute(route, true); } catch (e) {}
           return;
         }
         const openBoxes = Array.from(container.querySelectorAll('[data-eta-type]')).filter(el => !el.classList.contains('hidden'));
@@ -3022,7 +3047,7 @@
           await loadKmbRoute(route, state.busDir);
         } else if (state.busOp === 'CTB') {
           await loadCtbRoute(route, state.busDir);
-        } else {
+        } else if (state.busOp === 'MTRB') {
           await loadMtrBusRoute(route, false);
         }
         container.dataset.viewKey = `${state.busOp}-${route}-${state.busDir}-${state.lang}`;
@@ -3031,8 +3056,8 @@
         container.dataset.loaded = '';
         container.innerHTML = `
           <div class="glass-surface rounded-2xl border border-rose-500/30 p-5 flex items-center justify-between gap-3 text-xs text-rose-600 dark:text-rose-400">
-            <span>${t('apiError')}</span>
-            <button onclick="searchBusRoute()" class="px-3 py-1.5 rounded-xl bg-rose-500/15 font-bold">${state.lang === 'zh' ? '重試' : 'Retry'}</button>
+            <span>${t('apiError')} ${escapeHtml(formatApiErrorHint(e))}</span>
+            <button onclick="searchBusRoute(state.busDir, false)" class="px-3 py-1.5 rounded-xl bg-rose-500/15 font-bold">${state.lang === 'zh' ? '重試' : 'Retry'}</button>
           </div>
         `;
       }
@@ -3388,6 +3413,42 @@
       return cells;
     }
 
+    function parseMtrBusStopsCsv(text, targetMap) {
+      const lines = String(text || '').split(/\r?\n/).filter(l => l.trim());
+      if (lines.length < 2) return 0;
+      const headers = parseCsvLine(lines[0]).map(h => h.replace(/^\uFEFF/, '').toUpperCase());
+      const idIdx = headers.findIndex(h => h === 'STATION_ID' || h === 'BUS_STOP_ID' || h === 'STOP_ID');
+      const zhIdx = headers.findIndex(h => h.includes('CHI') || h.includes('TC'));
+      const enIdx = headers.findIndex(h => h.includes('ENG') || h.includes('EN'));
+      if (idIdx < 0) return 0;
+
+      let count = 0;
+      for (let i = 1; i < lines.length; i++) {
+        const cols = parseCsvLine(lines[i]);
+        const id = (cols[idIdx] || '').trim();
+        if (!id) continue;
+        const zh = (zhIdx >= 0 ? cols[zhIdx] : '') || (targetMap[id] && targetMap[id].zh) || id;
+        const en = (enIdx >= 0 ? cols[enIdx] : '') || (targetMap[id] && targetMap[id].en) || id;
+        targetMap[id] = { zh, en };
+        count++;
+      }
+      return count;
+    }
+
+    async function fetchTextWithTimeout(url, timeoutMs = 8000) {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), timeoutMs);
+      try {
+        const res = await fetch(url, { signal: controller.signal });
+        clearTimeout(timer);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        return await res.text();
+      } catch (e) {
+        clearTimeout(timer);
+        throw e;
+      }
+    }
+
     async function ensureMtrBusStopNames() {
       const cache = state.mtrBusStopCache;
       const isFresh = cache && cache.stops && Object.keys(cache.stops).length > 350 &&
@@ -3411,55 +3472,50 @@
           }
         } catch (e) {}
 
-        // 2. Fetch CORS-enabled daily HK transit stop dictionary (includes all MTR Bus nU/nD & U/D stop IDs)
-        try {
-          const hkBusData = await fetchJsonWithRetry('https://hkbus.github.io/hk-bus-crawling/routeFareList.min.json', {}, 1, 10000);
-          const stopList = hkBusData && hkBusData.stopList;
-          if (stopList && typeof stopList === 'object') {
-            let addedCount = 0;
-            Object.entries(stopList).forEach(([sid, info]) => {
-              if (/^(506|K\d+[A-Z]?)-/i.test(sid) && info && info.name) {
-                const zh = String(info.name.zh || '').trim();
-                const en = String(info.name.en || '').trim();
-                if (zh || en) {
-                  merged[sid] = { zh: zh || en, en: en || zh };
-                  addedCount++;
-                }
-              }
-            });
-            if (addedCount > 150) remoteSuccess = true;
-          }
-        } catch (e) {}
-
-        // 3. Also try official MTR Open Data CSV directly
-        if (!remoteSuccess) {
+        // 2. Fetch lightweight (~40KB) official MTR Bus CSV via direct or CORS-enabled mirrors
+        const officialCsvUrl = 'https://opendata.mtr.com.hk/data/mtr_bus_stops.csv';
+        const csvSources = [
+          `https://api.allorigins.win/raw?url=${encodeURIComponent(officialCsvUrl)}`,
+          `https://corsproxy.io/?url=${encodeURIComponent(officialCsvUrl)}`,
+          officialCsvUrl
+        ];
+        for (const csvUrl of csvSources) {
+          if (remoteSuccess) break;
           try {
-            const controller = new AbortController();
-            const timer = setTimeout(() => controller.abort(), 7000);
-            const res = await fetch('https://opendata.mtr.com.hk/data/mtr_bus_stops.csv', { signal: controller.signal });
-            clearTimeout(timer);
-            if (res.ok) {
-              const text = await res.text();
-              const lines = text.split(/\r?\n/).filter(l => l.trim());
-              if (lines.length >= 2) {
-                const headers = parseCsvLine(lines[0]).map(h => h.replace(/^\uFEFF/, '').toUpperCase());
-                const idIdx = headers.findIndex(h => h === 'STATION_ID' || h === 'BUS_STOP_ID' || h === 'STOP_ID');
-                const zhIdx = headers.findIndex(h => h.includes('CHI') || h.includes('TC'));
-                const enIdx = headers.findIndex(h => h.includes('ENG') || h.includes('EN'));
-                if (idIdx >= 0) {
-                  for (let i = 1; i < lines.length; i++) {
-                    const cols = parseCsvLine(lines[i]);
-                    const id = (cols[idIdx] || '').trim();
-                    if (!id) continue;
-                    const zh = (zhIdx >= 0 ? cols[zhIdx] : '') || (merged[id] && merged[id].zh) || id;
-                    const en = (enIdx >= 0 ? cols[enIdx] : '') || (merged[id] && merged[id].en) || id;
-                    merged[id] = { zh, en };
-                  }
-                  remoteSuccess = true;
-                }
-              }
+            const text = await fetchTextWithTimeout(csvUrl, 8000);
+            if (parseMtrBusStopsCsv(text, merged) > 200) {
+              remoteSuccess = true;
             }
           } catch (e) {}
+        }
+
+        // 3. Fallback: CORS-enabled daily HK transit stop dictionary (direct domain + GitHub Raw)
+        if (!remoteSuccess) {
+          const jsonSources = [
+            'https://data.hkbus.app/routeFareList.min.json',
+            'https://raw.githubusercontent.com/hkbus/hk-bus-crawling/gh-pages/routeFareList.min.json'
+          ];
+          for (const jsonUrl of jsonSources) {
+            if (remoteSuccess) break;
+            try {
+              const hkBusData = await fetchJsonWithRetry(jsonUrl, {}, 1, 20000);
+              const stopList = hkBusData && hkBusData.stopList;
+              if (stopList && typeof stopList === 'object') {
+                let addedCount = 0;
+                Object.entries(stopList).forEach(([sid, info]) => {
+                  if (/^(506|K\d+[A-Z]?)-/i.test(sid) && info && info.name) {
+                    const zh = String(info.name.zh || '').trim();
+                    const en = String(info.name.en || '').trim();
+                    if (zh || en) {
+                      merged[sid] = { zh: zh || en, en: en || zh };
+                      addedCount++;
+                    }
+                  }
+                });
+                if (addedCount > 150) remoteSuccess = true;
+              }
+            } catch (e) {}
+          }
         }
 
         state.mtrBusStopCache = {
@@ -3574,13 +3630,17 @@
 
       const lookupStop = (sid) => {
         if (!sid) return null;
-        const altWithoutN = sid.replace(/-n([UDOI])/i, '-$1');
-        const altWithN = sid.replace(/-([UDOI])/i, '-n$1');
-        return (stopNameMap && (stopNameMap[sid] || stopNameMap[altWithoutN] || stopNameMap[altWithN])) ||
-          MTR_BUS_STOPS_BUILTIN[sid] ||
-          MTR_BUS_STOPS_BUILTIN[altWithoutN] ||
-          MTR_BUS_STOPS_BUILTIN[altWithN] ||
-          null;
+        const raw = String(sid).trim();
+        const altWithoutN = raw.replace(/-n([UDOI])/i, '-$1');
+        const altWithN = raw.replace(/-([UDOI])/i, '-n$1');
+        const baseTen = raw.replace(/(\d{2})\d$/, '$10');
+        const baseTenNoN = baseTen.replace(/-n([UDOI])/i, '-$1');
+        const candidates = [raw, raw.toUpperCase(), altWithoutN, altWithN, baseTen, baseTenNoN];
+        for (const key of candidates) {
+          if (stopNameMap && stopNameMap[key]) return stopNameMap[key];
+          if (MTR_BUS_STOPS_BUILTIN[key]) return MTR_BUS_STOPS_BUILTIN[key];
+        }
+        return null;
       };
       const getStopLabel = (sid) => {
         const entry = lookupStop(sid);
