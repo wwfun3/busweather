@@ -705,13 +705,6 @@
           <button type="button" onclick="setStationModeFilter('GMB')" data-st-mode="GMB" class="st-mode-btn py-1.5 rounded-lg text-[11px] font-extrabold text-slate-600 dark:text-slate-400 transition" data-i18n="navGmb">小巴</button>
         </div>
 
-        <!-- Direction Filter Bar (All / 屯門方向 / 非屯門方向) -->
-        <div class="grid grid-cols-3 gap-1 p-1 rounded-xl bg-slate-100/90 dark:bg-slate-800/80">
-          <button type="button" onclick="setStationDirFilter('ALL')" data-st-dir="ALL" class="st-dir-btn py-1.5 rounded-lg text-[11px] font-extrabold text-slate-600 dark:text-slate-400 transition" data-i18n="dirAll">全部方向</button>
-          <button type="button" onclick="setStationDirFilter('TM')" data-st-dir="TM" class="st-dir-btn py-1.5 rounded-lg text-[11px] font-extrabold text-slate-600 dark:text-slate-400 transition" data-i18n="dirTm">屯門方向</button>
-          <button type="button" onclick="setStationDirFilter('NON_TM')" data-st-dir="NON_TM" class="st-dir-btn py-1.5 rounded-lg text-[11px] font-extrabold bg-blue-600 text-white shadow-sm transition" data-i18n="dirNonTm">非屯門方向</button>
-        </div>
-
         <!-- Station Name Search Form -->
         <form onsubmit="event.preventDefault(); searchUnifiedStation(false);" class="flex items-center gap-2">
           <div class="relative flex-1 min-w-0">
@@ -4083,15 +4076,15 @@
     }
 
     function setStationDirFilter(dir) {
-      state.stationDirFilter = dir;
+      state.stationDirFilter = dir === 'TM' ? 'TM' : 'NON_TM';
       document.querySelectorAll('.st-dir-btn').forEach(btn => {
-        const active = btn.dataset.stDir === dir;
+        const active = btn.dataset.stDir === state.stationDirFilter;
         btn.className = active
-          ? 'st-dir-btn py-1.5 rounded-lg text-[11px] font-extrabold bg-blue-600 text-white shadow-sm transition'
-          : 'st-dir-btn py-1.5 rounded-lg text-[11px] font-extrabold text-slate-600 dark:text-slate-400 transition';
+          ? 'st-dir-btn px-2 sm:px-2.5 py-1.5 rounded-lg text-[11px] font-extrabold bg-blue-600 text-white shadow-sm transition whitespace-nowrap'
+          : 'st-dir-btn px-2 sm:px-2.5 py-1.5 rounded-lg text-[11px] font-extrabold text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition whitespace-nowrap';
       });
       if (state.stationQuery) {
-        searchUnifiedStation(false);
+        searchUnifiedStation(true);
       }
     }
 
@@ -4109,8 +4102,7 @@
     }
 
     function matchesStationDirFilter(destZh, destEn, fallbackStopZh = '', fallbackStopEn = '') {
-      const dir = state.stationDirFilter || 'ALL';
-      if (dir === 'ALL') return true;
+      const dir = state.stationDirFilter === 'TM' ? 'TM' : 'NON_TM';
       const isTm = isTuenMunDirection(destZh, destEn, fallbackStopZh, fallbackStopEn);
       return dir === 'TM' ? isTm : !isTm;
     }
@@ -4639,16 +4631,32 @@
         const mergeBadge = mergedCount > 1
           ? `<span class="px-2 py-0.5 rounded-full bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 text-[10px] font-extrabold shrink-0">${mergedCount} ${t('mergedStopsBadge')}</span>`
           : '';
-        const emptyMsg = state.stationDirFilter !== 'ALL' ? t('noDirMatch') : t('noBus');
+        const isTmActive = state.stationDirFilter === 'TM';
+        const dirToggleHtml = `
+          <div class="inline-flex items-center p-0.5 rounded-xl bg-slate-200/80 dark:bg-slate-800/90 shrink-0">
+            <button type="button" onclick="setStationDirFilter('TM')" data-st-dir="TM"
+              class="st-dir-btn px-2 sm:px-2.5 py-1.5 rounded-lg text-[11px] font-extrabold transition whitespace-nowrap ${isTmActive ? 'bg-blue-600 text-white shadow-sm' : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'}">
+              ${t('dirTm')}
+            </button>
+            <button type="button" onclick="setStationDirFilter('NON_TM')" data-st-dir="NON_TM"
+              class="st-dir-btn px-2 sm:px-2.5 py-1.5 rounded-lg text-[11px] font-extrabold transition whitespace-nowrap ${!isTmActive ? 'bg-blue-600 text-white shadow-sm' : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'}">
+              ${t('dirNonTm')}
+            </button>
+          </div>
+        `;
+        const emptyMsg = t('noDirMatch');
 
         return `
           <div class="glass-surface tilt-card rounded-2xl border overflow-hidden">
             <div class="px-3.5 py-2.5 bg-slate-50/80 dark:bg-slate-900/55 border-b border-slate-200/60 dark:border-slate-800/80 flex items-center justify-between gap-2">
-              <div class="min-w-0">
-                <div class="text-sm font-extrabold truncate text-slate-900 dark:text-white">${escapeHtml(title)}</div>
-                ${subTitle && subTitle !== title ? `<div class="text-[10px] font-medium text-slate-500 dark:text-slate-400 truncate">${escapeHtml(subTitle)}</div>` : ''}
+              <div class="min-w-0 flex-1">
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  <span class="text-sm font-extrabold truncate text-slate-900 dark:text-white">${escapeHtml(title)}</span>
+                  ${mergeBadge}
+                </div>
+                ${subTitle && subTitle !== title ? `<div class="text-[10px] font-medium text-slate-500 dark:text-slate-400 truncate mt-0.5">${escapeHtml(subTitle)}</div>` : ''}
               </div>
-              ${mergeBadge}
+              ${dirToggleHtml}
             </div>
             <div class="divide-y divide-slate-200/50 dark:divide-slate-800/70">
               ${rowsHtml.length ? rowsHtml.join('') : `<div class="px-3.5 py-4 text-xs text-slate-500">${emptyMsg}</div>`}
