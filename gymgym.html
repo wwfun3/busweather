@@ -1,0 +1,751 @@
+<!doctype html>
+<html lang="zh-Hant-HK"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>香港健身分店名單</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f2f6f5;
+  --surface:#ffffff;
+  --surface-2:#f7faf9;
+  --surface-glass:rgba(255,255,255,.88);
+  --ink:#0f172a;
+  --muted:#5b6b76;
+  --line:#e2e8f0;
+  --line-strong:#cbd5e1;
+  --accent:#0d9488;
+  --accent-hover:#0f766e;
+  --accent-soft:rgba(13,148,136,.11);
+  --accent-ring:rgba(13,148,136,.24);
+  --shadow-sm:0 1px 2px rgba(15,23,42,.05),0 1px 3px rgba(15,23,42,.05);
+  --shadow-md:0 12px 28px -8px rgba(15,23,42,.09),0 4px 10px -4px rgba(15,23,42,.05);
+  --shadow-lg:0 22px 44px -14px rgba(15,23,42,.16);
+  --radius-sm:9px;
+  --radius-md:14px;
+  --radius-lg:20px;
+  --thead-bg:rgba(241,247,245,.95);
+  --row-alt:#f9fbfa;
+  --row-hover:#eef7f5;
+  --map-bg:#e6f6f4;
+  --map-ink:#0f766e;
+  --map-hover:#ccfbf1;
+  --select-arrow:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%235b6b76' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+}
+[data-theme="dark"]{
+  --bg:#090f1a;
+  --surface:#111927;
+  --surface-2:#172234;
+  --surface-glass:rgba(17,25,39,.86);
+  --ink:#f1f5f9;
+  --muted:#94a3b8;
+  --line:rgba(148,163,184,.16);
+  --line-strong:rgba(148,163,184,.28);
+  --accent:#2dd4bf;
+  --accent-hover:#14b8a6;
+  --accent-soft:rgba(45,212,191,.14);
+  --accent-ring:rgba(45,212,191,.28);
+  --shadow-sm:0 1px 2px rgba(0,0,0,.25);
+  --shadow-md:0 14px 32px -8px rgba(0,0,0,.45);
+  --shadow-lg:0 24px 48px -12px rgba(0,0,0,.6);
+  --thead-bg:rgba(23,34,52,.96);
+  --row-alt:rgba(255,255,255,.02);
+  --row-hover:rgba(45,212,191,.07);
+  --map-bg:rgba(45,212,191,.14);
+  --map-ink:#5eead4;
+  --map-hover:rgba(45,212,191,.24);
+  --select-arrow:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2394a3b8' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{scroll-behavior:smooth}
+body{
+  margin:0;
+  background:var(--bg);
+  color:var(--ink);
+  font:15px/1.55 "Plus Jakarta Sans","Noto Sans TC",system-ui,"PingFang HK","Microsoft JhengHei",sans-serif;
+  -webkit-font-smoothing:antialiased;
+  transition:background-color .25s ease,color .25s ease;
+  padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,24px));
+}
+
+/* Hero Header */
+header{
+  position:relative;
+  overflow:hidden;
+  background:
+    radial-gradient(circle at 12% 18%,rgba(20,184,166,.32),transparent 42%),
+    radial-gradient(circle at 86% 12%,rgba(245,158,11,.22),transparent 38%),
+    radial-gradient(circle at 60% 100%,rgba(99,102,241,.22),transparent 46%),
+    linear-gradient(135deg,#07151b 0%,#0d2630 52%,#111f36 100%);
+  color:#f8fafc;
+  padding:22px 0 54px;
+  border-bottom:1px solid rgba(255,255,255,.08);
+}
+header::after{
+  content:"";
+  position:absolute;
+  inset:0;
+  background-image:radial-gradient(rgba(255,255,255,.06) 1px,transparent 1px);
+  background-size:24px 24px;
+  pointer-events:none;
+  mask-image:linear-gradient(to bottom,rgba(0,0,0,.7),transparent);
+}
+.wrap{max-width:1420px;margin:auto;padding:0 18px;position:relative;z-index:1}
+.hero-top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px}
+.kicker{
+  display:inline-flex;align-items:center;gap:7px;
+  padding:5px 12px;border-radius:999px;
+  background:rgba(255,255,255,.09);
+  border:1px solid rgba(255,255,255,.15);
+  color:#5eead4;font-weight:700;letter-spacing:.08em;font-size:.78rem;
+  backdrop-filter:blur(8px);
+}
+.kicker-dot{width:7px;height:7px;border-radius:50%;background:#2dd4bf;box-shadow:0 0 10px #2dd4bf}
+.theme-btn{
+  display:inline-flex;align-items:center;gap:6px;
+  min-height:36px;padding:6px 13px;border-radius:999px;
+  border:1px solid rgba(255,255,255,.18);
+  background:rgba(255,255,255,.08);
+  color:#f1f5f9;font-size:.84rem;font-weight:600;
+  backdrop-filter:blur(10px);
+  transition:background .2s,transform .15s,border-color .2s;
+}
+.theme-btn:hover{background:rgba(255,255,255,.16);border-color:rgba(255,255,255,.32);transform:translateY(-1px)}
+h1{
+  font-size:clamp(1.65rem,4vw,2.65rem);
+  font-weight:800;letter-spacing:-.02em;line-height:1.15;
+  margin:4px 0 8px;
+  background:linear-gradient(95deg,#ffffff 0%,#e2f7f4 60%,#fcd34d 100%);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+}
+.hero-sub{margin:0;color:#cbd5e1;font-size:.96rem;max-width:78ch}
+.hero-brands{
+  display:grid;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:10px;
+  margin-top:16px;
+}
+.brand-chip{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  padding:11px 14px;border-radius:14px;
+  background:rgba(255,255,255,.07);
+  border:1px solid rgba(255,255,255,.13);
+  color:#f8fafc;text-align:left;
+  backdrop-filter:blur(10px);
+  transition:all .2s ease;
+  min-height:54px;
+}
+.brand-chip:hover{
+  background:rgba(255,255,255,.13);
+  border-color:rgba(255,255,255,.28);
+  transform:translateY(-2px);
+}
+.brand-chip.is-active{
+  background:linear-gradient(135deg,rgba(20,184,166,.28),rgba(13,148,136,.16));
+  border-color:#2dd4bf;
+  box-shadow:0 0 0 1px rgba(45,212,191,.45),0 10px 24px -8px rgba(20,184,166,.45);
+}
+.brand-chip .b-name{display:flex;align-items:center;gap:8px;font-weight:700;font-size:.92rem;min-width:0}
+.brand-chip .b-dot{width:9px;height:9px;border-radius:50%;flex:0 0 auto}
+.brand-chip .b-count{
+  font-weight:800;font-size:1.05rem;font-variant-numeric:tabular-nums;
+  padding:2px 9px;border-radius:999px;background:rgba(255,255,255,.12);
+}
+header .note{
+  margin:12px 0 0;font-size:.82rem;line-height:1.5;color:#94a3b8;
+  max-width:96ch;
+}
+
+/* Main Content */
+main.wrap{margin-top:-32px;padding-bottom:28px}
+
+/* Controls & Inputs */
+button,input,select{
+  font:inherit;color:inherit;min-height:40px;
+  border:1px solid var(--line-strong);border-radius:11px;
+  background:var(--surface);padding:6px 12px;
+  transition:border-color .18s,box-shadow .18s,background-color .18s,transform .15s,color .18s;
+}
+button,select{cursor:pointer}
+button:disabled,select:disabled{opacity:.45;cursor:not-allowed;transform:none!important}
+input[type=checkbox]{min-height:0;width:16px;height:16px;accent-color:var(--accent);cursor:pointer}
+button:hover:not(:disabled){background:var(--surface-2);border-color:var(--accent)}
+:focus-visible{outline:none;box-shadow:0 0 0 3px var(--accent-ring);border-color:var(--accent)}
+select{
+  appearance:none;
+  background-image:var(--select-arrow);
+  background-repeat:no-repeat;
+  background-position:right 10px center;
+  padding-right:32px;
+}
+
+/* Elevated Filter Dock */
+.filters{
+  display:grid;
+  grid-template-columns:minmax(180px,1.9fr) minmax(150px,1.15fr) minmax(115px,.9fr) minmax(135px,1fr) minmax(175px,1.35fr) auto;
+  gap:10px;
+  padding:14px 16px;
+  background:var(--surface-glass);
+  backdrop-filter:blur(16px);
+  -webkit-backdrop-filter:blur(16px);
+  border:1px solid var(--line);
+  border-radius:var(--radius-lg);
+  box-shadow:var(--shadow-md);
+  align-items:end;
+  margin-bottom:16px;
+}
+.filters label{
+  display:grid;gap:5px;min-width:0;
+  font-size:.78rem;font-weight:700;letter-spacing:.02em;color:var(--muted);
+}
+.filters :is(input,select,button){min-width:0;width:100%}
+.search-wrap{position:relative;display:flex;align-items:center}
+.search-wrap svg{
+  position:absolute;left:11px;width:16px;height:16px;
+  color:var(--muted);pointer-events:none;
+}
+.search-wrap input{padding-left:34px}
+#reset{
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  white-space:nowrap;font-weight:700;color:var(--muted);
+  background:var(--surface-2);border-color:var(--line);
+}
+#reset:hover{color:var(--ink);border-color:var(--line-strong);background:var(--surface)}
+
+/* Toolbar & Segmented Control */
+.bar,.group{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.bar{justify-content:space-between;margin-bottom:12px}
+.topbar{margin-bottom:12px}
+.segmented{
+  display:inline-flex;align-items:center;gap:3px;
+  padding:4px;border-radius:13px;
+  background:var(--surface);border:1px solid var(--line);
+  box-shadow:var(--shadow-sm);
+}
+.segmented button{
+  min-height:34px;border:0;border-radius:9px;
+  background:transparent;padding:5px 14px;
+  font-weight:700;font-size:.88rem;color:var(--muted);
+}
+.segmented button:hover{background:var(--surface-2);color:var(--ink)}
+[aria-pressed=true],[aria-pressed=true]:hover{
+  background:linear-gradient(135deg,var(--accent),var(--accent-hover))!important;
+  color:#ffffff!important;border-color:transparent!important;
+  box-shadow:0 4px 12px -2px rgba(13,148,136,.42);
+}
+.action-btn{
+  display:inline-flex;align-items:center;gap:6px;
+  font-weight:650;font-size:.88rem;
+  box-shadow:var(--shadow-sm);
+}
+.action-btn svg{width:15px;height:15px;flex:0 0 auto}
+.action-btn.primary{
+  background:var(--accent-soft);color:var(--accent-hover);border-color:transparent;
+}
+[data-theme="dark"] .action-btn.primary{color:#5eead4}
+.action-btn.primary:hover{background:var(--accent);color:#fff}
+
+/* Stats & Sort Bar */
+.stats{
+  padding:10px 14px;border-radius:var(--radius-md);
+  background:var(--surface);border:1px solid var(--line);
+  box-shadow:var(--shadow-sm);
+  margin-bottom:12px;
+}
+.stats p{margin:0;font-weight:800;font-size:.94rem;color:var(--ink);display:flex;align-items:center;gap:8px}
+.stats p::before{
+  content:"";width:8px;height:8px;border-radius:50%;
+  background:var(--accent);box-shadow:0 0 0 4px var(--accent-soft);
+}
+.stats label{display:inline-flex;align-items:center;gap:7px;font-size:.86rem;font-weight:650;color:var(--muted)}
+.stats select{min-height:36px;padding-block:4px;font-size:.88rem}
+#dir{min-height:36px;padding:4px 12px;font-weight:700;font-size:.86rem}
+
+/* Export Toast */
+#exportmsg{
+  margin:0 0 12px;font-weight:700;font-size:.88rem;
+  color:var(--map-ink);background:var(--map-bg);
+  border:1px solid rgba(13,148,136,.25);
+  border-radius:11px;padding:9px 14px;
+}
+#exportmsg:empty{display:none}
+
+/* Cards Grid */
+.cards{
+  display:grid;
+  grid-template-columns:minmax(0,1fr);
+  gap:8px;align-items:start;
+}
+.card{
+  position:relative;min-width:0;
+  border:1px solid var(--line);
+  border-left:4px solid var(--region);
+  border-radius:12px;
+  background:var(--surface);
+  padding:9px 12px;
+  box-shadow:var(--shadow-sm);
+  transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease;
+}
+.card:hover{
+  transform:translateY(-2px);
+  box-shadow:var(--shadow-md);
+  border-color:var(--line-strong);
+}
+.fields{display:flex;flex-wrap:wrap;align-items:center;gap:3px 10px;margin:0}
+.field{display:inline-flex;align-items:center;gap:4px;min-width:0}
+.field dt{margin:0;color:var(--muted);font-size:.74rem;font-weight:650}
+.field dd{margin:0;min-width:0;overflow-wrap:anywhere;font-size:.86rem}
+.field[data-field="1"] dt,.field[data-field="4"] dt,.field[data-field="5"] dt,.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.field[data-field="4"]{order:-1;margin-right:auto}
+.field[data-field="4"] dd{font-size:1rem;font-weight:800;letter-spacing:-.01em;color:var(--ink);line-height:1.25}
+.field[data-field="5"]{
+  flex:1 1 100%;
+  padding-top:4px;margin-top:2px;
+  border-top:1px dashed var(--line);
+}
+.field[data-field="5"] dd{
+  width:100%;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px;
+  color:var(--muted);font-size:.82rem;line-height:1.35;
+}
+.field[data-field="5"] dd>span{flex:1 1 180px;min-width:0}
+
+/* Badges & Route Link */
+.badge{
+  display:inline-flex;align-items:center;gap:4px;
+  padding:2px 8px;border-radius:999px;
+  font-size:.73rem;font-weight:750;line-height:1.2;white-space:nowrap;
+}
+.badge::before{content:"";width:5px;height:5px;border-radius:50%;background:currentColor}
+.b-247{background:rgba(13,148,136,.12);color:#0f766e}
+[data-theme="dark"] .b-247{background:rgba(45,212,191,.16);color:#5eead4}
+.b-af{background:rgba(124,58,237,.12);color:#6d28d9}
+[data-theme="dark"] .b-af{background:rgba(167,139,250,.18);color:#c4b5fd}
+.b-cz{background:rgba(217,119,6,.14);color:#b45309}
+[data-theme="dark"] .b-cz{background:rgba(251,191,36,.16);color:#fcd34d}
+.dist-pill{
+  display:inline-flex;align-items:center;
+  padding:1px 7px;border-radius:6px;
+  background:var(--surface-2);border:1px solid var(--line);
+  font-size:.74rem;font-weight:650;color:var(--ink);
+}
+.id-pill{
+  font-variant-numeric:tabular-nums;font-weight:750;font-size:.74rem;
+  color:var(--muted);
+}
+.map{
+  display:inline-flex;align-items:center;gap:4px;
+  white-space:nowrap;margin-top:0;flex:0 0 auto;
+  border-radius:7px;background:var(--map-bg);color:var(--map-ink);
+  font-size:.74rem;font-weight:750;padding:3px 8px;
+  text-decoration:none;
+  transition:background .18s,transform .15s;
+}
+.map:hover{background:var(--map-hover);transform:translateX(2px)}
+.toggle{
+  margin-top:6px;width:100%;min-height:26px;padding:2px 8px;
+  font-size:.75rem;font-weight:700;color:var(--muted);
+  background:var(--surface-2);border:1px solid var(--line);border-radius:7px;
+}
+.toggle:hover{color:var(--ink);border-color:var(--accent)}
+
+/* Table View */
+.scroller{
+  overflow:auto;max-height:70vh;
+  background:var(--surface);border:1px solid var(--line);
+  border-radius:var(--radius-lg);box-shadow:var(--shadow-md);
+}
+table{width:100%;border-spacing:0;font-size:.9rem}
+th,td{text-align:left;padding:11px 14px;border-bottom:1px solid var(--line);vertical-align:middle}
+thead th{
+  position:sticky;top:0;z-index:2;
+  background:var(--thead-bg);backdrop-filter:blur(8px);
+  padding:0;white-space:nowrap;border-bottom:1px solid var(--line-strong);
+}
+thead button{
+  display:flex;justify-content:space-between;align-items:center;gap:8px;
+  width:100%;min-height:44px;border:0;border-radius:0;
+  background:none;padding:10px 14px;font-weight:750;font-size:.84rem;
+  color:var(--muted);letter-spacing:.02em;
+}
+thead button:hover{color:var(--ink);background:var(--accent-soft)}
+thead [aria-sort] button{color:var(--accent-hover);background:var(--accent-soft)}
+[data-theme="dark"] thead [aria-sort] button{color:#5eead4}
+tbody tr{transition:background-color .15s ease}
+tbody tr:nth-child(even){background:var(--row-alt)}
+tbody tr:hover{background:var(--row-hover)}
+tbody tr:last-child td{border-bottom:0}
+td[data-field="4"]{min-width:155px;font-weight:750;color:var(--ink)}
+td[data-field="5"]{min-width:280px}
+td[data-field="5"] .addr-row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}
+td[data-field="5"] .map{margin-top:0;padding:4px 9px;font-size:.78rem}
+td{overflow-wrap:anywhere}
+.empty{padding:36px 18px;text-align:center;color:var(--muted);font-weight:650;font-size:.98rem}
+
+/* Footer */
+footer{
+  margin-top:22px;padding:16px 18px;
+  border-radius:var(--radius-md);
+  background:var(--surface);border:1px solid var(--line);
+  font-size:.84rem;color:var(--muted);line-height:1.65;
+}
+footer p{margin:4px 0}
+footer a{color:var(--accent-hover);font-weight:650;text-decoration:none}
+[data-theme="dark"] footer a{color:#5eead4}
+footer a:hover{text-decoration:underline}
+
+/* Settings Modal Dialog */
+dialog{
+  border:1px solid var(--line-strong);border-radius:var(--radius-lg);
+  padding:0;width:min(94vw,540px);max-height:88dvh;
+  background:var(--surface);color:var(--ink);
+  box-shadow:var(--shadow-lg);overflow:auto;
+}
+dialog[open]{animation:modalIn .2s cubic-bezier(.16,1,.3,1)}
+@keyframes modalIn{from{opacity:0;transform:translateY(10px) scale(.97)}to{opacity:1;transform:none}}
+dialog::backdrop{background:rgba(7,15,26,.6);backdrop-filter:blur(6px)}
+.dialogtop,.dialogbottom{
+  position:sticky;z-index:2;background:var(--surface-2);
+  padding:13px 16px;margin:0;border-bottom:1px solid var(--line);
+}
+.dialogtop{top:0}
+.dialogbottom{bottom:0;border-bottom:0;border-top:1px solid var(--line)}
+.dialogtop h2{margin:0;font-size:1.12rem;font-weight:800}
+.dialogbody{padding:14px 16px}
+.dialogbody>label{display:inline-flex;align-items:center;gap:8px;font-weight:700;font-size:.88rem}
+.dialogbody p{margin:8px 0 12px;font-size:.84rem;color:var(--muted)}
+#items{list-style:none;padding:0;margin:0;display:grid;gap:7px}
+#items li{
+  display:grid;grid-template-columns:auto minmax(0,1fr) auto auto auto;
+  gap:8px;align-items:center;
+  border:1px solid var(--line);background:var(--surface-2);
+  padding:6px 8px;border-radius:11px;
+  transition:border-color .15s,background .15s;
+}
+#items li label{display:inline-flex;align-items:center;gap:5px;white-space:nowrap;font-size:.84rem;font-weight:600;cursor:pointer}
+#items li button{min-height:32px;padding:3px 9px;border-radius:8px}
+.grip{cursor:grab;touch-action:none;user-select:none;color:var(--muted);border-color:transparent;background:transparent}
+.grip:hover{color:var(--ink);background:var(--surface)}
+.dragged{background:var(--accent-soft)!important;border-color:var(--accent)!important}
+.before{box-shadow:0 -3px 0 var(--accent)}
+.after{box-shadow:0 3px 0 var(--accent)}
+#done{background:var(--accent);color:#fff;border-color:var(--accent);font-weight:750;padding-inline:18px}
+#done:hover{background:var(--accent-hover)}
+
+/* Mobile Responsive */
+@media(max-width:960px){
+  .hero-brands{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .filters{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .filters .search{grid-column:1/-1}
+  .filters #reset{grid-column:1/-1}
+}
+@media(max-width:700px){
+  body{font-size:13.5px}
+  header{padding:16px 0 44px}
+  .wrap{padding:0 10px}
+  main.wrap{margin-top:-26px}
+  .hero-brands{gap:7px;margin-top:12px}
+  .brand-chip{padding:9px 11px;min-height:46px;border-radius:12px}
+  .brand-chip .b-name{font-size:.82rem}
+  .brand-chip .b-count{font-size:.9rem;padding:1px 7px}
+  .filters{
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:8px;padding:10px;border-radius:16px;
+  }
+  .filters .search,
+  .filters .brandf,
+  .filters .region,
+  .filters .district,
+  .filters .namef,
+  .filters #reset{grid-column:auto}
+  .filters label{font-size:.73rem;gap:4px}
+  .filters :is(input,select,button){
+    height:40px;
+    min-height:40px;
+    padding:0 10px;
+    border-radius:11px;
+    font-size:.82rem;
+    line-height:1.2;
+    box-sizing:border-box;
+  }
+  .filters .search-wrap input{padding-left:32px;padding-right:10px}
+  .filters .search-wrap svg{left:10px;width:15px;height:15px}
+  .filters select{
+    padding-right:28px;
+    background-position:right 8px center;
+    text-overflow:ellipsis;
+    overflow:hidden;
+    white-space:nowrap;
+  }
+  .filters #reset{width:100%;font-size:.82rem;padding:0 10px}
+  button,input,select{min-height:38px;padding:5px 8px;border-radius:9px}
+  .topbar{flex-wrap:nowrap;gap:6px}
+  .segmented{flex:1 1 auto;display:flex;justify-content:stretch;padding:3px;gap:2px;min-width:0}
+  .segmented button{flex:1 1 0;min-width:0;min-height:32px;padding:4px 6px;font-size:.78rem;white-space:nowrap}
+  .topbar>.group:last-child{flex:0 0 auto;flex-wrap:nowrap;justify-content:flex-end;gap:6px}
+  .action-btn{padding:5px 9px;font-size:.78rem;min-height:36px;white-space:nowrap}
+  .stats{padding:8px 10px;flex-wrap:wrap;gap:8px}
+  .stats p{font-size:.84rem;width:100%}
+  .stats .group{display:flex;width:100%;flex-wrap:nowrap;gap:6px}
+  .stats #expand,.stats #sort,.stats #dir{flex:1 1 0;min-width:0;justify-content:center;min-height:36px;padding:4px 8px;font-size:.8rem;white-space:nowrap}
+  .stats #sort{padding-right:26px;background-position:right 8px center;text-overflow:ellipsis;overflow:hidden}
+  .cards{grid-template-columns:minmax(0,1fr);gap:6px}
+  .card{padding:8px 10px;border-radius:10px}
+  .fields{gap:2px 8px}
+  .field[data-field="4"] dd{font-size:.94rem}
+  .field[data-field="5"]{padding-top:3px;margin-top:1px}
+  .field[data-field="5"] dd{font-size:.78rem;line-height:1.3;gap:4px}
+  .field[data-field="5"] dd>span{flex:1 1 150px}
+  .map{font-size:.7rem;padding:2px 7px}
+  .toggle{min-height:24px;margin-top:5px;font-size:.72rem;padding:1px 6px}
+  th,td{padding:8px 10px}
+}
+</style></head>
+<body>
+<header><div class="wrap">
+<div class="hero-top">
+  <div class="kicker"><span class="kicker-dot" aria-hidden="true"></span>香港 · 健身分店一覽</div>
+  <button id="themeToggle" class="theme-btn" type="button" aria-label="切換深淺色主題">🌙 深色模式</button>
+</div>
+<h1>香港健身分店名單</h1>
+<p class="hero-sub">共 232 間香港分店 · 繁體中文地址 · 一鍵開啟 Google 地圖路線導航</p>
+<div class="hero-brands" id="brandChips" role="group" aria-label="快速切換品牌">
+  <button type="button" class="brand-chip" data-brand=""><span class="b-name"><span class="b-dot" style="background:#94a3b8"></span>全部品牌</span><span class="b-count">232</span></button>
+  <button type="button" class="brand-chip is-active" data-brand="24/7 FITNESS"><span class="b-name"><span class="b-dot" style="background:#2dd4bf"></span>24/7 FITNESS</span><span class="b-count">160</span></button>
+  <button type="button" class="brand-chip" data-brand="Anytime Fitness"><span class="b-name"><span class="b-dot" style="background:#a78bfa"></span>Anytime Fitness</span><span class="b-count">42</span></button>
+  <button type="button" class="brand-chip" data-brand="chocoZAP"><span class="b-name"><span class="b-dot" style="background:#fbbf24"></span>chocoZAP</span><span class="b-count">30</span></button>
+</div>
+<p class="note">資料核對日期：2026 年 12 月 17 日。只包括香港分店。頁面預設顯示 24/7 FITNESS，可點擊上方品牌卡或下拉選單切換；搜尋支援中英文關鍵字（例如「觀塘」、「Chai Wan」、「MegaBox」）。</p>
+</div></header>
+<main class="wrap">
+<div class="filters" aria-label="篩選分店">
+<label class="search">搜尋關鍵字
+  <span class="search-wrap">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+    <input id="q" type="search" placeholder="分店、地址、地區或英文關鍵字">
+  </span>
+</label>
+<label class="brandf">品牌<select id="brandf"><option value="">全部品牌（232）</option><option value="24/7 FITNESS" selected>24/7 FITNESS（160）</option><option value="Anytime Fitness">Anytime Fitness（42）</option><option value="chocoZAP">chocoZAP（30）</option></select></label>
+<label class="region">大區<select id="region"></select></label>
+<label class="district">地區（18區）<select id="district"></select></label>
+<label class="namef">分店名稱<select id="namef"></select></label>
+<button id="reset" type="button">重設篩選</button>
+</div>
+<div class="bar topbar">
+  <div class="segmented" role="group" aria-label="顯示模式">
+    <button data-mode="auto" aria-pressed="true">自動</button>
+    <button data-mode="cards" aria-pressed="false">卡片</button>
+    <button data-mode="table" aria-pressed="false">表格</button>
+  </div>
+  <div class="group">
+    <button id="export" class="action-btn primary" aria-label="匯出 Excel 檔案">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+      匯出 Excel
+    </button>
+    <button id="settings" class="action-btn" aria-haspopup="dialog">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg>
+      顯示設定
+    </button>
+  </div>
+</div>
+<div class="bar stats"><p id="status" role="status">顯示 160／232 間分店</p>
+<div class="group"><button id="expand" class="action-btn" hidden>全部展開</button><select id="sort" aria-label="排序"></select><button id="dir">升序 ↑</button></div></div>
+<p id="exportmsg" role="status"></p>
+<div id="cards" class="cards" aria-label="分店卡片" hidden></div>
+<div id="tablebox" class="scroller" role="region" tabindex="0" aria-label="分店表格">
+<table aria-label="香港健身分店名單"><thead id="head"></thead><tbody id="body"></tbody></table></div>
+<noscript>互動篩選需要 JavaScript。</noscript>
+<footer>
+<p>「從我的位置出發 ↗」以分店地址為目的地；如無法讀取你的位置，可手動輸入起點。</p>
+<p>分店名單會不時更新，如有出入，以各品牌官方頁公布為準。</p>
+<p>來源：<a href="https://247.fitness/zh-hk/contact_us/stores" target="_blank" rel="noopener noreferrer">24/7 FITNESS 所有門店</a> · <a href="https://www.anytimefitness.hk/locations/#" target="_blank" rel="noopener noreferrer">Anytime Fitness 所有分店</a> · <a href="https://chocozap-hk.com/lp/main-01/" target="_blank" rel="noopener noreferrer">chocoZAP 健身便利店</a>（核對日期：2026 年 12 月 17 日）。</p>
+</footer>
+</main>
+<dialog id="prefs" aria-labelledby="prefs-title">
+<div class="bar dialogtop"><h2 id="prefs-title">顯示設定</h2><button id="dismiss">關閉</button></div>
+<div class="dialogbody"><label>適用版面 <select id="profile"><option value="mobile">手機版</option><option value="desktop">桌面版</option></select></label>
+<p>拖曳把手或按 ↑／↓ 排序。「顯示」關閉後會隱藏欄位；「收合」表示只在卡片展開時顯示。路線連結跟隨地址欄。</p>
+<ol id="items"></ol><p id="message" role="status" class="sr"></p></div>
+<div class="bar dialogbottom"><button id="restore">還原此版面預設</button><button id="done">完成</button></div>
+</dialog>
+<script>
+const rows=[[1,"24/7 FITNESS","新界","大埔區","大埔","大埔廣福道152-172號大埔商業中心14樓","—","24/7 FITNESS 大埔 大埔區 大埔廣福道152-172號大埔商業中心14樓"],[2,"24/7 FITNESS","新界","大埔區","大埔第二分店","大埔安埔路12號富善邨熟食檔地下2號舖","—","24/7 FITNESS 大埔第二分店 大埔區 大埔安埔路12號富善邨熟食檔地下2號舖"],[3,"24/7 FITNESS","新界","大埔區","大埔第三分店","大埔寶鄉街28號地下及閣樓","—","24/7 FITNESS 大埔第三分店 大埔區 大埔寶鄉街28號地下及閣樓"],[4,"24/7 FITNESS","新界","大埔區","大埔第四分店","大埔安泰路1樓大埔廣場地下及1樓全層","—","24/7 FITNESS 大埔第四分店 大埔區 大埔安泰路1樓大埔廣場地下及1樓全層"],[5,"24/7 FITNESS","新界","大埔區","大埔第五分店","大埔汀角路10號大元邨大元商場1樓104號舖","—","24/7 FITNESS 大埔第五分店 大埔區 大埔汀角路10號大元邨大元商場1樓104號舖"],[6,"24/7 FITNESS","新界","沙田區","大圍","沙田大圍美田路28號珀玥一樓","—","24/7 FITNESS 大圍 沙田區 沙田大圍美田路28號珀玥一樓"],[7,"24/7 FITNESS","新界","沙田區","大圍第二分店","沙田大圍顯徑邨顯徑商場一樓201號舖","—","24/7 FITNESS 大圍第二分店 沙田區 沙田大圍顯徑邨顯徑商場一樓201號舖"],[8,"24/7 FITNESS","新界","葵青區","大窩口","葵涌石頭街大窩口二期商場地下5號舖","—","24/7 FITNESS 大窩口 葵青區 葵涌石頭街大窩口二期商場地下5號舖"],[9,"24/7 FITNESS","新界","北區","粉嶺","粉嶺新運路38號祥華商場3樓L306及L308號舖","—","24/7 FITNESS 粉嶺 北區 粉嶺新運路38號祥華商場3樓L306及L308號舖"],[10,"24/7 FITNESS","新界","北區","粉嶺第二分店","粉嶺名都商場L1層8-9號舖","—","24/7 FITNESS 粉嶺第二分店 北區 粉嶺名都商場L1層8-9號舖"],[11,"24/7 FITNESS","新界","北區","粉嶺第三分店","粉嶺聯和墟逸峯廣場1樓120號舖","—","24/7 FITNESS 粉嶺第三分店 北區 粉嶺聯和墟逸峯廣場1樓120號舖"],[12,"24/7 FITNESS","新界","元朗區","洪水橋","元朗洪水橋洪安里1號滙都地下B4-B9號舖","—","24/7 FITNESS 洪水橋 元朗區 元朗洪水橋洪安里1號滙都地下B4-B9號舖"],[13,"24/7 FITNESS","新界","沙田區","火炭","火炭坳背灣街1號星凱‧堤岸二樓219-221號舖及228-230號舖","—","24/7 FITNESS 火炭 沙田區 火炭坳背灣街1號星凱‧堤岸二樓219-221號舖及228-230號舖"],[14,"24/7 FITNESS","新界","西貢區","將軍澳","將軍澳唐賢街33號澳南海岸Capri Place 1樓119A、120-123及125-126號舖","—","24/7 FITNESS 將軍澳 西貢區 將軍澳唐賢街33號澳南海岸Capri Place 1樓119A、120-123及125-126號舖 Capri Place"],[15,"24/7 FITNESS","新界","西貢區","將軍澳第二分店","將軍澳寶琳北路18號寶林商場3樓1B號舖","—","24/7 FITNESS 將軍澳第二分店 西貢區 將軍澳寶琳北路18號寶林商場3樓1B號舖"],[16,"24/7 FITNESS","新界","西貢區","將軍澳第三分店","將軍澳新都城中心II期2樓2010號舖","—","24/7 FITNESS 將軍澳第三分店 西貢區 將軍澳新都城中心II期2樓2010號舖"],[17,"24/7 FITNESS","新界","西貢區","將軍澳第四分店","將軍澳唐俊街21號翩匯坊地下19號鋪","—","24/7 FITNESS 將軍澳第四分店 西貢區 將軍澳唐俊街21號翩匯坊地下19號鋪"],[18,"24/7 FITNESS","新界","西貢區","將軍澳第五分店（坑口）","將軍澳常寧路2號TKO Gateway西翼2樓W201及202店","—","24/7 FITNESS 將軍澳第五分店（坑口） 西貢區 將軍澳常寧路2號TKO Gateway西翼2樓W201及202店 TKO Gateway Hang Hau"],[19,"24/7 FITNESS","新界","西貢區","將軍澳第六分店（尚德）","將軍澳尚德廣場302至303號舖","—","24/7 FITNESS 將軍澳第六分店（尚德） 西貢區 將軍澳尚德廣場302至303號舖"],[20,"24/7 FITNESS","新界","元朗區","錦上路","元朗錦田吉慶圍236號盈匯坊M舖","—","24/7 FITNESS 錦上路 元朗區 元朗錦田吉慶圍236號盈匯坊M舖"],[21,"24/7 FITNESS","新界","沙田區","科學園","香港科學園科技大道西10號10W大樓S045A","—","24/7 FITNESS 科學園 沙田區 香港科學園科技大道西10號10W大樓S045A"],[22,"24/7 FITNESS","新界","葵青區","葵芳","葵芳盛芳街40號寬德大廈一樓及二樓","—","24/7 FITNESS 葵芳 葵青區 葵芳盛芳街40號寬德大廈一樓及二樓"],[23,"24/7 FITNESS","新界","葵青區","葵芳第二分店","葵涌興芳路223號新都會廣場6樓621號舖","—","24/7 FITNESS 葵芳第二分店 葵青區 葵涌興芳路223號新都會廣場6樓621號舖"],[24,"24/7 FITNESS","新界","葵青區","葵盛","葵盛東邨葵盛東商場一樓132舖","—","24/7 FITNESS 葵盛 葵青區 葵盛東邨葵盛東商場一樓132舖"],[25,"24/7 FITNESS","新界","葵青區","葵涌","葵涌梨木道2號和記新邨地下9號舖","—","24/7 FITNESS 葵涌 葵青區 葵涌梨木道2號和記新邨地下9號舖"],[26,"24/7 FITNESS","新界","葵青區","葵涌第二分店","葵涌和宜合道122號新華銀行大廈1樓","—","24/7 FITNESS 葵涌第二分店 葵青區 葵涌和宜合道122號新華銀行大廈1樓"],[27,"24/7 FITNESS","新界","沙田區","馬鞍山","馬鞍山沙安街23號利安商場地下1號舖","—","24/7 FITNESS 馬鞍山 沙田區 馬鞍山沙安街23號利安商場地下1號舖"],[28,"24/7 FITNESS","新界","沙田區","馬鞍山第二分店","馬鞍山迎濤灣廣場1樓2號鋪","—","24/7 FITNESS 馬鞍山第二分店 沙田區 馬鞍山迎濤灣廣場1樓2號鋪"],[29,"24/7 FITNESS","新界","沙田區","馬鞍山第三分店","馬鞍山欣安邨欣安商場2期201號鋪","—","24/7 FITNESS 馬鞍山第三分店 沙田區 馬鞍山欣安邨欣安商場2期201號鋪"],[30,"24/7 FITNESS","新界","離島區","珀麗灣","馬灣珀麗灣珀麗路8號臨海廣場L2樓2號鋪","—","24/7 FITNESS 珀麗灣 離島區 馬灣珀麗灣珀麗路8號臨海廣場L2樓2號鋪"],[31,"24/7 FITNESS","新界","葵青區","青衣","青衣楓樹窩路10號青衣商場1樓4A舖（青衣邨平台惠康隔離）","—","24/7 FITNESS 青衣 葵青區 青衣楓樹窩路10號青衣商場1樓4A舖（青衣邨平台惠康隔離）"],[32,"24/7 FITNESS","新界","葵青區","青衣第二分店","青衣青敬路31-33號青衣城二樓210號舖","—","24/7 FITNESS 青衣第二分店 葵青區 青衣青敬路31-33號青衣城二樓210號舖"],[33,"24/7 FITNESS","新界","葵青區","青衣第三分店","青衣牙鷹洲街8號灝景灣商場三樓3及3A舖","—","24/7 FITNESS 青衣第三分店 葵青區 青衣牙鷹洲街8號灝景灣商場三樓3及3A舖"],[34,"24/7 FITNESS","新界","荃灣區","荃灣第二分店","荃灣青山公路15-23號荃灣花園1座低層地下31-33、78-80及84-87號舖","—","24/7 FITNESS 荃灣第二分店 荃灣區 荃灣青山公路15-23號荃灣花園1座低層地下31-33、78-80及84-87號舖"],[35,"24/7 FITNESS","新界","荃灣區","荃灣第三分店","荃灣青山公路荃灣段644-654號翠濤閣商場二樓3號舖","—","24/7 FITNESS 荃灣第三分店 荃灣區 荃灣青山公路荃灣段644-654號翠濤閣商場二樓3號舖"],[36,"24/7 FITNESS","新界","荃灣區","荃灣第四分店","荃灣楊屋道8號如心廣場1期地下G01B及M01舖","—","24/7 FITNESS 荃灣第四分店 荃灣區 荃灣楊屋道8號如心廣場1期地下G01B及M01舖"],[37,"24/7 FITNESS","新界","荃灣區","荃灣第五分店","荃灣青山公路荃灣段210號富華中心3樓A室","—","24/7 FITNESS 荃灣第五分店 荃灣區 荃灣青山公路荃灣段210號富華中心3樓A室"],[38,"24/7 FITNESS","新界","荃灣區","荃灣第六分店","荃灣眾安街55號大鴻輝（荃灣）中心3樓","—","24/7 FITNESS 荃灣第六分店 荃灣區 荃灣眾安街55號大鴻輝（荃灣）中心3樓"],[39,"24/7 FITNESS","新界","荃灣區","荃灣第七分店","荃灣青山公路荃灣段398號愉景新城3樓3012號舖","—","24/7 FITNESS 荃灣第七分店 荃灣區 荃灣青山公路荃灣段398號愉景新城3樓3012號舖"],[40,"24/7 FITNESS","新界","沙田區","沙田","沙田瀝源街7號沙田娛樂城地下B及C舖","—","24/7 FITNESS 沙田 沙田區 沙田瀝源街7號沙田娛樂城地下B及C舖"],[41,"24/7 FITNESS","新界","沙田區","沙田第三分店","沙田大涌橋路富豪花園商場地下3、15、15A、17、19、21及23號舖","—","24/7 FITNESS 沙田第三分店 沙田區 沙田大涌橋路富豪花園商場地下3、15、15A、17、19、21及23號舖"],[42,"24/7 FITNESS","新界","沙田區","沙田第二分店","沙田大涌橋路20-30號河畔花園一樓33號舖","—","24/7 FITNESS 沙田第二分店 沙田區 沙田大涌橋路20-30號河畔花園一樓33號舖"],[43,"24/7 FITNESS","新界","北區","上水","上水天平邨天平商場地下123A號舖","—","24/7 FITNESS 上水 北區 上水天平邨天平商場地下123A號舖"],[44,"24/7 FITNESS","新界","北區","上水第二分店","上水彩園邨彩園商場4樓402A及402B號舖","—","24/7 FITNESS 上水第二分店 北區 上水彩園邨彩園商場4樓402A及402B號舖"],[45,"24/7 FITNESS","新界","北區","上水第三分店","上水彩發街2號上水廣場二期6樓606B-609號舖","—","24/7 FITNESS 上水第三分店 北區 上水彩發街2號上水廣場二期6樓606B-609號舖"],[46,"24/7 FITNESS","新界","荃灣區","深井","深井青山公路深井段33號碧堤坊3樓10A號鋪","—","24/7 FITNESS 深井 荃灣區 深井青山公路深井段33號碧堤坊3樓10A號鋪"],[47,"24/7 FITNESS","新界","沙田區","石門","沙田石門企業中心A座11樓","—","24/7 FITNESS 石門 沙田區 沙田石門企業中心A座11樓"],[48,"24/7 FITNESS","新界","大埔區","太和","大埔太和邨愛和樓3樓308-312號舖","—","24/7 FITNESS 太和 大埔區 大埔太和邨愛和樓3樓308-312號舖"],[49,"24/7 FITNESS","新界","元朗區","天水圍","天水圍天耀廣場LG18-21號","—","24/7 FITNESS 天水圍 元朗區 天水圍天耀廣場LG18-21號"],[50,"24/7 FITNESS","新界","元朗區","天水圍第二分店","天水圍天瑞路71-77號天澤商場1樓113F號舖","—","24/7 FITNESS 天水圍第二分店 元朗區 天水圍天瑞路71-77號天澤商場1樓113F號舖"],[51,"24/7 FITNESS","新界","元朗區","天水圍第三分店","天水圍天恩路12-18號嘉湖第二期2樓219B號舖","—","24/7 FITNESS 天水圍第三分店 元朗區 天水圍天恩路12-18號嘉湖第二期2樓219B號舖"],[52,"24/7 FITNESS","新界","元朗區","天水圍第四分店","天水圍天瑞路8號翠湖居地下（惠康旁）","—","24/7 FITNESS 天水圍第四分店 元朗區 天水圍天瑞路8號翠湖居地下（惠康旁）"],[53,"24/7 FITNESS","新界","屯門區","屯門","屯門良德街8號珀御1樓103號及105號舖","—","24/7 FITNESS 屯門 屯門區 屯門良德街8號珀御1樓103號及105號舖"],[54,"24/7 FITNESS","新界","屯門區","屯門第二分店","屯門友愛路H.A.N.D.S Zone S 2樓S223-S224號舖","—","24/7 FITNESS 屯門第二分店 屯門區 屯門友愛路H.A.N.D.S Zone S 2樓S223-S224號舖 HANDS"],[55,"24/7 FITNESS","新界","屯門區","屯門第三分店","屯門鄉事會路88號天生樓1樓全層","—","24/7 FITNESS 屯門第三分店 屯門區 屯門鄉事會路88號天生樓1樓全層"],[56,"24/7 FITNESS","新界","屯門區","屯門第四分店","屯門龍門路55-65號新屯門中心2樓81-95號舖","—","24/7 FITNESS 屯門第四分店 屯門區 屯門龍門路55-65號新屯門中心2樓81-95號舖"],[57,"24/7 FITNESS","新界","屯門區","屯門第五分店（大興花園）","屯門大興花園二期商場一樓","—","24/7 FITNESS 屯門第五分店（大興花園） 屯門區 屯門大興花園二期商場一樓"],[58,"24/7 FITNESS","新界","西貢區","西貢","西貢翠塘路1A號壹同4樓402舖","—","24/7 FITNESS 西貢 西貢區 西貢翠塘路1A號壹同4樓402舖"],[59,"24/7 FITNESS","新界","西貢區","西貢第二分店","西貢福民路西貢苑15-16、18-20、28及30號舖","—","24/7 FITNESS 西貢第二分店 西貢區 西貢福民路西貢苑15-16、18-20、28及30號舖"],[60,"24/7 FITNESS","新界","元朗區","元朗","元朗安寧路59A號寶豐樓地下3號舖至二樓","—","24/7 FITNESS 元朗 元朗區 元朗安寧路59A號寶豐樓地下3號舖至二樓"],[61,"24/7 FITNESS","新界","元朗區","元朗第二分店","元朗鳳攸南街9號好順利大廈2座1樓1至3號舖","—","24/7 FITNESS 元朗第二分店 元朗區 元朗鳳攸南街9號好順利大廈2座1樓1至3號舖"],[62,"24/7 FITNESS","新界","元朗區","元朗第三分店","元朗馬田路80號御庭居地下5號鋪","—","24/7 FITNESS 元朗第三分店 元朗區 元朗馬田路80號御庭居地下5號鋪"],[63,"24/7 FITNESS","新界","元朗區","元朗第四分店","元朗西菁街10號好順泰大廈1樓1A號舖","—","24/7 FITNESS 元朗第四分店 元朗區 元朗西菁街10號好順泰大廈1樓1A號舖"],[64,"24/7 FITNESS","新界","元朗區","元朗第五分店（加州花園）","元朗和生圍加州花園商場1樓129號舖","—","24/7 FITNESS 元朗第五分店（加州花園） 元朗區 元朗和生圍加州花園商場1樓129號舖"],[65,"24/7 FITNESS","九龍","觀塘區","安達臣分店","觀塘安健道9號領達廣場1樓101-103號及123-124號舖","—","24/7 FITNESS 安達臣分店 觀塘區 觀塘安健道9號領達廣場1樓101-103號及123-124號舖"],[66,"24/7 FITNESS","九龍","觀塘區","寶達","秀茂坪寶達邨B停車場地下1A及1B號舖位","—","24/7 FITNESS 寶達 觀塘區 秀茂坪寶達邨B停車場地下1A及1B號舖位"],[67,"24/7 FITNESS","九龍","黃大仙區","慈雲山","慈雲山毓華里22號嘉喜大廈UG層","—","24/7 FITNESS 慈雲山 黃大仙區 慈雲山毓華里22號嘉喜大廈UG層"],[68,"24/7 FITNESS","九龍","油尖旺區","大角咀","大角咀埃華街8號奧朗御峯一樓101號舖","—","24/7 FITNESS 大角咀 油尖旺區 大角咀埃華街8號奧朗御峯一樓101號舖"],[69,"24/7 FITNESS","九龍","油尖旺區","大角咀第二分店","大角咀福澤街38號㬢岸地下G308-311及315號鋪","—","24/7 FITNESS 大角咀第二分店 油尖旺區 大角咀福澤街38號㬢岸地下G308-311及315號鋪"],[70,"24/7 FITNESS","九龍","觀塘區","觀塘分店","觀塘駿業街64號南益商業中心8樓","—","24/7 FITNESS 觀塘分店 觀塘區 觀塘駿業街64號南益商業中心8樓"],[71,"24/7 FITNESS","九龍","觀塘區","觀塘第二分店","觀塘巧明街98號The ANGLE 8樓816號舖","—","24/7 FITNESS 觀塘第二分店 觀塘區 觀塘巧明街98號The ANGLE 8樓816號舖 The ANGLE"],[72,"24/7 FITNESS","九龍","觀塘區","觀塘第三分店","觀塘成業街10號電訊一代廣場15樓D2-G舖","—","24/7 FITNESS 觀塘第三分店 觀塘區 觀塘成業街10號電訊一代廣場15樓D2-G舖"],[73,"24/7 FITNESS","九龍","觀塘區","觀塘第四分店（APM）","觀塘觀塘道418號apm創紀之城五期11樓L11-1號鋪","—","24/7 FITNESS 觀塘第四分店（APM） 觀塘區 觀塘觀塘道418號apm創紀之城五期11樓L11-1號鋪 APM apm"],[74,"24/7 FITNESS","九龍","觀塘區","海濱匯","觀塘海濱道77號2樓8-10舖","—","24/7 FITNESS 海濱匯 觀塘區 觀塘海濱道77號2樓8-10舖"],[75,"24/7 FITNESS","九龍","九龍城區","何文田","窩打老道67號B地下至2樓","—","24/7 FITNESS 何文田 九龍城區 窩打老道67號B地下至2樓"],[76,"24/7 FITNESS","九龍","九龍城區","紅磡","紅磡蕪湖街111號蕪湖居地下及1樓","—","24/7 FITNESS 紅磡 九龍城區 紅磡蕪湖街111號蕪湖居地下及1樓"],[77,"24/7 FITNESS","九龍","九龍城區","紅磡第二分店","紅磡馬頭圍道68號曼翹一樓及二樓","—","24/7 FITNESS 紅磡第二分店 九龍城區 紅磡馬頭圍道68號曼翹一樓及二樓"],[78,"24/7 FITNESS","九龍","黃大仙區","黃大仙","黃大仙龍翔道120號M2 Square四樓（前新光中心）","—","24/7 FITNESS 黃大仙 黃大仙區 黃大仙龍翔道120號M2 Square四樓（前新光中心） M2 Square"],[79,"24/7 FITNESS","九龍","黃大仙區","黃大仙第二分店","黃大仙鳳德邨鳳德商場302號店","—","24/7 FITNESS 黃大仙第二分店 黃大仙區 黃大仙鳳德邨鳳德商場302號店"],[80,"24/7 FITNESS","九龍","黃大仙區","黃大仙第三分店（現崇山商場）","黃大仙睦鄰街8號現崇山商場地下G15、G22及G23舖","—","24/7 FITNESS 黃大仙第三分店（現崇山商場） 黃大仙區 黃大仙睦鄰街8號現崇山商場地下G15、G22及G23舖"],[81,"24/7 FITNESS","九龍","油尖旺區","尖沙咀","尖沙咀亞士厘道29-39號九龍中心1樓A號舖","—","24/7 FITNESS 尖沙咀 油尖旺區 尖沙咀亞士厘道29-39號九龍中心1樓A號舖"],[82,"24/7 FITNESS","九龍","油尖旺區","尖沙咀第二分店","尖沙咀河內道18號K11二樓208號舖及223號舖","—","24/7 FITNESS 尖沙咀第二分店 油尖旺區 尖沙咀河內道18號K11二樓208號舖及223號舖 K11"],[83,"24/7 FITNESS","九龍","油尖旺區","尖沙咀第三分店","尖沙咀彌敦道118-130號美麗華廣場二期一樓172號舖及二樓277號舖","—","24/7 FITNESS 尖沙咀第三分店 油尖旺區 尖沙咀彌敦道118-130號美麗華廣場二期一樓172號舖及二樓277號舖"],[84,"24/7 FITNESS","九龍","觀塘區","九龍灣","九龍灣牛頭角道55號利基大廈S座二樓","—","24/7 FITNESS 九龍灣 觀塘區 九龍灣牛頭角道55號利基大廈S座二樓"],[85,"24/7 FITNESS","九龍","九龍城區","九龍城","九龍城福佬村道5-9號1樓","—","24/7 FITNESS 九龍城 九龍城區 九龍城福佬村道5-9號1樓"],[86,"24/7 FITNESS","九龍","觀塘區","九龍灣第二分店","牛頭角道77號淘大商場第二期二樓S8號舖","—","24/7 FITNESS 九龍灣第二分店 觀塘區 牛頭角道77號淘大商場第二期二樓S8號舖"],[87,"24/7 FITNESS","九龍","觀塘區","藍田","藍田碧雲道223號德田廣場3樓305A、305B及305C舖","—","24/7 FITNESS 藍田 觀塘區 藍田碧雲道223號德田廣場3樓305A、305B及305C舖"],[88,"24/7 FITNESS","九龍","觀塘區","藍田第二分店","藍田啟田商場2樓233及234號舖","—","24/7 FITNESS 藍田第二分店 觀塘區 藍田啟田商場2樓233及234號舖"],[89,"24/7 FITNESS","九龍","黃大仙區","樂富","樂富廣場B區3樓3209-3213號舖","—","24/7 FITNESS 樂富 黃大仙區 樂富廣場B區3樓3209-3213號舖"],[90,"24/7 FITNESS","九龍","觀塘區","樂華","牛頭角振華道樂華商場地下121號商舖","—","24/7 FITNESS 樂華 觀塘區 牛頭角振華道樂華商場地下121號商舖"],[91,"24/7 FITNESS","九龍","深水埗區","荔枝角","荔枝角長順街15號D2 PLACE TWO 8樓B室","—","24/7 FITNESS 荔枝角 深水埗區 荔枝角長順街15號D2 PLACE TWO 8樓B室 D2 PLACE TWO"],[92,"24/7 FITNESS","九龍","觀塘區","麗港城","觀塘茶果嶺道93號麗港城3期城中薈地下1-2號舖","—","24/7 FITNESS 麗港城 觀塘區 觀塘茶果嶺道93號麗港城3期城中薈地下1-2號舖"],[93,"24/7 FITNESS","九龍","深水埗區","美孚","荔枝角寶輪街9號5樓5A舖","—","24/7 FITNESS 美孚 深水埗區 荔枝角寶輪街9號5樓5A舖"],[94,"24/7 FITNESS","九龍","深水埗區","南昌","荔盈街10號Soho West二樓202-203號舖","—","24/7 FITNESS 南昌 深水埗區 荔盈街10號Soho West二樓202-203號舖 Soho West"],[95,"24/7 FITNESS","九龍","九龍城區","啟德零售館","啟德零售館3座3樓M3-304至306號舖","—","24/7 FITNESS 啟德零售館 九龍城區 啟德零售館3座3樓M3-304至306號舖"],[96,"24/7 FITNESS","九龍","深水埗區","深水埗","深水埗大埔道190-192號五聯大廈地下","—","24/7 FITNESS 深水埗 深水埗區 深水埗大埔道190-192號五聯大廈地下"],[97,"24/7 FITNESS","九龍","深水埗區","深水埗第二分店","深水埗福華街188號海峯UG層","—","24/7 FITNESS 深水埗第二分店 深水埗區 深水埗福華街188號海峯UG層"],[98,"24/7 FITNESS","九龍","深水埗區","深水埗第三分店","長沙灣東京街29號睿峰商場2樓全層","—","24/7 FITNESS 深水埗第三分店 深水埗區 長沙灣東京街29號睿峰商場2樓全層"],[99,"24/7 FITNESS","九龍","深水埗區","深水埗第四分店","長沙灣海壇街268號連方II一樓R4、K及M舖","—","24/7 FITNESS 深水埗第四分店 深水埗區 長沙灣海壇街268號連方II一樓R4、K及M舖"],[100,"24/7 FITNESS","九龍","觀塘區","順安","順安邨順安購物中心地下3號舖","預售","24/7 FITNESS 順安 觀塘區 順安邨順安購物中心地下3號舖"],[101,"24/7 FITNESS","九龍","觀塘區","順利","觀塘順利邨利康樓G14-G18號舖位","—","24/7 FITNESS 順利 觀塘區 觀塘順利邨利康樓G14-G18號舖位"],[102,"24/7 FITNESS","九龍","油尖旺區","太子","太子彌敦道750號始創中心16樓1-13室","—","24/7 FITNESS 太子 油尖旺區 太子彌敦道750號始創中心16樓1-13室"],[103,"24/7 FITNESS","九龍","九龍城區","土瓜灣","土瓜灣新山道20號地下及一樓","—","24/7 FITNESS 土瓜灣 九龍城區 土瓜灣新山道20號地下及一樓"],[104,"24/7 FITNESS","九龍","九龍城區","土瓜灣第二分店","土瓜灣道78-80W號定安大廈26-27（80G、H）號舖及一樓C2室","—","24/7 FITNESS 土瓜灣第二分店 九龍城區 土瓜灣道78-80W號定安大廈26-27（80G、H）號舖及一樓C2室"],[105,"24/7 FITNESS","九龍","油尖旺區","旺角","旺角洗衣街39-55號金雞廣場7樓","—","24/7 FITNESS 旺角 油尖旺區 旺角洗衣街39-55號金雞廣場7樓"],[106,"24/7 FITNESS","九龍","油尖旺區","旺角第二分店","旺角彌敦道610號荷李活商業中心6樓","—","24/7 FITNESS 旺角第二分店 油尖旺區 旺角彌敦道610號荷李活商業中心6樓"],[107,"24/7 FITNESS","九龍","黃大仙區","新蒲崗","新蒲崗爵祿街33號Port 33 3樓02室","—","24/7 FITNESS 新蒲崗 黃大仙區 新蒲崗爵祿街33號Port 33 3樓02室 Port 33"],[108,"24/7 FITNESS","九龍","黃大仙區","新蒲崗第二分店","新蒲崗大有街3號萬迪廣場10樓B-E舖","—","24/7 FITNESS 新蒲崗第二分店 黃大仙區 新蒲崗大有街3號萬迪廣場10樓B-E舖"],[109,"24/7 FITNESS","九龍","油尖旺區","油麻地","油麻地新填地街142-148號地下59A3及1樓","—","24/7 FITNESS 油麻地 油尖旺區 油麻地新填地街142-148號地下59A3及1樓"],[110,"24/7 FITNESS","九龍","油尖旺區","油麻地第二分店","油麻地彌敦道546號旺角大樓地下及1樓A及B舖","—","24/7 FITNESS 油麻地第二分店 油尖旺區 油麻地彌敦道546號旺角大樓地下及1樓A及B舖"],[111,"24/7 FITNESS","九龍","觀塘區","油塘","油塘鯉魚門徑1號海傲灣1樓商舖","—","24/7 FITNESS 油塘 觀塘區 油塘鯉魚門徑1號海傲灣1樓商舖"],[112,"24/7 FITNESS","九龍","九龍城區","又一城","九龍塘達之路80號又一城LG2層29號舖","—","24/7 FITNESS 又一城 九龍城區 九龍塘達之路80號又一城LG2層29號舖"],[113,"24/7 FITNESS","九龍","深水埗區","長沙灣","長沙灣青山道399號喜薈1樓2、3、5及6號舖","—","24/7 FITNESS 長沙灣 深水埗區 長沙灣青山道399號喜薈1樓2、3、5及6號舖"],[114,"24/7 FITNESS","九龍","深水埗區","長沙灣第二分店","長沙灣青山道468號One New York一樓商舖","—","24/7 FITNESS 長沙灣第二分店 深水埗區 長沙灣青山道468號One New York一樓商舖 One New York"],[115,"24/7 FITNESS","九龍","油尖旺區","佐敦","佐敦彌敦道238號一樓02單位","—","24/7 FITNESS 佐敦 油尖旺區 佐敦彌敦道238號一樓02單位"],[116,"24/7 FITNESS","九龍","油尖旺區","佐敦第二分店","佐敦彌敦道328號儉德大廈地庫","—","24/7 FITNESS 佐敦第二分店 油尖旺區 佐敦彌敦道328號儉德大廈地庫"],[117,"24/7 FITNESS","九龍","觀塘區","MegaBox","九龍灣宏照道38號企業廣場5期MegaBox 13樓02舖","—","24/7 FITNESS MegaBox 觀塘區 九龍灣宏照道38號企業廣場5期MegaBox 13樓02舖 MegaBox"],[118,"24/7 FITNESS","離島","離島區","東涌","大嶼山逸東商場一樓102舖","—","24/7 FITNESS 東涌 離島區 大嶼山逸東商場一樓102舖"],[119,"24/7 FITNESS","離島","離島區","東涌第二分店","東涌東堤灣畔地下19-21號舖","—","24/7 FITNESS 東涌第二分店 離島區 東涌東堤灣畔地下19-21號舖"],[120,"24/7 FITNESS","離島","離島區","東涌第三分店","東涌迎康街6號東環商場1樓101-104號舖","—","24/7 FITNESS 東涌第三分店 離島區 東涌迎康街6號東環商場1樓101-104號舖"],[121,"24/7 FITNESS","離島","離島區","東涌第四分店","東涌迎康街1號昇薈商場1樓1A號舖","預售","24/7 FITNESS 東涌第四分店 離島區 東涌迎康街1號昇薈商場1樓1A號舖"],[122,"24/7 FITNESS","離島","離島區","愉景灣","大嶼山愉景灣愉景廣場C座1樓110號舖","—","24/7 FITNESS 愉景灣 離島區 大嶼山愉景灣愉景廣場C座1樓110號舖"],[123,"24/7 FITNESS","離島","離島區","長洲","長洲大新海傍路95-97號1樓至3樓地下入口舖","—","24/7 FITNESS 長洲 離島區 長洲大新海傍路95-97號1樓至3樓地下入口舖"],[124,"24/7 FITNESS","香港島","南區","薄扶林","薄扶林道180號薄扶林花園商場A座地下D及E舖","—","24/7 FITNESS 薄扶林 南區 薄扶林道180號薄扶林花園商場A座地下D及E舖"],[125,"24/7 FITNESS","香港島","東區","北角","七姊妹道116-122號兆華大廈地下C鋪","—","24/7 FITNESS 北角 東區 七姊妹道116-122號兆華大廈地下C鋪"],[126,"24/7 FITNESS","香港島","東區","北角第二分店","北角渣華道128號渣華商業中心1及2樓全層","—","24/7 FITNESS 北角第二分店 東區 北角渣華道128號渣華商業中心1及2樓全層"],[127,"24/7 FITNESS","香港島","東區","柴灣","柴灣利眾街24號東貿廣場10樓","—","24/7 FITNESS 柴灣 東區 柴灣利眾街24號東貿廣場10樓"],[128,"24/7 FITNESS","香港島","東區","柴灣第二分店","柴灣常安街77號發達中心21樓","—","24/7 FITNESS 柴灣第二分店 東區 柴灣常安街77號發達中心21樓"],[129,"24/7 FITNESS","香港島","南區","海怡半島","鴨脷洲海怡半島東翼商場2樓","—","24/7 FITNESS 海怡半島 南區 鴨脷洲海怡半島東翼商場2樓"],[130,"24/7 FITNESS","香港島","南區","黃竹坑","黃竹坑香葉道11號THE SOUTHSIDE一樓139號舖","—","24/7 FITNESS 黃竹坑 南區 黃竹坑香葉道11號THE SOUTHSIDE一樓139號舖 THE SOUTHSIDE"],[131,"24/7 FITNESS","香港島","中西區","堅尼地城","堅尼地城吉席街2號海怡花園三座地下3B號鋪","—","24/7 FITNESS 堅尼地城 中西區 堅尼地城吉席街2號海怡花園三座地下3B號鋪"],[132,"24/7 FITNESS","香港島","中西區","堅尼地城第二分店","堅尼地城卑路乍街116-122號聯康地下F舖及聯基、聯升大廈地下S及L鋪","—","24/7 FITNESS 堅尼地城第二分店 中西區 堅尼地城卑路乍街116-122號聯康地下F舖及聯基、聯升大廈地下S及L鋪"],[133,"24/7 FITNESS","香港島","中西區","金鐘","金鐘夏慤道16號遠東金融中心LG層A及B號舖","—","24/7 FITNESS 金鐘 中西區 金鐘夏慤道16號遠東金融中心LG層A及B號舖"],[134,"24/7 FITNESS","香港島","東區","鯉景灣","西灣河鯉景灣蘇豪東A期太康街55號GA26-31號舖","—","24/7 FITNESS 鯉景灣 東區 西灣河鯉景灣蘇豪東A期太康街55號GA26-31號舖"],[135,"24/7 FITNESS","香港島","灣仔區","跑馬地","跑馬地黃泥涌道43號地下","—","24/7 FITNESS 跑馬地 灣仔區 跑馬地黃泥涌道43號地下"],[136,"24/7 FITNESS","香港島","東區","炮台山","英皇道135-145號民眾大廈1樓全層","—","24/7 FITNESS 炮台山 東區 英皇道135-145號民眾大廈1樓全層"],[137,"24/7 FITNESS","香港島","中西區","上環","上環文咸東街50號Strand 50一樓及二樓201-203室","—","24/7 FITNESS 上環 中西區 上環文咸東街50號Strand 50一樓及二樓201-203室 Strand 50"],[138,"24/7 FITNESS","香港島","中西區","上環第二分店","上環皇后大道西2-12號聯發商業中心2樓全層","—","24/7 FITNESS 上環第二分店 中西區 上環皇后大道西2-12號聯發商業中心2樓全層"],[139,"24/7 FITNESS","香港島","東區","筲箕灣","筲箕灣南安街1-7號嘉裕大廈地下B部份地舖及一樓全層","—","24/7 FITNESS 筲箕灣 東區 筲箕灣南安街1-7號嘉裕大廈地下B部份地舖及一樓全層"],[140,"24/7 FITNESS","香港島","東區","太古","康怡廣場南座4樓6號舖","—","24/7 FITNESS 太古 東區 康怡廣場南座4樓6號舖"],[141,"24/7 FITNESS","香港島","東區","天后","天后永興街19號地下及一樓","—","24/7 FITNESS 天后 東區 天后永興街19號地下及一樓"],[142,"24/7 FITNESS","香港島","灣仔區","銅鑼灣","銅鑼灣告士打道280號世貿中心8樓全層","—","24/7 FITNESS 銅鑼灣 灣仔區 銅鑼灣告士打道280號世貿中心8樓全層"],[143,"24/7 FITNESS","香港島","灣仔區","銅鑼灣第二分店","銅鑼灣糖街2-8號樂聲大廈1樓102號舖","—","24/7 FITNESS 銅鑼灣第二分店 灣仔區 銅鑼灣糖街2-8號樂聲大廈1樓102號舖"],[144,"24/7 FITNESS","香港島","灣仔區","銅鑼灣第三分店","銅鑼灣登龍街18號V-POINT 1樓全層","—","24/7 FITNESS 銅鑼灣第三分店 灣仔區 銅鑼灣登龍街18號V-POINT 1樓全層 V-POINT"],[145,"24/7 FITNESS","香港島","灣仔區","灣仔","灣仔謝斐道130-146號建利大廈1樓","—","24/7 FITNESS 灣仔 灣仔區 灣仔謝斐道130-146號建利大廈1樓"],[146,"24/7 FITNESS","香港島","灣仔區","灣仔第二分店","灣仔道3號尚翹峰1座地下、1及2樓","預售","24/7 FITNESS 灣仔第二分店 灣仔區 灣仔道3號尚翹峰1座地下、1及2樓"],[147,"24/7 FITNESS","香港島","中西區","西環","西環皇后大道西409號怡景花園地下B舖","—","24/7 FITNESS 西環 中西區 西環皇后大道西409號怡景花園地下B舖"],[148,"24/7 FITNESS","香港島","東區","西灣河","筲箕灣耀興道55號興東商場2樓203號舖","—","24/7 FITNESS 西灣河 東區 筲箕灣耀興道55號興東商場2樓203號舖"],[149,"24/7 FITNESS","香港島","中西區","西營盤","西營盤高街46號楊華閣UG層","—","24/7 FITNESS 西營盤 中西區 西營盤高街46號楊華閣UG層"],[150,"24/7 FITNESS","香港島","南區","香港仔","香港仔大道190號地下及一樓","—","24/7 FITNESS 香港仔 南區 香港仔大道190號地下及一樓"],[151,"24/7 FITNESS","香港島","南區","香港仔第二分店","香港仔中心第五期地下及1樓E號鋪","—","24/7 FITNESS 香港仔第二分店 南區 香港仔中心第五期地下及1樓E號鋪"],[152,"24/7 FITNESS","香港島","南區","香港仔第三分店","香港仔成都道26號大鴻輝（香港仔）中心3樓","—","24/7 FITNESS 香港仔第三分店 南區 香港仔成都道26號大鴻輝（香港仔）中心3樓"],[153,"24/7 FITNESS","香港島","南區","香港仔第四分店（田灣）","香港仔田灣石排灣道33號漁映樓地下1號及2號舖","—","24/7 FITNESS 香港仔第四分店（田灣） 南區 香港仔田灣石排灣道33號漁映樓地下1號及2號舖"],[154,"24/7 FITNESS","香港島","東區","小西灣","小西灣道28號藍灣廣場地下G02、G03A、G03B及G03C號舖","—","24/7 FITNESS 小西灣 東區 小西灣道28號藍灣廣場地下G02、G03A、G03B及G03C號舖"],[155,"24/7 FITNESS","香港島","南區","鴨脷洲","鴨脷洲利東邨道5號利東商場四樓315及316號舖","—","24/7 FITNESS 鴨脷洲 南區 鴨脷洲利東邨道5號利東商場四樓315及316號舖"],[156,"24/7 FITNESS","香港島","南區","鴨脷洲第二分店","鴨脷洲橋道鴨脷洲邨322號地下西邨街市1-7及8-13號舖","—","24/7 FITNESS 鴨脷洲第二分店 南區 鴨脷洲橋道鴨脷洲邨322號地下西邨街市1-7及8-13號舖"],[157,"24/7 FITNESS","香港島","東區","鰂魚涌","鰂魚涌華蘭路20號華蘭中心8樓801至803室","—","24/7 FITNESS 鰂魚涌 東區 鰂魚涌華蘭路20號華蘭中心8樓801至803室"],[158,"24/7 FITNESS","香港島","中西區","中環","中環堅道63-69號慧源閣地下及地下低層","—","24/7 FITNESS 中環 中西區 中環堅道63-69號慧源閣地下及地下低層"],[159,"24/7 FITNESS","香港島","中西區","中環第二分店","中環威靈頓街1號荊威廣場三樓全層","—","24/7 FITNESS 中環第二分店 中西區 中環威靈頓街1號荊威廣場三樓全層"],[160,"24/7 FITNESS","香港島","中西區","中環第三分店","中環皇后大道中16至18號新世界大廈一座27樓全層","—","24/7 FITNESS 中環第三分店 中西區 中環皇后大道中16至18號新世界大廈一座27樓全層"],[161,"Anytime Fitness","香港島","東區","柴灣 (Chai Wan)","柴灣環翠道121號柴灣戲院大廈地下B號舖","營業中","Anytime Fitness 柴灣 (Chai Wan) 東區 柴灣環翠道121號柴灣戲院大廈地下B號舖 Chai Wan Wan Tsui Road Chai Wan Cinema Building"],[162,"Anytime Fitness","香港島","東區","炮台山 (Fortress Hill)","炮台山福元街7號利都樓地舖","營業中","Anytime Fitness 炮台山 (Fortress Hill) 東區 炮台山福元街7號利都樓地舖 Fortress Hill Fuk Yuen Street Rialto Mansion"],[163,"Anytime Fitness","香港島","東區","北角 (North Point)","北角邨里1號北角匯一期302及303號舖","營業中","Anytime Fitness 北角 (North Point) 東區 北角邨里1號北角匯一期302及303號舖 North Point Harbour North North Point Estate Lane"],[164,"Anytime Fitness","香港島","東區","鰂魚涌 (Quarry Bay)","鰂魚涌英皇道971號英皇大樓2樓","營業中","Anytime Fitness 鰂魚涌 (Quarry Bay) 東區 鰂魚涌英皇道971號英皇大樓2樓 Quarry Bay King's Road King's House"],[165,"Anytime Fitness","香港島","中西區","西環 (Sai Wan)","西環卑路乍街1G-1K號Chester Court地下E至G號舖","營業中","Anytime Fitness 西環 (Sai Wan) 中西區 西環卑路乍街1G-1K號Chester Court地下E至G號舖 Sai Wan Belcher's Street Chester Court"],[166,"Anytime Fitness","香港島","東區","西灣河 (Sai Wan Ho)","西灣河成安街33號柏匯地下及一樓10號舖","營業中","Anytime Fitness 西灣河 (Sai Wan Ho) 東區 西灣河成安街33號柏匯地下及一樓10號舖 Sai Wan Ho Shing On Street"],[167,"Anytime Fitness","香港島","中西區","西營盤 (Sai Ying Pun)","西營盤皇后大道西323號安達中心地庫","營業中","Anytime Fitness 西營盤 (Sai Ying Pun) 中西區 西營盤皇后大道西323號安達中心地庫 Sai Ying Pun Queen's Road West Andes Plaza"],[168,"Anytime Fitness","香港島","灣仔區","灣仔 (Wan Chai)","灣仔軒尼詩道303號OfficePlus@Wan Chai 1樓","營業中","Anytime Fitness 灣仔 (Wan Chai) 灣仔區 灣仔軒尼詩道303號OfficePlus@Wan Chai 1樓 Wan Chai Hennessy Road OfficePlus"],[169,"Anytime Fitness","九龍","黃大仙區","彩雲 (Choi Wan)","牛池灣清水灣道45號彩雲商場二期4樓A410號舖","營業中","Anytime Fitness 彩雲 (Choi Wan) 黃大仙區 牛池灣清水灣道45號彩雲商場二期4樓A410號舖 Choi Wan Clear Water Bay Road A410 A41"],[170,"Anytime Fitness","九龍","九龍城區","何文田 (Ho Man Tin)","何文田忠孝街60號愛民廣場F42B號舖","營業中","Anytime Fitness 何文田 (Ho Man Tin) 九龍城區 何文田忠孝街60號愛民廣場F42B號舖 Ho Man Tin Chung Hau Street Oi Man Plaza"],[171,"Anytime Fitness","九龍","九龍城區","紅磡 (Hung Hom)","紅磡崇安街17號陽光廣場地下G舖","營業中","Anytime Fitness 紅磡 (Hung Hom) 九龍城區 紅磡崇安街17號陽光廣場地下G舖 Hung Hom Sung On Street Sunshine Plaza"],[172,"Anytime Fitness","九龍","油尖旺區","佐敦 (Jordan)","佐敦道21號Foremost Building 1樓及2樓","營業中","Anytime Fitness 佐敦 (Jordan) 油尖旺區 佐敦道21號Foremost Building 1樓及2樓 Jordan Jordan Road Foremost Building"],[173,"Anytime Fitness","九龍","觀塘區","藍田啟田 (Kai Tin)","藍田啟田道49號啟田大廈1樓","營業中","Anytime Fitness 藍田啟田 (Kai Tin) 觀塘區 藍田啟田道49號啟田大廈1樓 Kai Tin Lam Tin Kai Tin Road"],[174,"Anytime Fitness","九龍","觀塘區","觀塘 (Kwun Tong)","觀塘鴻圖道51號Two Sky Parc 1樓1號舖","營業中","Anytime Fitness 觀塘 (Kwun Tong) 觀塘區 觀塘鴻圖道51號Two Sky Parc 1樓1號舖 Kwun Tong Hung To Road Two Sky Parc"],[175,"Anytime Fitness","九龍","深水埗區","荔枝角 (Lai Chi Kok)","荔枝角青山道495號誠信中心2樓","營業中","Anytime Fitness 荔枝角 (Lai Chi Kok) 深水埗區 荔枝角青山道495號誠信中心2樓 Lai Chi Kok Castle Peak Road Sing Shun Centre"],[176,"Anytime Fitness","九龍","油尖旺區","旺角 (Mong Kok)","旺角西洋菜南街1號百寶利商業中心3樓","營業中","Anytime Fitness 旺角 (Mong Kok) 油尖旺區 旺角西洋菜南街1號百寶利商業中心3樓 Mong Kok Sai Yeung Choi Street Pakpolee"],[177,"Anytime Fitness","九龍","油尖旺區","太子 (Prince Edward)","太子荔枝角道1號嘉業大廈地庫全層","營業中","Anytime Fitness 太子 (Prince Edward) 油尖旺區 太子荔枝角道1號嘉業大廈地庫全層 Prince Edward Lai Chi Kok Road Carprio Mansion"],[178,"Anytime Fitness","九龍","深水埗區","深水埗 (Sham Shui Po)","深水埗青山道201號青薈2樓","營業中","Anytime Fitness 深水埗 (Sham Shui Po) 深水埗區 深水埗青山道201號青薈2樓 Sham Shui Po Castle Peak Road Giovane"],[179,"Anytime Fitness","九龍","九龍城區","土瓜灣 (To Kwa Wan)","土瓜灣譚公道53號譚公大廈地下及1樓","營業中","Anytime Fitness 土瓜灣 (To Kwa Wan) 九龍城區 土瓜灣譚公道53號譚公大廈地下及1樓 To Kwa Wan Tam Kung Road"],[180,"Anytime Fitness","九龍","油尖旺區","尖沙咀 (Tsim Sha Tsui)","尖沙咀加連威老道20號1樓及2樓","營業中","Anytime Fitness 尖沙咀 (Tsim Sha Tsui) 油尖旺區 尖沙咀加連威老道20號1樓及2樓 Tsim Sha Tsui Granville Road"],[181,"Anytime Fitness","九龍","黃大仙區","慈雲山 (Tsz Wan Shan)","慈雲山毓華街23號慈雲山中心7樓703B至703D及706A號舖","營業中","Anytime Fitness 慈雲山 (Tsz Wan Shan) 黃大仙區 慈雲山毓華街23號慈雲山中心7樓703B至703D及706A號舖 Tsz Wan Shan Yuk Wah Street"],[182,"Anytime Fitness","九龍","九龍城區","黃埔 (Whampoa)","紅磡黃埔花園黃埔號（第六期）B2層1號舖","營業中","Anytime Fitness 黃埔 (Whampoa) 九龍城區 紅磡黃埔花園黃埔號（第六期）B2層1號舖 Whampoa Hung Hom Whampoa Garden"],[183,"Anytime Fitness","九龍","黃大仙區","黃大仙 (Wong Tai Sin)","黃大仙龍翔道黃大仙中心北館地下G06E-G06G號舖","營業中","Anytime Fitness 黃大仙 (Wong Tai Sin) 黃大仙區 黃大仙龍翔道黃大仙中心北館地下G06E-G06G號舖 Wong Tai Sin Lung Cheung Road Temple Mall North"],[184,"Anytime Fitness","新界","屯門區","屯門蝴蝶 (Butterfly)","屯門湖翠路1號蝴蝶廣場二樓R318A號舖","營業中","Anytime Fitness 屯門蝴蝶 (Butterfly) 屯門區 屯門湖翠路1號蝴蝶廣場二樓R318A號舖 Butterfly Tuen Mun Wu Chui Road Butterfly Plaza"],[185,"Anytime Fitness","新界","北區","粉嶺 (Fanling)","粉嶺一鳴路23號牽晴間商場地下G16號舖","營業中","Anytime Fitness 粉嶺 (Fanling) 北區 粉嶺一鳴路23號牽晴間商場地下G16號舖 Fanling Yat Ming Road Dawning Views"],[186,"Anytime Fitness","新界","西貢區","坑口 (Hang Hau)","坑口海悅豪園商場上層地下UG27號舖","營業中","Anytime Fitness 坑口 (Hang Hau) 西貢區 坑口海悅豪園商場上層地下UG27號舖 Hang Hau Maritime Bay"],[187,"Anytime Fitness","新界","沙田區","馬鞍山恆安 (Heng On)","馬鞍山恆安邨恆安商場4樓406號舖","營業中","Anytime Fitness 馬鞍山恆安 (Heng On) 沙田區 馬鞍山恆安邨恆安商場4樓406號舖 Heng On Ma On Shan"],[188,"Anytime Fitness","新界","西貢區","將軍澳景林 (King Lam)","將軍澳寶琳北路38號景林商場地下16A、C、D及E號鋪","營業中","Anytime Fitness 將軍澳景林 (King Lam) 西貢區 將軍澳寶琳北路38號景林商場地下16A、C、D及E號鋪 King Lam Po Lam Road North Sai Kung"],[189,"Anytime Fitness","新界","葵青區","葵芳 (Kwai Fong)","葵芳榮芳路9號恆景商場2樓207-208號舖","營業中","Anytime Fitness 葵芳 (Kwai Fong) 葵青區 葵芳榮芳路9號恆景商場2樓207-208號舖 Kwai Fong Wing Fong Road Hang King"],[190,"Anytime Fitness","新界","葵青區","葵興 (Kwai Hing)","葵興葵昌路72號Life@KCC 7樓701至706號舖","營業中","Anytime Fitness 葵興 (Kwai Hing) 葵青區 葵興葵昌路72號Life@KCC 7樓701至706號舖 Kwai Hing Kwai Cheong Road Life@KCC"],[191,"Anytime Fitness","新界","屯門區","屯門良景 (Leung King)","屯門天景道31號良景廣場L3層L329-L331鋪","營業中","Anytime Fitness 屯門良景 (Leung King) 屯門區 屯門天景道31號良景廣場L3層L329-L331鋪 Leung King Tuen Mun Tin King Road"],[192,"Anytime Fitness","新界","屯門區","屯門安定 (On Ting)","屯門H.A.N.D.S愛定商場N區地下N124號鋪","營業中","Anytime Fitness 屯門安定 (On Ting) 屯門區 屯門H.A.N.D.S愛定商場N區地下N124號鋪 On Ting Tuen Mun HANDS"],[193,"Anytime Fitness","新界","葵青區","葵涌安蔭 (On Yam)","葵涌安蔭邨安蔭商場101A號舖","營業中","Anytime Fitness 葵涌安蔭 (On Yam) 葵青區 葵涌安蔭邨安蔭商場101A號舖 On Yam On Yam Estate"],[194,"Anytime Fitness","新界","荃灣區","荃灣悅來坊 (Panda Place)","荃灣荃華街3號悅來坊3樓3A舖","營業中","Anytime Fitness 荃灣悅來坊 (Panda Place) 荃灣區 荃灣荃華街3號悅來坊3樓3A舖 Panda Place Tsuen Wan Tsuen Wah Street"],[195,"Anytime Fitness","新界","沙田區","火炭沙田商業中心 (Shatin Galleria)","火炭山尾街18-24號沙田商業中心2樓201號舖","營業中","Anytime Fitness 火炭沙田商業中心 (Shatin Galleria) 沙田區 火炭山尾街18-24號沙田商業中心2樓201號舖 Shatin Galleria Fo Tan Shan Mei Street"],[196,"Anytime Fitness","新界","大埔區","大埔墟 (Tai Po Market)","大埔寶鄉街76號德信大廈","營業中","Anytime Fitness 大埔墟 (Tai Po Market) 大埔區 大埔寶鄉街76號德信大廈 Tai Po Market Po Heung Street Tak Shun Building"],[197,"Anytime Fitness","新界","元朗區","天水圍 (Tin Shui Wai)","天水圍天湖路1號嘉湖山莊樂湖居商場地下A部份","營業中","Anytime Fitness 天水圍 (Tin Shui Wai) 元朗區 天水圍天湖路1號嘉湖山莊樂湖居商場地下A部份 Tin Shui Wai Tin Wu Road Kingswood Villas Locwood Court"],[198,"Anytime Fitness","新界","西貢區","將軍澳 (Tseung Kwan O)","將軍澳中心204號舖","營業中","Anytime Fitness 將軍澳 (Tseung Kwan O) 西貢區 將軍澳中心204號舖 Tseung Kwan O Park Central"],[199,"Anytime Fitness","新界","葵青區","青衣 (Tsing Yi)","青衣担杆山路6號長發廣場5樓501B號舖","營業中","Anytime Fitness 青衣 (Tsing Yi) 葵青區 青衣担杆山路6號長發廣場5樓501B號舖 Tsing Yi Tam Kon Shan Road Cheng Fat Plaza"],[200,"Anytime Fitness","新界","荃灣區","荃灣 (Tsuen Wan)","荃灣享和街68號一樓","營業中","Anytime Fitness 荃灣 (Tsuen Wan) 荃灣區 荃灣享和街68號一樓 Tsuen Wan Heung Wo Street"],[201,"Anytime Fitness","新界","沙田區","馬鞍山耀安 (Yiu On)","馬鞍山恆康街2號耀安商場L201A號舖","營業中","Anytime Fitness 馬鞍山耀安 (Yiu On) 沙田區 馬鞍山恆康街2號耀安商場L201A號舖 Yiu On Ma On Shan Hang Hong Street"],[202,"Anytime Fitness","新界","元朗區","元朗 (Yuen Long)","元朗青山公路-元朗段143-151號昌裕大廈2樓","營業中","Anytime Fitness 元朗 (Yuen Long) 元朗區 元朗青山公路-元朗段143-151號昌裕大廈2樓 Yuen Long Castle Peak Road Cheong Yu Building"],[203,"chocoZAP","九龍","觀塘區","觀塘","觀塘駿業街52-56號中海日升中心一樓A號舖","—","chocoZAP 觀塘 觀塘區 觀塘駿業街52-56號中海日升中心一樓A號舖 Kwun Tong"],[204,"chocoZAP","新界","西貢區","將軍澳","將軍澳至善街9號帝景灣地下2-3號舖","—","chocoZAP 將軍澳 西貢區 將軍澳至善街9號帝景灣地下2-3號舖 Tseung Kwan O"],[205,"chocoZAP","香港島","中西區","上環","上環皇后大道西77-91號荷李活中心地下C號舖及地庫部份","—","chocoZAP 上環 中西區 上環皇后大道西77-91號荷李活中心地下C號舖及地庫部份 Sheung Wan"],[206,"chocoZAP","新界","西貢區","寶琳","將軍澳寶琳毓雅里7號富麗花園地下3-5號鋪","—","chocoZAP 寶琳 西貢區 將軍澳寶琳毓雅里7號富麗花園地下3-5號鋪 Po Lam"],[207,"chocoZAP","九龍","油尖旺區","佐敦","佐敦彌敦道358-366號善美大廈地下及1樓","—","chocoZAP 佐敦 油尖旺區 佐敦彌敦道358-366號善美大廈地下及1樓 Jordan"],[208,"chocoZAP","新界","葵青區","葵芳","葵涌興芳路178號豐寓地下及1樓","—","chocoZAP 葵芳 葵青區 葵涌興芳路178號豐寓地下及1樓 Kwai Fong"],[209,"chocoZAP","九龍","深水埗區","深水埗","深水埗元州街85-89號新高登電腦廣場地下及地庫","—","chocoZAP 深水埗 深水埗區 深水埗元州街85-89號新高登電腦廣場地下及地庫 Sham Shui Po"],[210,"chocoZAP","九龍","九龍城區","土瓜灣","土瓜灣炮仗街92號福至大廈地下店舖3及4號","—","chocoZAP 土瓜灣 九龍城區 土瓜灣炮仗街92號福至大廈地下店舖3及4號 To Kwa Wan"],[211,"chocoZAP","香港島","東區","筲箕灣","筲箕灣道363號都滙東1樓","—","chocoZAP 筲箕灣 東區 筲箕灣道363號都滙東1樓 Shau Kei Wan"],[212,"chocoZAP","香港島","中西區","西環","西環皇后大道西443-453號業昌大廈地下13號舖連閣樓","—","chocoZAP 西環 中西區 西環皇后大道西443-453號業昌大廈地下13號舖連閣樓 Sai Wan"],[213,"chocoZAP","香港島","東區","炮台山","炮台山英皇道153-153C號英皇大廈地下A、C、D號舖","—","chocoZAP 炮台山 東區 炮台山英皇道153-153C號英皇大廈地下A、C、D號舖 Fortress Hill"],[214,"chocoZAP","香港島","灣仔區","銅鑼灣","銅鑼灣道3-17號1樓A2號鋪","—","chocoZAP 銅鑼灣 灣仔區 銅鑼灣道3-17號1樓A2號鋪 Causeway Bay"],[215,"chocoZAP","九龍","油尖旺區","尖沙咀（帝國酒店）","尖沙咀彌敦道32-34號帝國酒店地下入口及地庫全層","—","chocoZAP 尖沙咀（帝國酒店） 油尖旺區 尖沙咀彌敦道32-34號帝國酒店地下入口及地庫全層 Tsim Sha Tsui Imperial Hotel"],[216,"chocoZAP","新界","元朗區","元朗","元朗青山公路-元朗段239-247號萬昌樓地下連一樓","—","chocoZAP 元朗 元朗區 元朗青山公路-元朗段239-247號萬昌樓地下連一樓 Yuen Long"],[217,"chocoZAP","九龍","九龍城區","何文田","紅磡機利士南路9-21號源成大廈地下A、B、C舖","—","chocoZAP 何文田 九龍城區 紅磡機利士南路9-21號源成大廈地下A、B、C舖 Ho Man Tin Hung Hom"],[218,"chocoZAP","九龍","九龍城區","九龍城（宋皇臺）","九龍城侯王道39-43號地下","—","chocoZAP 九龍城 九龍城區 九龍城侯王道39-43號地下 Kowloon City"],[219,"chocoZAP","九龍","九龍城區","紅磡馬頭圍道","紅磡馬頭圍道47-49號寶怡大廈地舖入口連一樓A舖","—","chocoZAP 紅磡馬頭圍道 九龍城區 紅磡馬頭圍道47-49號寶怡大廈地舖入口連一樓A舖 Hung Hom Ma Tau Wai Road"],[220,"chocoZAP","香港島","東區","太古","鰂魚涌康安街18號地下A9號舖連高層地下A9-A15號舖","—","chocoZAP 太古 東區 鰂魚涌康安街18號地下A9號舖連高層地下A9-A15號舖 Tai Koo Quarry Bay"],[221,"chocoZAP","九龍","油尖旺區","奧運","大角咀嘉善街1A號利奧坊902及1901號舖","—","chocoZAP 奧運 油尖旺區 大角咀嘉善街1A號利奧坊902及1901號舖 Olympic Tai Kok Tsui"],[222,"chocoZAP","新界","荃灣區","大窩口","荃灣沙咀道345-347號華興樓地下","—","chocoZAP 大窩口 荃灣區 荃灣沙咀道345-347號華興樓地下 Tai Wo Hau Tsuen Wan"],[223,"chocoZAP","九龍","深水埗區","長沙灣","深水埗元州街310號悅雅地下1號舖連一樓4號舖","—","chocoZAP 長沙灣 深水埗區 深水埗元州街310號悅雅地下1號舖連一樓4號舖 Cheung Sha Wan"],[224,"chocoZAP","新界","北區","上水","上水智昌路9號上水名都商場地下3號舖","—","chocoZAP 上水 北區 上水智昌路9號上水名都商場地下3號舖 Sheung Shui"],[225,"chocoZAP","九龍","油尖旺區","尖東","尖沙咀東科學館道14號新文華中心G66-71號舖","—","chocoZAP 尖東 油尖旺區 尖沙咀東科學館道14號新文華中心G66-71號舖 Tsim Sha Tsui East"],[226,"chocoZAP","九龍","油尖旺區","太子","太子大埔道6-8號福耀大廈1樓","—","chocoZAP 太子 油尖旺區 太子大埔道6-8號福耀大廈1樓 Prince Edward"],[227,"chocoZAP","新界","屯門區","屯門（蝴蝶灣）","屯門湖翠路201號兆禧苑商場地下G09號舖","—","chocoZAP 屯門（蝴蝶灣） 屯門區 屯門湖翠路201號兆禧苑商場地下G09號舖 Tuen Mun Butterfly"],[228,"chocoZAP","新界","大埔區","太和","大埔美新里3號迎林地下1號及5號舖","—","chocoZAP 太和 大埔區 大埔美新里3號迎林地下1號及5號舖 Tai Wo Tai Po"],[229,"chocoZAP","九龍","黃大仙區","黃大仙","黃大仙環鳳街68號鑽嶺地下10-12號舖","—","chocoZAP 黃大仙 黃大仙區 黃大仙環鳳街68號鑽嶺地下10-12號舖 Wong Tai Sin"],[230,"chocoZAP","香港島","南區","鴨脷洲","鴨脷洲平瀾街8號ARUNA弦岸地下及1樓5號舖","—","chocoZAP 鴨脷洲 南區 鴨脷洲平瀾街8號ARUNA弦岸地下及1樓5號舖 ARUNA Ap Lei Chau"],[231,"chocoZAP","九龍","觀塘區","九龍灣（淘大商場）","牛頭角道77號淘大花園第4期淘大商場2樓S183-184號舖","—","chocoZAP 九龍灣（淘大商場） 觀塘區 牛頭角道77號淘大花園第4期淘大商場2樓S183-184號舖 Kowloon Bay Amoy Plaza"],[232,"chocoZAP","九龍","油尖旺區","旺角","旺角塘尾道25號Spark City 1樓","—","chocoZAP 旺角 油尖旺區 旺角塘尾道25號Spark City 1樓 Spark City Mong Kok"]];
+const labels=["編號","品牌","大區","地區（18區）","分店","地址","狀態"];
+const REGIONS=["香港島","九龍","新界","離島"];
+const DISTRICTS=["中西區","灣仔區","東區","南區","油尖旺區","深水埗區","九龍城區","黃大仙區","觀塘區","荃灣區","屯門區","元朗區","北區","大埔區","西貢區","沙田區","葵青區","離島區"];
+
+'use strict';
+const $=id=>document.getElementById(id),E=(tag,cls)=>{const a=document.createElement(tag);if(cls)a.className=cls;return a;};
+const all=[0,1,3,4,5],mq=matchMedia('(max-width:700px)');
+const defaults=()=>({order:[...all],hidden:[],fold:[0,3]}),prefs={mobile:defaults(),desktop:defaults()};
+let mode='auto',key=0,dir=1;const expanded=new Set();
+const device=()=>mq.matches?'mobile':'desktop',cardsOn=()=>mode==='cards'||(mode==='auto'&&mq.matches);
+const q=$('q'),brandf=$('brandf'),region=$('region'),district=$('district'),namef=$('namef'),sort=$('sort'),dialog=$('prefs'),profile=$('profile'),items=$('items');
+const coll=new Intl.Collator('zh-HK',{numeric:true,sensitivity:'base'}),norm=s=>String(s).normalize('NFKC').toLowerCase().trim();
+const searchable=rows.map(r=>norm([r[0],r[1],r[2],r[3],r[4],r[5],r[6],r[7]].join(' ')));
+const colors={'香港島':'#ea580c','九龍':'#2563eb','新界':'#0d9488','離島':'#d97706'};
+const brandClass={'24/7 FITNESS':'b-247','Anytime Fitness':'b-af','chocoZAP':'b-cz'};
+const routeOf=r=>'https://www.google.com/maps/dir/Your+Location/'+encodeURIComponent(r[5]+' '+r[4]);
+
+/* Theme Toggle */
+const themeBtn=$('themeToggle');
+function setTheme(t){
+  document.documentElement.dataset.theme=t;
+  themeBtn.textContent=t==='dark'?'☀️ 淺色模式':'🌙 深色模式';
+  try{localStorage.setItem('hk-gym-theme',t);}catch(e){}
+}
+try{
+  const savedTheme=localStorage.getItem('hk-gym-theme');
+  if(savedTheme==='dark'||savedTheme==='light')setTheme(savedTheme);
+  else if(matchMedia('(prefers-color-scheme:dark)').matches)setTheme('dark');
+}catch(e){}
+themeBtn.onclick=()=>setTheme(document.documentElement.dataset.theme==='dark'?'light':'dark');
+
+/* Hero Brand Chips Sync */
+function syncBrandChips(){
+  for(const c of document.querySelectorAll('#brandChips .brand-chip')){
+    c.classList.toggle('is-active',c.dataset.brand===brandf.value);
+  }
+}
+$('brandChips').onclick=e=>{
+  const btn=e.target.closest('.brand-chip');
+  if(!btn)return;
+  brandf.value=btn.dataset.brand;
+  render();
+};
+
+function pass(r,skip){const terms=norm(q.value).split(/\s+/).filter(Boolean);
+ return (skip==='brand'||!brandf.value||r[1]===brandf.value)
+ &&(skip==='region'||!region.value||r[2]===region.value)
+ &&(skip==='district'||!district.value||r[3]===district.value)
+ &&(skip==='name'||!namef.value||r[4]===namef.value)
+ &&terms.every(s=>searchable[r[0]-1].includes(s));}
+function fillOptions(sel,values,allLabel,idx,skip){const cur=sel.value,counts={};let total=0;
+ for(const r of rows){if(pass(r,skip)){total++;counts[r[idx]]=(counts[r[idx]]||0)+1;}}
+ const opts=[new Option(allLabel+'（'+total+'）','')];
+ for(const v of values)opts.push(new Option(v+'（'+(counts[v]||0)+'）',v));
+ sel.replaceChildren(...opts);sel.value=values.includes(cur)?cur:'';}
+function refreshFilters(){
+ fillOptions(region,REGIONS,'全部大區',2,'region');
+ fillOptions(district,DISTRICTS,'全部地區',3,'district');
+ const names=[...new Set(rows.map(r=>r[4]))].sort((a,b)=>a.localeCompare(b,'zh-Hant-HK'));
+ fillOptions(namef,names,'全部分店',4,'name');}
+function found(){return rows.filter(r=>pass(r))
+ .sort((a,b)=>(key===0?a[0]-b[0]:coll.compare(String(a[key]),String(b[key])))*dir||a[0]-b[0]);}
+function cell(parent,r,i,inTable){
+  if(i===0){
+    const s=E('span','id-pill');s.textContent='#'+String(r[0]).padStart(3,'0');parent.append(s);return;
+  }
+  if(i===1){
+    const s=E('span','badge '+(brandClass[r[1]]||''));s.textContent=r[1];parent.append(s);return;
+  }
+  if(i===3){
+    const s=E('span','dist-pill');s.textContent=r[3];parent.append(s);return;
+  }
+  if(i===5){
+    const wrap=inTable?E('div','addr-row'):parent;
+    const s=E('span');s.textContent=r[5];
+    const d=E('a','map');d.href=routeOf(r);d.target='_blank';d.rel='noopener noreferrer';d.textContent='從我的位置出發 ↗';
+    d.setAttribute('aria-label','從我的位置前往'+r[1]+' '+r[4]+'（另開）');
+    wrap.append(s,d);
+    if(inTable)parent.append(wrap);
+    return;
+  }
+  const s=E('span');s.textContent=r[i];parent.append(s);
+}
+function render(){refreshFilters();syncBrandChips();
+ const p=prefs[device()],fields=p.order.filter(i=>!p.hidden.includes(i)),data=found(),cardMode=cardsOn(),old=document.activeElement,focusSort=old&&old.dataset?old.dataset.sort:undefined,focusCard=old&&old.dataset?old.dataset.card:undefined;
+ $('status').textContent='顯示 '+data.length+'／'+rows.length+' 間分店';
+ for(const b of document.querySelectorAll('[data-mode]'))b.setAttribute('aria-pressed',String(b.dataset.mode===mode));
+ sort.replaceChildren(...p.order.map(i=>new Option(labels[i]+(p.hidden.includes(i)?'（已隱藏）':''),i)));sort.value=key;
+ $('dir').textContent=dir===1?'升序 ↑':'降序 ↓';$('cards').hidden=!cardMode;$('tablebox').hidden=cardMode;
+ if(cardMode){const frag=document.createDocumentFragment(),canFold=fields.some(i=>p.fold.includes(i));
+  $('expand').hidden=!canFold||!data.length;$('expand').textContent=data.length&&data.every(r=>expanded.has(r[0]))?'全部收合':'全部展開';
+  for(const r of data){const c=E('article','card'),dl=E('dl','fields'),isOpen=expanded.has(r[0]);
+   c.style.setProperty('--region',colors[r[2]]);c.setAttribute('aria-label','分店 '+r[0]+' '+r[1]+' '+r[4]);dl.id='fields-'+r[0];
+   for(const i of fields){if(!isOpen&&p.fold.includes(i))continue;const d=E('div','field'),dt=E('dt'),dd=E('dd');
+    d.dataset.field=i;dt.textContent=labels[i];cell(dd,r,i,false);d.append(dt,dd);dl.append(d);}
+   if(!dl.childElementCount){const note=E('span');note.textContent='展開卡片以查看分店資料';c.append(note);}
+   c.append(dl);
+   if(canFold){const b=E('button','toggle');b.dataset.card=r[0];b.textContent=isOpen?'收合資料 −':'展開資料 ＋';
+    b.setAttribute('aria-expanded',String(isOpen));b.setAttribute('aria-controls',dl.id);c.append(b);}
+   frag.append(c);}
+  if(!data.length){const a=E('p','empty');a.textContent='未找到符合條件的分店。';frag.append(a);}
+  $('cards').replaceChildren(frag);if(focusCard!=null){const t=$('cards').querySelector('[data-card="'+focusCard+'"]');if(t)t.focus();}
+ }else{$('expand').hidden=true;const head=E('tr'),frag=document.createDocumentFragment();
+  for(const i of fields){const th=E('th'),b=E('button');th.scope='col';b.dataset.sort=i;b.append(labels[i]);
+   const arrow=E('span');arrow.setAttribute('aria-hidden','true');arrow.textContent=i===key?(dir===1?'↑':'↓'):'↕';b.append(arrow);
+   if(i===key)th.setAttribute('aria-sort',dir===1?'ascending':'descending');th.append(b);head.append(th);}
+  for(const r of data){const tr=E('tr');for(const i of fields){const td=E('td');td.dataset.field=i;cell(td,r,i,true);tr.append(td);}frag.append(tr);}
+  if(!data.length){const tr=E('tr'),td=E('td');td.colSpan=fields.length;td.className='empty';td.textContent='未找到符合條件的分店。';tr.append(td);frag.append(tr);}
+  $('head').replaceChildren(head);$('body').replaceChildren(frag);
+  if(focusSort!=null){const t=$('head').querySelector('[data-sort="'+focusSort+'"]');if(t)t.focus();}}}
+q.addEventListener('input',render);
+for(const e of [brandf,region,district,namef])e.onchange=render;
+$('reset').onclick=()=>{q.value='';brandf.value='24/7 FITNESS';region.value=district.value=namef.value='';key=0;dir=1;$('exportmsg').textContent='';render();};
+sort.onchange=()=>{key=Number(sort.value);dir=1;render();};$('dir').onclick=()=>{dir*=-1;render();};
+$('head').onclick=e=>{const b=e.target.closest('[data-sort]');if(!b)return;const i=Number(b.dataset.sort);if(i===key)dir*=-1;else{key=i;dir=1;}render();};
+$('cards').onclick=e=>{const b=e.target.closest('[data-card]');if(!b)return;const i=Number(b.dataset.card);if(expanded.has(i))expanded.delete(i);else expanded.add(i);render();};
+$('expand').onclick=()=>{const data=found(),close=data.every(r=>expanded.has(r[0]));for(const r of data)close?expanded.delete(r[0]):expanded.add(r[0]);render();};
+for(const b of document.querySelectorAll('[data-mode]'))b.onclick=()=>{mode=b.dataset.mode;render();};
+mq.addEventListener('change',render);
+$('export').onclick=()=>{try{const data=found(),esc=v=>'"'+String(v).replaceAll('"','""')+'"';
+ const header=['編號','品牌','地區（18區）','分店','地址','路線連結'].map(esc).join(',');
+ const lines=data.map(r=>[r[0],r[1],r[3],r[4],r[5],routeOf(r)].map(esc).join(','));
+ const blob=new Blob(['\uFEFF'+[header,...lines].join('\r\n')],{type:'text/csv;charset=utf-8;'}),a=E('a');
+ a.href=URL.createObjectURL(blob);a.download='香港健身分店名單_'+new Date().toISOString().slice(0,10)+'.csv';
+ document.body.append(a);a.click();a.remove();
+ setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+ $('exportmsg').textContent='已匯出 '+data.length+' 間分店（CSV，可用 Excel 開啟）';
+ }catch(err){$('exportmsg').textContent='匯出失敗，請再試一次。';}};
+const current=()=>prefs[profile.value];
+function apply(msg){render();settings();$('message').textContent=msg;}
+function move(i,to,focus){const p=current(),from=p.order.indexOf(i);if(to<0||to>=all.length||to===from)return;
+ p.order.splice(from,1);p.order.splice(to,0,i);apply(labels[i]+'已移至第 '+(to+1)+' 項。');
+ if(focus){const li=items.querySelector('[data-field="'+i+'"]'),b=li.querySelector('[data-action="'+focus+'"]');(b.disabled?li.querySelector('.grip'):b).focus();}}
+function settings(){const p=current(),frag=document.createDocumentFragment();
+ p.order.forEach((i,j)=>{const li=E('li');li.dataset.field=i;
+  const grip=E('button','grip');grip.textContent='⠿';grip.setAttribute('aria-label','拖曳'+labels[i]);
+  const name=E('span');name.textContent=labels[i];const actions=E('span');
+  for(const [action,delta,glyph] of [['up',-1,'↑'],['down',1,'↓']]){const b=E('button');b.textContent=glyph;b.dataset.action=action;
+   b.disabled=j+delta<0||j+delta>=all.length;b.setAttribute('aria-label',(delta<0?'上移':'下移')+labels[i]);
+   b.onclick=()=>move(i,j+delta,action);actions.append(b);}
+  const show=E('label'),v=E('input'),fold=E('label'),f=E('input');
+  v.type=f.type='checkbox';v.dataset.pref='visible';f.dataset.pref='fold';
+  v.checked=!p.hidden.includes(i);f.checked=p.fold.includes(i);f.disabled=!v.checked;
+  v.setAttribute('aria-label','顯示'+labels[i]);f.setAttribute('aria-label',labels[i]+'只在卡片展開時顯示');
+  show.append(v,'顯示');fold.append(f,'收合');
+  v.onchange=()=>{if(!v.checked&&p.hidden.length===all.length-1){v.checked=true;$('message').textContent='請至少保留一個欄位。';return;}
+   p.hidden=v.checked?p.hidden.filter(k=>k!==i):[...p.hidden,i];apply('已更新顯示欄位。');
+   items.querySelector('[data-field="'+i+'"] [data-pref="visible"]').focus();};
+  f.onchange=()=>{p.fold=f.checked?[...p.fold,i]:p.fold.filter(k=>k!==i);apply('已更新卡片收合設定。');
+   items.querySelector('[data-field="'+i+'"] [data-pref="fold"]').focus();};
+  li.append(grip,name,show,fold,actions);frag.append(li);});
+ items.replaceChildren(frag);}
+$('settings').onclick=()=>{profile.value=device();settings();dialog.showModal();};
+profile.onchange=settings;
+for(const id of ['dismiss','done'])$(id).onclick=()=>dialog.close();
+$('restore').onclick=()=>{prefs[profile.value]=defaults();apply('已還原此版面預設。');};
+let drag=null;
+items.addEventListener('pointerdown',e=>{const b=e.target.closest('.grip');if(!b||!e.isPrimary||e.button!==0)return;
+ drag={id:e.pointerId,li:b.closest('li'),start:e.clientY,target:null,after:false,active:false};b.setPointerCapture(e.pointerId);});
+items.addEventListener('pointermove',e=>{if(!drag||drag.id!==e.pointerId||(!drag.active&&Math.abs(e.clientY-drag.start)<4))return;
+ drag.active=true;drag.li.classList.add('dragged');const d=dialog.getBoundingClientRect();
+ if(e.clientY>d.bottom-57)dialog.scrollTop+=14;else if(e.clientY<d.top+57)dialog.scrollTop-=14;
+ if(drag.target)drag.target.classList.remove('before','after');
+ const hit=document.elementFromPoint(e.clientX,e.clientY);
+ const li=hit&&hit.closest?hit.closest('#items li'):null;
+ drag.target=li&&li!==drag.li?li:null;
+ if(drag.target){const b=li.getBoundingClientRect();drag.after=e.clientY>b.top+b.height/2;li.classList.add(drag.after?'after':'before');}});
+function finish(e,cancel){if(!drag||drag.id!==e.pointerId)return;const li=drag.li,target=drag.target,after=drag.after,active=drag.active;
+ drag=null;li.classList.remove('dragged');if(target)target.classList.remove('before','after');
+ if(cancel||!active||!target)return;const i=Number(li.dataset.field),t=Number(target.dataset.field),o=current().order;
+ let to=o.indexOf(t)+(after?1:0);if(o.indexOf(i)<to)to--;move(i,to);}
+items.addEventListener('pointerup',e=>finish(e,false));
+items.addEventListener('pointercancel',e=>finish(e,true));
+render();
+</script>
+</body></html>
