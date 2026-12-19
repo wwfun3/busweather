@@ -1,0 +1,1814 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PitchPulse — 全球足球即時比分 & 8日賽程</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & Noto Sans TC -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'Noto Sans TC', 'system-ui', 'sans-serif'],
+                    },
+                    colors: {
+                        pitch: {
+                            950: '#070B14',
+                            900: '#0D1321',
+                            800: '#151E32',
+                            700: '#1E293B',
+                        }
+                    },
+                    animation: {
+                        'pulse-fast': 'pulse 1.5s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                        'goal-flash': 'goalFlash 2.2s ease-out',
+                    },
+                    keyframes: {
+                        goalFlash: {
+                            '0%': { backgroundColor: 'rgba(16, 185, 129, 0.35)', transform: 'scale(1.01)' },
+                            '100%': { backgroundColor: 'transparent', transform: 'scale(1)' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Custom utilities for sleek scrollbars and tabular numbers */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        .tabular-nums {
+            font-variant-numeric: tabular-nums;
+        }
+        /* Smooth glass backdrop */
+        .glass-header {
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-pitch-950 dark:text-slate-100 font-sans antialiased selection:bg-emerald-500/30 selection:text-emerald-400 min-h-screen flex flex-col">
+
+    <!-- ==================== STICKY TOP NAVIGATION ==================== -->
+    <header class="sticky top-0 z-40 glass-header bg-white/85 dark:bg-pitch-950/85 border-b border-slate-200 dark:border-slate-800/80 transition-colors">
+        <div class="max-w-5xl mx-auto px-3 sm:px-6 h-16 flex items-center justify-between gap-2">
+            <!-- Brand Logo -->
+            <div class="flex items-center gap-2.5 min-w-0">
+                <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-400 to-teal-600 flex items-center justify-center shadow-lg shadow-emerald-500/20 shrink-0">
+                    <svg class="w-5 h-5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="10"/>
+                        <polygon points="12 7 16.5 10.2 14.8 15.5 9.2 15.5 7.5 10.2 12 7"/>
+                        <line x1="12" y1="2" x2="12" y2="7"/>
+                        <line x1="21.5" y1="9" x2="16.5" y2="10.2"/>
+                        <line x1="17.8" y1="20" x2="14.8" y2="15.5"/>
+                        <line x1="6.2" y1="20" x2="9.2" y2="15.5"/>
+                        <line x1="2.5" y1="9" x2="7.5" y2="10.2"/>
+                    </svg>
+                </div>
+                <div class="truncate">
+                    <h1 class="text-base sm:text-lg font-extrabold tracking-tight leading-none flex items-center gap-1.5">
+                        <span>PitchPulse</span>
+                        <span class="hidden sm:inline-block text-[10px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded-md bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">LIVE</span>
+                    </h1>
+                    <p class="text-[11px] text-slate-500 dark:text-slate-400 truncate mt-0.5">全球足球即時比分 & 8日賽程</p>
+                </div>
+            </div>
+
+            <!-- Right Controls -->
+            <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+                <!-- Auto Refresh / Data Status Pill -->
+                <button id="refreshBtn" onclick="manualRefresh()" title="立即更新比分" class="flex items-center gap-1.5 px-2.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-pitch-800 dark:hover:bg-pitch-700 text-xs font-medium transition-all active:scale-95 border border-slate-200 dark:border-slate-700/60">
+                    <span id="liveDot" class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse-fast"></span>
+                    <span id="refreshCountdown" class="tabular-nums text-slate-700 dark:text-slate-300 hidden xs:inline">30s</span>
+                    <svg id="refreshIcon" class="w-3.5 h-3.5 text-slate-500 dark:text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                        <path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/>
+                        <path d="M21 3v5h-5"/>
+                    </svg>
+                </button>
+
+                <!-- API Source & Guide Modal Trigger -->
+                <button onclick="openApiModal()" class="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 dark:bg-indigo-500/15 dark:hover:bg-indigo-500/25 text-indigo-700 dark:text-indigo-300 text-xs font-semibold transition-all active:scale-95 border border-indigo-200 dark:border-indigo-500/30">
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M12 2L2 7l10 5 10-5-10-5z"/>
+                        <path d="M2 17l10 5 10-5"/>
+                        <path d="M2 12l10 5 10-5"/>
+                    </svg>
+                    <span id="currentSourceLabel" class="hidden sm:inline">Open API</span>
+                    <span class="sm:hidden">API</span>
+                </button>
+
+                <!-- Theme Toggle -->
+                <button onclick="toggleTheme()" aria-label="切換深淺色主題" class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-pitch-800 dark:hover:bg-pitch-700 text-slate-600 dark:text-slate-300 transition-all active:scale-95 border border-slate-200 dark:border-slate-700/60">
+                    <svg id="sunIcon" class="w-4 h-4 hidden dark:block" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
+                    </svg>
+                    <svg id="moonIcon" class="w-4 h-4 block dark:hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+                    </svg>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- ==================== MAIN CONTENT ==================== -->
+    <main class="flex-1 max-w-5xl w-full mx-auto px-3 sm:px-6 py-4 sm:py-6 space-y-4 sm:space-y-5">
+
+        <!-- Active Data Source Banner -->
+        <div id="sourceBanner" class="flex flex-wrap items-center justify-between gap-2 px-3.5 py-2.5 rounded-2xl bg-gradient-to-r from-emerald-500/10 via-teal-500/5 to-indigo-500/10 border border-emerald-500/20 text-xs">
+            <div class="flex items-center gap-2">
+                <span class="inline-flex items-center justify-center w-5 h-5 rounded-full bg-emerald-500/20 text-emerald-500 font-bold">⚡</span>
+                <span id="sourceBannerText" class="text-slate-700 dark:text-slate-300 font-medium">
+                    正在連接 <strong class="text-emerald-600 dark:text-emerald-400">ESPN 全球足球 Open API</strong>（免 Key，涵蓋五大聯賽、歐戰及世界各地所有足球聯賽）
+                </span>
+            </div>
+            <button onclick="toggleDemoModeQuick()" id="quickModeBtn" class="px-2.5 py-1 rounded-lg bg-white/80 dark:bg-pitch-800 hover:bg-white dark:hover:bg-pitch-700 text-slate-700 dark:text-slate-200 font-semibold border border-slate-200 dark:border-slate-700 transition-colors">
+                切換模擬即時演示
+            </button>
+        </div>
+
+        <!-- 8-DAY SCHEDULE DATE PICKER -->
+        <section aria-label="8日賽程日期選擇">
+            <div class="flex items-center justify-between mb-2 px-1">
+                <h2 class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
+                    <svg class="w-3.5 h-3.5 text-emerald-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                        <rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>
+                    </svg>
+                    8日賽程 (今日至下週同日)
+                </h2>
+                <span id="selectedDateFullLabel" class="text-xs font-medium text-slate-500 dark:text-slate-400"></span>
+            </div>
+            <!-- Scrollable 8-day strip -->
+            <div id="dateStrip" class="flex gap-2 overflow-x-auto no-scrollbar pb-1 snap-x">
+                <!-- Populated dynamically by JS -->
+            </div>
+        </section>
+
+        <!-- SEARCH & LEAGUE FILTERS -->
+        <section class="space-y-3">
+            <!-- Search Bar & Quick Reset -->
+            <div class="flex items-center gap-2">
+                <div class="relative flex-1">
+                    <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+                    </svg>
+                    <input id="searchInput" type="text" placeholder="搜尋全球球隊、聯賽、地區 (例如：阿仙奴、皇馬、日職、巴甲)..." oninput="renderMatches()" class="w-full pl-10 pr-9 py-2.5 rounded-xl bg-white dark:bg-pitch-900 border border-slate-200 dark:border-slate-800 text-sm placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/50 focus:border-emerald-500 transition-all">
+                    <button id="clearSearchBtn" onclick="clearSearch()" class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 p-1">
+                        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                    </button>
+                </div>
+
+                <!-- Reset Filters Button (shown when any filter is active) -->
+                <button id="resetFiltersBtn" onclick="resetFilters()" class="hidden shrink-0 items-center gap-1 px-3 py-2.5 rounded-xl bg-slate-200/80 hover:bg-slate-300/80 dark:bg-pitch-800 dark:hover:bg-pitch-700 text-slate-700 dark:text-slate-200 text-xs font-bold transition-all active:scale-95 border border-slate-300/60 dark:border-slate-700/60">
+                    <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+                    <span class="hidden sm:inline">重設</span>
+                </button>
+            </div>
+
+            <!-- Pull-Down Menus Filter Grid (2x2 on Mobile, 4-column on Desktop) -->
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-2.5">
+                <!-- 1. League / Region Pull-Down -->
+                <div class="space-y-1">
+                    <label for="leagueSelect" class="block text-[11px] font-bold text-slate-500 dark:text-slate-400 px-1">聯賽 / 地區</label>
+                    <div class="relative">
+                        <select id="leagueSelect" onchange="onLeagueChange(this.value)" class="w-full appearance-none pl-3 pr-8 py-2.5 rounded-xl bg-white dark:bg-pitch-900 border border-slate-200 dark:border-slate-800 text-xs sm:text-sm font-semibold text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-emerald-500/50 focus:border-emerald-500 transition-all cursor-pointer truncate">
+                            <option value="all">🌍 全球全部賽事</option>
+                        </select>
+                        <svg class="w-4 h-4 text-slate-400 absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="6 9 12 15 18 9"/></svg>
+                    </div>
+                </div>
+
+                <!-- 2. Timeslot Pull-Down -->
+                <div class="space-y-1">
+                    <label for="timeslotSelect" class="block text-[11px] font-bold text-slate-500 dark:text-slate-400 px-1">開賽時段</label>
+                    <div class="relative">
+                        <select id="timeslotSelect" onchange="onTimeslotChange(this.value)" class="w-full appearance-none pl-3 pr-8 py-2.5 rounded-xl bg-white dark:bg-pitch-900 border border-slate-200 dark:border-slate-800 text-xs sm:text-sm font-semibold text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-emerald-500/50 focus:border-emerald-500 transition-all cursor-pointer truncate">
+                            <option value="all">🕒 全部時段</option>
+                        </select>
+                        <svg class="w-4 h-4 text-slate-400 absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="6 9 12 15 18 9"/></svg>
+                    </div>
+                </div>
+
+                <!-- 3. Match Status Pull-Down -->
+                <div class="space-y-1">
+                    <label for="statusSelect" class="block text-[11px] font-bold text-slate-500 dark:text-slate-400 px-1">賽事狀態</label>
+                    <div class="relative">
+                        <select id="statusSelect" onchange="onStatusChange(this.value)" class="w-full appearance-none pl-3 pr-8 py-2.5 rounded-xl bg-white dark:bg-pitch-900 border border-slate-200 dark:border-slate-800 text-xs sm:text-sm font-semibold text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-emerald-500/50 focus:border-emerald-500 transition-all cursor-pointer truncate">
+                            <option value="all">📋 全部狀態</option>
+                            <option value="live">🔴 進行中 (LIVE)</option>
+                            <option value="fav">★ 我的關注</option>
+                            <option value="pre">⏳ 未開賽</option>
+                            <option value="post">✅ 已完場</option>
+                        </select>
+                        <svg class="w-4 h-4 text-slate-400 absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="6 9 12 15 18 9"/></svg>
+                    </div>
+                </div>
+
+                <!-- 4. Grouping / View Mode Pull-Down -->
+                <div class="space-y-1">
+                    <label for="viewModeSelect" class="block text-[11px] font-bold text-slate-500 dark:text-slate-400 px-1">顯示分組</label>
+                    <div class="relative">
+                        <select id="viewModeSelect" onchange="onViewModeChange(this.value)" class="w-full appearance-none pl-3 pr-8 py-2.5 rounded-xl bg-white dark:bg-pitch-900 border border-slate-200 dark:border-slate-800 text-xs sm:text-sm font-semibold text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-emerald-500/50 focus:border-emerald-500 transition-all cursor-pointer truncate">
+                            <option value="league">🏆 按聯賽分組</option>
+                            <option value="timeslot">🕒 按開賽時段分組</option>
+                        </select>
+                        <svg class="w-4 h-4 text-slate-400 absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="6 9 12 15 18 9"/></svg>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SUMMARY STATS BAR -->
+        <div id="statsBar" class="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400 px-1">
+            <span id="matchSummaryText">正在載入賽事數據...</span>
+            <span id="lastUpdatedText" class="tabular-nums"></span>
+        </div>
+
+        <!-- MATCHES CONTAINER -->
+        <section id="matchesContainer" class="space-y-4 min-h-[320px]">
+            <!-- Skeleton Loading State initially -->
+        </section>
+
+    </main>
+
+    <!-- ==================== FOOTER ==================== -->
+    <footer class="mt-8 border-t border-slate-200 dark:border-slate-800/80 py-6 text-center text-xs text-slate-500 dark:text-slate-400">
+        <div class="max-w-5xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-2">
+            <p>PitchPulse 全球足球即時比分 &bull; 支援五大聯賽、歐聯/歐霸/歐協聯及全球賽事</p>
+            <button onclick="openApiModal()" class="text-indigo-500 hover:text-indigo-400 font-medium underline underline-offset-4">
+                查看免費 Football Open API 比較與設定
+            </button>
+        </div>
+    </footer>
+
+    <!-- ==================== MATCH DETAIL MODAL ==================== -->
+    <div id="matchModal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-slate-950/75 backdrop-blur-sm p-0 sm:p-4 transition-opacity" onclick="closeMatchModal(event)">
+        <div class="w-full sm:max-w-lg bg-white dark:bg-pitch-900 rounded-t-3xl sm:rounded-3xl border-t sm:border border-slate-200 dark:border-slate-700/80 shadow-2xl overflow-hidden max-h-[88vh] flex flex-col" onclick="event.stopPropagation()">
+            <!-- Modal Header -->
+            <div class="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between bg-slate-50/80 dark:bg-pitch-950/60">
+                <div class="flex items-center gap-2 min-w-0">
+                    <span id="modalLeagueFlag" class="text-lg">⚽</span>
+                    <div class="truncate">
+                        <h3 id="modalLeagueName" class="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-200 truncate">聯賽名稱</h3>
+                        <p id="modalVenue" class="text-[11px] text-slate-500 dark:text-slate-400 truncate">球場 / 時間</p>
+                    </div>
+                </div>
+                <button onclick="closeMatchModal()" class="p-2 rounded-xl hover:bg-slate-200 dark:hover:bg-pitch-800 text-slate-500 transition-colors">
+                    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                </button>
+            </div>
+            <!-- Modal Body -->
+            <div id="modalBody" class="p-5 overflow-y-auto space-y-5">
+                <!-- Populated dynamically -->
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== OPEN API SETTINGS & GUIDE MODAL ==================== -->
+    <div id="apiModal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-slate-950/75 backdrop-blur-sm p-0 sm:p-4" onclick="closeApiModal(event)">
+        <div class="w-full sm:max-w-2xl bg-white dark:bg-pitch-900 rounded-t-3xl sm:rounded-3xl border-t sm:border border-slate-200 dark:border-slate-700/80 shadow-2xl overflow-hidden max-h-[90vh] flex flex-col" onclick="event.stopPropagation()">
+            <div class="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between bg-slate-50/80 dark:bg-pitch-950/60">
+                <div>
+                    <h3 class="text-base font-extrabold text-slate-900 dark:text-white flex items-center gap-2">
+                        <span>🔌</span> 數據來源設定 & Open API 指南
+                    </h3>
+                    <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">選擇即時比分 API 來源，或比較常見免費足球 API</p>
+                </div>
+                <button onclick="closeApiModal()" class="p-2 rounded-xl hover:bg-slate-200 dark:hover:bg-pitch-800 text-slate-500">
+                    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                </button>
+            </div>
+
+            <div class="p-5 overflow-y-auto space-y-5 text-sm">
+                <!-- Data Source Selection -->
+                <div class="space-y-2.5">
+                    <label class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">選擇數據來源 (Data Source)</label>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                        <button onclick="selectApiSource('espn')" id="src-btn-espn" class="api-src-card text-left p-3.5 rounded-2xl border transition-all">
+                            <div class="flex items-center justify-between">
+                                <span class="font-bold text-slate-900 dark:text-white">ESPN Public API</span>
+                                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-500">推薦 / 免Key</span>
+                            </div>
+                            <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">支援瀏覽器直連 (CORS)，覆蓋五大聯賽、歐聯、歐霸、歐協聯及全球賽事。</p>
+                        </button>
+
+                        <button onclick="selectApiSource('demo')" id="src-btn-demo" class="api-src-card text-left p-3.5 rounded-2xl border transition-all">
+                            <div class="flex items-center justify-between">
+                                <span class="font-bold text-slate-900 dark:text-white">模擬即時演示 (Demo)</span>
+                                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-500">離線可用</span>
+                            </div>
+                            <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">完整8日五大聯賽與歐戰賽程，含即時跳動時鐘與模擬入球推送效果。</p>
+                        </button>
+
+                        <button onclick="selectApiSource('openligadb')" id="src-btn-openligadb" class="api-src-card text-left p-3.5 rounded-2xl border transition-all">
+                            <div class="flex items-center justify-between">
+                                <span class="font-bold text-slate-900 dark:text-white">OpenLigaDB</span>
+                                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-sky-500/15 text-sky-500">完全開源免Key</span>
+                            </div>
+                            <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">德國社群維護的免費 API，支援德甲 (Bundesliga) 即時比分與賽程。</p>
+                        </button>
+
+                        <button onclick="selectApiSource('apifootball')" id="src-btn-apifootball" class="api-src-card text-left p-3.5 rounded-2xl border transition-all">
+                            <div class="flex items-center justify-between">
+                                <span class="font-bold text-slate-900 dark:text-white">API-Football (v3)</span>
+                                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-indigo-500/15 text-indigo-400">需免費 Key</span>
+                            </div>
+                            <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">支援 1,000+ 聯賽。免費方案每日 100 次請求 (支援瀏覽器直連)。</p>
+                        </button>
+                    </div>
+
+                    <!-- Optional API Key Input for API-Football -->
+                    <div id="apiKeyBox" class="hidden mt-3 p-3.5 rounded-2xl bg-slate-50 dark:bg-pitch-950 border border-slate-200 dark:border-slate-800 space-y-2">
+                        <label for="apiKeyInput" class="block text-xs font-semibold text-slate-700 dark:text-slate-300">輸入您的 API-Football (x-apisports-key) 金鑰：</label>
+                        <div class="flex gap-2">
+                            <input id="apiKeyInput" type="password" placeholder="貼上您的 API Key..." class="flex-1 px-3 py-2 rounded-xl bg-white dark:bg-pitch-900 border border-slate-200 dark:border-slate-700 text-xs focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                            <button onclick="saveApiKeyAndFetch()" class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-bold transition-colors">儲存並載入</button>
+                        </div>
+                        <p class="text-[11px] text-slate-500">金鑰僅儲存於您的瀏覽器 localStorage，不會上傳至任何第三方伺服器。</p>
+                    </div>
+                </div>
+
+                <!-- Comparison Table of User's Mentioned Open APIs -->
+                <div class="space-y-2">
+                    <h4 class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">常見 Football Open API 比較參考</h4>
+                    <div class="overflow-x-auto rounded-2xl border border-slate-200 dark:border-slate-800">
+                        <table class="w-full text-left text-xs border-collapse">
+                            <thead class="bg-slate-100 dark:bg-pitch-950 text-slate-600 dark:text-slate-300">
+                                <tr>
+                                    <th class="p-2.5 font-bold">API 服務</th>
+                                    <th class="p-2.5 font-bold">免費額度</th>
+                                    <th class="p-2.5 font-bold">涵蓋範圍 & 備註</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-200 dark:divide-slate-800 text-slate-700 dark:text-slate-300">
+                                <tr>
+                                    <td class="p-2.5 font-semibold text-emerald-600 dark:text-emerald-400">ESPN Public API</td>
+                                    <td class="p-2.5">免 Key / 無嚴格限流</td>
+                                    <td class="p-2.5">五大聯賽、歐戰、美職、沙職等；支援前端 CORS 直連（本頁預設）。</td>
+                                </tr>
+                                <tr>
+                                    <td class="p-2.5 font-semibold">football-data.org</td>
+                                    <td class="p-2.5">10 次/分鐘 (需 Key)</td>
+                                    <td class="p-2.5">免費版含五大聯賽 + 歐聯；瀏覽器直連需透過後端代理避開 CORS。</td>
+                                </tr>
+                                <tr>
+                                    <td class="p-2.5 font-semibold">API-Football</td>
+                                    <td class="p-2.5">100 次/天 (需 Key)</td>
+                                    <td class="p-2.5">全球 1,000+ 聯賽最齊全，數據詳細（陣容/統計/賠率）。</td>
+                                </tr>
+                                <tr>
+                                    <td class="p-2.5 font-semibold">TheSportsDB</td>
+                                    <td class="p-2.5">免費版免 Key (v1)</td>
+                                    <td class="p-2.5">球隊資料/隊徽極佳，但即時比分 (Live) 需付費 Patreon 方案。</td>
+                                </tr>
+                                <tr>
+                                    <td class="p-2.5 font-semibold">OpenLigaDB</td>
+                                    <td class="p-2.5">完全免費免 Key</td>
+                                    <td class="p-2.5">主力為德甲 (1/2/3 Liga) 及德國盃，社群驅動，支援 CORS。</td>
+                                </tr>
+                                <tr>
+                                    <td class="p-2.5 font-semibold">Sportmonks (Free)</td>
+                                    <td class="p-2.5">限特定聯賽 (蘇超/丹超)</td>
+                                    <td class="p-2.5">企業級高穩定度，但免費版不含五大聯賽與歐聯。</td>
+                                </tr>
+                                <tr>
+                                    <td class="p-2.5 font-semibold">API Ninjas / BigBallsData</td>
+                                    <td class="p-2.5">需 Key / 額度有限</td>
+                                    <td class="p-2.5">適合輕量查詢或特定統計數據，即時比分覆蓋度不如前者。</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== TOAST NOTIFICATION ==================== -->
+    <div id="toastContainer" class="fixed bottom-4 left-1/2 -translate-x-1/2 z-50 flex flex-col gap-2 pointer-events-none w-[92%] max-w-md"></div>
+
+    <!-- ==================== APPLICATION LOGIC ==================== -->
+    <script>
+        /**
+         * PitchPulse — Global Football Live Scores & 8-Day Schedule
+         * Architecture:
+         *  - Worldwide Open API fetcher (ESPN global scorepanel/scoreboard with multi-day TZ alignment, OpenLigaDB, API-Football v3)
+         *  - Dual View Modes: Group by League (按聯賽) & Group by Local Timeslot (按時段)
+         *  - Built-in realistic 8-day Worldwide Live Demo & Goal Simulator fallback
+         *  - 8-day dynamic date navigation (Today -> Today + 7 days)
+         */
+
+        // ==================== CONFIGURATION & LEAGUE / TIMESLOT DEFINITIONS ====================
+        const LEAGUES = [
+            { id: 'all', name: '全球全部賽事', short: '全部', flag: '🌍' },
+            { id: 'uefa', name: '歐洲賽事 (歐聯/歐霸/歐協)', short: '歐戰', flag: '🏆' },
+            { id: 'eng.1', name: '英格蘭超級聯賽', short: '英超', flag: '🏴󠁧󠁢󠁥󠁮󠁧󠁿' },
+            { id: 'esp.1', name: '西班牙甲組聯賽', short: '西甲', flag: '🇪🇸' },
+            { id: 'ita.1', name: '意大利甲組聯賽', short: '意甲', flag: '🇮🇹' },
+            { id: 'ger.1', name: '德國甲組聯賽', short: '德甲', flag: '🇩🇪' },
+            { id: 'fra.1', name: '法國甲組聯賽', short: '法甲', flag: '🇫🇷' },
+            { id: 'europe_other', name: '歐洲其他聯賽/盃賽', short: '其他歐洲', flag: '🇪🇺' },
+            { id: 'asia_oceania', name: '亞洲 / 大洋洲聯賽', short: '亞太/中東', flag: '🌏' },
+            { id: 'americas', name: '南北美洲聯賽', short: '美洲', flag: '🌎' },
+            { id: 'africa_intl', name: '非洲 / 國際賽事', short: '非洲/國際', flag: '🌐' }
+        ];
+
+        // Local-time timeslot buckets for chronological "By Timeslot" view
+        const TIMESLOTS = [
+            { id: 'late_night', label: '凌晨時段', range: '00:00 - 05:59', short: '凌晨 00-06', icon: '🌌', minHour: 0, maxHour: 5 },
+            { id: 'morning', label: '早上時段', range: '06:00 - 11:59', short: '早上 06-12', icon: '🌅', minHour: 6, maxHour: 11 },
+            { id: 'afternoon', label: '下午時段', range: '12:00 - 17:59', short: '下午 12-18', icon: '☀️', minHour: 12, maxHour: 17 },
+            { id: 'evening', label: '傍晚時段', range: '18:00 - 20:59', short: '傍晚 18-21', icon: '🌆', minHour: 18, maxHour: 20 },
+            { id: 'prime_night', label: '晚間黃金檔', range: '21:00 - 23:59', short: '晚間 21-24', icon: '🌙', minHour: 21, maxHour: 23 }
+        ];
+
+        // Known league metadata dictionary for Traditional Chinese localization, flags & priority sorting
+        const LEAGUE_META_MAP = {
+            'uefa.champions': { name: '歐洲聯賽冠軍盃 (歐聯)', short: '歐聯', flag: '⭐', filterKey: 'uefa', priority: 1 },
+            'uefa.europa': { name: '歐霸盃 (UEL)', short: '歐霸', flag: '🟠', filterKey: 'uefa', priority: 2 },
+            'uefa.europa.conf': { name: '歐洲協會聯賽 (歐協聯)', short: '歐協聯', flag: '🟢', filterKey: 'uefa', priority: 3 },
+            'uefa.nations': { name: '歐洲國家聯賽', short: '歐國聯', flag: '🇪🇺', filterKey: 'uefa', priority: 3 },
+            'eng.1': { name: '英格蘭超級聯賽 (英超)', short: '英超', flag: '🏴󠁧󠁢󠁥󠁮󠁧󠁿', filterKey: 'eng.1', priority: 4 },
+            'esp.1': { name: '西班牙甲組聯賽 (西甲)', short: '西甲', flag: '🇪🇸', filterKey: 'esp.1', priority: 5 },
+            'ita.1': { name: '意大利甲組聯賽 (意甲)', short: '意甲', flag: '🇮🇹', filterKey: 'ita.1', priority: 6 },
+            'ger.1': { name: '德國甲組聯賽 (德甲)', short: '德甲', flag: '🇩🇪', filterKey: 'ger.1', priority: 7 },
+            'fra.1': { name: '法國甲組聯賽 (法甲)', short: '法甲', flag: '🇫🇷', filterKey: 'fra.1', priority: 8 },
+            'eng.fa': { name: '英格蘭足總盃', short: '足總盃', flag: '🏴󠁧󠁢󠁥󠁮󠁧󠁿', filterKey: 'europe_other', priority: 10 },
+            'eng.league_cup': { name: '英格蘭聯賽盃', short: '聯賽盃', flag: '🏴󠁧󠁢󠁥󠁮󠁧󠁿', filterKey: 'europe_other', priority: 11 },
+            'eng.2': { name: '英格蘭冠軍聯賽 (英冠)', short: '英冠', flag: '🏴󠁧󠁢󠁥󠁮󠁧󠁿', filterKey: 'europe_other', priority: 12 },
+            'esp.copa_del_rey': { name: '西班牙國王盃', short: '國王盃', flag: '🇪🇸', filterKey: 'europe_other', priority: 13 },
+            'ita.coppa_italia': { name: '意大利盃', short: '意盃', flag: '🇮🇹', filterKey: 'europe_other', priority: 14 },
+            'ger.dfb_pokal': { name: '德國盃', short: '德國盃', flag: '🇩🇪', filterKey: 'europe_other', priority: 15 },
+            'ned.1': { name: '荷蘭甲組聯賽 (荷甲)', short: '荷甲', flag: '🇳🇱', filterKey: 'europe_other', priority: 16 },
+            'por.1': { name: '葡萄牙超級聯賽 (葡超)', short: '葡超', flag: '🇵🇹', filterKey: 'europe_other', priority: 17 },
+            'sco.1': { name: '蘇格蘭超級聯賽 (蘇超)', short: '蘇超', flag: '🏴󠁧󠁢󠁳󠁣󠁴󠁿', filterKey: 'europe_other', priority: 18 },
+            'tur.1': { name: '土耳其超級聯賽 (土超)', short: '土超', flag: '🇹🇷', filterKey: 'europe_other', priority: 19 },
+            'bel.1': { name: '比利時甲組聯賽 (比甲)', short: '比甲', flag: '🇧🇪', filterKey: 'europe_other', priority: 20 },
+            'gre.1': { name: '希臘超級聯賽 (希超)', short: '希超', flag: '🇬🇷', filterKey: 'europe_other', priority: 21 },
+            'sui.1': { name: '瑞士超級聯賽 (瑞超)', short: '瑞超', flag: '🇨🇭', filterKey: 'europe_other', priority: 22 },
+            'aut.1': { name: '奧地利甲組聯賽', short: '奧甲', flag: '🇦🇹', filterKey: 'europe_other', priority: 23 },
+            'ksa.1': { name: '沙特阿拉伯職業聯賽 (沙職)', short: '沙職', flag: '🇸🇦', filterKey: 'asia_oceania', priority: 30 },
+            'afc.champions': { name: '亞洲聯賽冠軍盃 (亞冠)', short: '亞冠', flag: '🏆', filterKey: 'asia_oceania', priority: 31 },
+            'jpn.1': { name: '日本職業足球聯賽 (J1)', short: '日職', flag: '🇯🇵', filterKey: 'asia_oceania', priority: 32 },
+            'kor.1': { name: '韓國K聯賽 (K1)', short: '韓職', flag: '🇰🇷', filterKey: 'asia_oceania', priority: 33 },
+            'chn.1': { name: '中國足球超級聯賽 (中超)', short: '中超', flag: '🇨🇳', filterKey: 'asia_oceania', priority: 34 },
+            'aus.1': { name: '澳洲職業足球聯賽 (澳職)', short: '澳職', flag: '🇦🇺', filterKey: 'asia_oceania', priority: 35 },
+            'tha.1': { name: '泰國甲組聯賽 (泰超)', short: '泰超', flag: '🇹🇭', filterKey: 'asia_oceania', priority: 36 },
+            'ind.1': { name: '印度超級聯賽', short: '印超', flag: '🇮🇳', filterKey: 'asia_oceania', priority: 37 },
+            'usa.1': { name: '美國職業足球大聯盟 (MLS)', short: 'MLS', flag: '🇺🇸', filterKey: 'americas', priority: 40 },
+            'mex.1': { name: '墨西哥超級聯賽 (墨超)', short: '墨超', flag: '🇲🇽', filterKey: 'americas', priority: 41 },
+            'conmebol.libertadores': { name: '南美自由盃', short: '自由盃', flag: '🏆', filterKey: 'americas', priority: 42 },
+            'conmebol.sudamericana': { name: '南美球會盃', short: '南美盃', flag: '🏆', filterKey: 'americas', priority: 43 },
+            'bra.1': { name: '巴西甲組聯賽 (巴甲)', short: '巴甲', flag: '🇧🇷', filterKey: 'americas', priority: 44 },
+            'arg.1': { name: '阿根廷甲組聯賽 (阿甲)', short: '阿甲', flag: '🇦🇷', filterKey: 'americas', priority: 45 },
+            'col.1': { name: '哥倫比亞甲組聯賽', short: '哥甲', flag: '🇨🇴', filterKey: 'americas', priority: 46 },
+            'chi.1': { name: '智利甲組聯賽', short: '智甲', flag: '🇨🇱', filterKey: 'americas', priority: 47 },
+            'fifa.world': { name: 'FIFA 世界盃', short: '世界盃', flag: '🌐', filterKey: 'africa_intl', priority: 1 },
+            'fifa.friendly': { name: '國際友誼賽', short: '國際賽', flag: '🌐', filterKey: 'africa_intl', priority: 50 },
+            'caf.nations': { name: '非洲國家盃', short: '非國盃', flag: '🌍', filterKey: 'africa_intl', priority: 51 },
+            'caf.champions': { name: '非洲冠軍聯賽', short: '非冠', flag: '🌍', filterKey: 'africa_intl', priority: 52 },
+            'rsa.1': { name: '南非超級聯賽', short: '南非超', flag: '🇿🇦', filterKey: 'africa_intl', priority: 53 },
+            'egy.1': { name: '埃及超級聯賽', short: '埃及超', flag: '🇪🇬', filterKey: 'africa_intl', priority: 54 }
+        };
+
+        // Fallback priority list only used if global scorepanel endpoint is unavailable
+        const ESPN_FALLBACK_SLUGS = [
+            'uefa.champions', 'uefa.europa', 'uefa.europa.conf',
+            'eng.1', 'esp.1', 'ita.1', 'ger.1', 'fra.1',
+            'eng.2', 'eng.fa', 'eng.league_cup', 'ned.1', 'por.1', 'sco.1', 'tur.1', 'bel.1',
+            'ksa.1', 'jpn.1', 'kor.1', 'aus.1', 'usa.1', 'mex.1', 'bra.1', 'arg.1', 'fifa.friendly'
+        ];
+
+        // Infer region, flag, and localized label for ANY worldwide league slug
+        function inferLeagueMeta(slug, rawName, rawAbbrev) {
+            const key = (slug || '').toLowerCase();
+            if (LEAGUE_META_MAP[key]) {
+                return LEAGUE_META_MAP[key];
+            }
+
+            const prefix = key.split('.')[0];
+            const euroPrefixes = {
+                eng: '🏴󠁧󠁢󠁥󠁮󠁧󠁿', esp: '🇪🇸', ita: '🇮🇹', ger: '🇩🇪', fra: '🇫🇷', ned: '🇳🇱', por: '🇵🇹',
+                sco: '🏴󠁧󠁢󠁳󠁣󠁴󠁿', bel: '🇧🇪', tur: '🇹🇷', gre: '🇬🇷', sui: '🇨🇭', aut: '🇦🇹', den: '🇩🇰',
+                swe: '🇸🇪', nor: '🇳🇴', pol: '🇵🇱', cze: '🇨🇿', rus: '🇷🇺', ukr: '🇺🇦', rou: '🇷🇴',
+                cro: '🇭🇷', srb: '🇷🇸', irl: '🇮🇪', nir: '🇬🇧', wal: '🏴󠁧󠁢󠁷󠁬󠁳󠁿', fin: '🇫🇮', isl: '🇮🇸', hun: '🇭🇺', uefa: '🇪🇺'
+            };
+            const asiaPrefixes = {
+                jpn: '🇯🇵', kor: '🇰🇷', chn: '🇨🇳', ksa: '🇸🇦', aus: '🇦🇺', nzl: '🇳🇿', tha: '🇹🇭',
+                ind: '🇮🇳', idn: '🇮🇩', mas: '🇲🇾', sgp: '🇸🇬', hkg: '🇭🇰', qat: '🇶🇦', uae: '🇦🇪',
+                irn: '🇮🇷', vie: '🇻🇳', afc: '🌏'
+            };
+            const americasPrefixes = {
+                usa: '🇺🇸', mex: '🇲🇽', can: '🇨🇦', bra: '🇧🇷', arg: '🇦🇷', col: '🇨🇴', chi: '🇨🇱',
+                uru: '🇺🇾', per: '🇵🇪', ecu: '🇪🇨', par: '🇵🇾', ven: '🇻🇪', bol: '🇧🇴', crc: '🇨🇷',
+                concacaf: '🌎', conmebol: '🌎'
+            };
+            const africaPrefixes = {
+                egy: '🇪🇬', rsa: '🇿🇦', mar: '🇲🇦', tun: '🇹🇳', alg: '🇩🇿', nga: '🇳🇬', gha: '🇬🇭',
+                sen: '🇸🇳', cmr: '🇨🇲', civ: '🇨🇮', ken: '🇰🇪', caf: '🌍', fifa: '🌐', global: '🌐'
+            };
+
+            let flag = '⚽';
+            let filterKey = 'europe_other';
+            let priority = 70;
+
+            if (prefix === 'uefa') { flag = '🏆'; filterKey = 'uefa'; priority = 9; }
+            else if (euroPrefixes[prefix]) { flag = euroPrefixes[prefix]; filterKey = 'europe_other'; priority = 28; }
+            else if (asiaPrefixes[prefix]) { flag = asiaPrefixes[prefix]; filterKey = 'asia_oceania'; priority = 38; }
+            else if (americasPrefixes[prefix]) { flag = americasPrefixes[prefix]; filterKey = 'americas'; priority = 48; }
+            else if (africaPrefixes[prefix]) { flag = africaPrefixes[prefix]; filterKey = 'africa_intl'; priority = 58; }
+            else { flag = '🌐'; filterKey = 'africa_intl'; priority = 65; }
+
+            const displayName = rawName || slug || '國際足球賽事';
+            const shortName = rawAbbrev || (displayName.length > 10 ? displayName.slice(0, 10) : displayName);
+
+            return { name: displayName, short: shortName, flag, filterKey, priority };
+        }
+
+        function getTimeslotForHour(hour) {
+            const h = Number.isFinite(hour) ? ((hour % 24) + 24) % 24 : 21;
+            const slot = TIMESLOTS.find(t => h >= t.minHour && h <= t.maxHour);
+            return slot ? slot.id : 'prime_night';
+        }
+
+        // ==================== APPLICATION STATE ====================
+        const state = {
+            dates: [],               // Array of 8 Date objects (Today -> +7 days)
+            selectedDateIdx: 0,      // 0 to 7
+            selectedLeague: 'all',   // Filter key ('all', region/league filterKey, or 'slug:...')
+            viewMode: localStorage.getItem('pitchpulse_viewmode') || 'league', // 'league' | 'timeslot'
+            selectedTimeslot: 'all', // 'all' | timeslot id
+            statusFilter: 'live',     // 'all' | 'live' | 'fav' | 'pre' | 'post' (Default: LIVE)
+            favorites: JSON.parse(localStorage.getItem('pitchpulse_favs') || '[]'),
+            pinnedLeagues: JSON.parse(localStorage.getItem('pitchpulse_pinned_leagues') || '[]'),
+            apiSource: localStorage.getItem('pitchpulse_source') || 'espn', // 'espn' | 'demo' | 'openligadb' | 'apifootball'
+            apiFootballKey: localStorage.getItem('pitchpulse_apifootball_key') || '',
+            matchesByDate: {},       // Cache: { 'YYYY-MM-DD': [MatchObj, ...] }
+            isLoading: false,
+            countdown: 30,
+            refreshInterval: null,
+            demoTickInterval: null,
+            recentGoals: new Set(),  // Match IDs to flash on goal
+        };
+
+        // ==================== DATE UTILITIES (8-DAY WINDOW) ====================
+        function toLocalIsoDate(dateObj) {
+            const yyyy = dateObj.getFullYear();
+            const mm = String(dateObj.getMonth() + 1).padStart(2, '0');
+            const dd = String(dateObj.getDate()).padStart(2, '0');
+            return `${yyyy}-${mm}-${dd}`;
+        }
+
+        function toCompactDate(dateObj) {
+            return toLocalIsoDate(dateObj).replace(/-/g, '');
+        }
+
+        function initDates() {
+            const today = new Date();
+            today.setHours(0, 0, 0, 0);
+            state.dates = [];
+            const weekdays = ['週日', '週一', '週二', '週三', '週四', '週五', '週六'];
+            for (let i = 0; i < 8; i++) {
+                const d = new Date(today);
+                d.setDate(today.getDate() + i);
+                const iso = toLocalIsoDate(d);
+                state.dates.push({
+                    index: i,
+                    dateObj: d,
+                    iso,
+                    compact: toCompactDate(d),
+                    dayLabel: i === 0 ? '今日' : (i === 1 ? '明日' : weekdays[d.getDay()]),
+                    weekday: weekdays[d.getDay()],
+                    shortDate: `${d.getMonth() + 1}/${d.getDate()}`,
+                    fullLabel: `${d.getFullYear()}年${d.getMonth() + 1}月${d.getDate()}日 (${weekdays[d.getDay()]})`
+                });
+            }
+        }
+
+        function formatLocalTime(isoString) {
+            if (!isoString) return '--:--';
+            try {
+                const d = new Date(isoString);
+                return d.toLocaleTimeString('zh-HK', { hour: '2-digit', minute: '2-digit', hour12: false });
+            } catch {
+                return '--:--';
+            }
+        }
+
+        // ==================== UI RENDERERS ====================
+        function renderDateStrip() {
+            const container = document.getElementById('dateStrip');
+            container.innerHTML = state.dates.map((d, idx) => {
+                const isSelected = idx === state.selectedDateIdx;
+                return `
+                    <button onclick="selectDate(${idx})" class="snap-start shrink-0 min-w-[68px] sm:min-w-[82px] py-2.5 px-3 rounded-2xl flex flex-col items-center justify-center border transition-all active:scale-95 ${
+                        isSelected
+                            ? 'bg-emerald-500 text-white border-emerald-400 shadow-lg shadow-emerald-500/25'
+                            : 'bg-white dark:bg-pitch-900 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-800 hover:border-emerald-500/40'
+                    }">
+                        <span class="text-[11px] font-bold ${isSelected ? 'text-emerald-50' : 'text-slate-400 dark:text-slate-400'}">${d.dayLabel}</span>
+                        <span class="text-sm font-extrabold tabular-nums mt-0.5">${d.shortDate}</span>
+                    </button>
+                `;
+            }).join('');
+
+            document.getElementById('selectedDateFullLabel').textContent = state.dates[state.selectedDateIdx].fullLabel;
+        }
+
+        function setSelectHighlight(selectEl, isActive) {
+            if (!selectEl) return;
+            selectEl.classList.toggle('border-emerald-500', isActive);
+            selectEl.classList.toggle('dark:border-emerald-500', isActive);
+            selectEl.classList.toggle('bg-emerald-50/60', isActive);
+            selectEl.classList.toggle('dark:bg-emerald-500/10', isActive);
+            selectEl.classList.toggle('border-slate-200', !isActive);
+            selectEl.classList.toggle('dark:border-slate-800', !isActive);
+            selectEl.classList.toggle('bg-white', !isActive);
+            selectEl.classList.toggle('dark:bg-pitch-900', !isActive);
+        }
+
+        function renderFilterDropdowns(allMatches = []) {
+            // 1. League / Region Pull-Down (Categories + Active Day Competitions)
+            const leagueSelect = document.getElementById('leagueSelect');
+            const categoryCounts = { all: allMatches.length };
+            const singleLeaguesMap = new Map();
+
+            allMatches.forEach(m => {
+                categoryCounts[m.filterKey] = (categoryCounts[m.filterKey] || 0) + 1;
+                if (!singleLeaguesMap.has(m.leagueSlug)) {
+                    singleLeaguesMap.set(m.leagueSlug, {
+                        slug: m.leagueSlug,
+                        name: m.leagueName,
+                        flag: m.leagueFlag,
+                        priority: m.priority || 99,
+                        count: 0
+                    });
+                }
+                singleLeaguesMap.get(m.leagueSlug).count += 1;
+            });
+
+            const categoryOptions = LEAGUES.map(l => {
+                const count = categoryCounts[l.id] || 0;
+                return `<option value="${l.id}">${l.flag} ${l.name} (${count})</option>`;
+            }).join('');
+
+            const activeLeagues = Array.from(singleLeaguesMap.values())
+                .sort((a, b) => (a.priority - b.priority) || a.name.localeCompare(b.name));
+
+            const pinnedActiveLeagues = activeLeagues.filter(sl => state.pinnedLeagues.includes(sl.slug));
+            const pinnedLeagueOptions = pinnedActiveLeagues.length > 0
+                ? `<optgroup label="📌 已置頂聯賽 (${pinnedActiveLeagues.length})">
+                    ${pinnedActiveLeagues.map(sl => `<option value="slug:${sl.slug}">📌 ${sl.flag} ${sl.name} (${sl.count})</option>`).join('')}
+                   </optgroup>`
+                : '';
+
+            const singleLeagueOptions = activeLeagues.length > 0
+                ? `<optgroup label="當日全球單一聯賽 (${activeLeagues.length})">
+                    ${activeLeagues.map(sl => `<option value="slug:${sl.slug}">${state.pinnedLeagues.includes(sl.slug) ? '📌 ' : ''}${sl.flag} ${sl.name} (${sl.count})</option>`).join('')}
+                   </optgroup>`
+                : '';
+
+            leagueSelect.innerHTML = `${pinnedLeagueOptions}<optgroup label="焦點賽事 & 全球地區">${categoryOptions}</optgroup>${singleLeagueOptions}`;
+            // Fallback to 'all' if previously selected single league doesn't exist on this date
+            if (state.selectedLeague.startsWith('slug:') && !singleLeaguesMap.has(state.selectedLeague.slice(5))) {
+                state.selectedLeague = 'all';
+            }
+            leagueSelect.value = state.selectedLeague;
+            setSelectHighlight(leagueSelect, state.selectedLeague !== 'all');
+
+            // 2. Timeslot Pull-Down (with live counts)
+            const timeslotSelect = document.getElementById('timeslotSelect');
+            const slotCounts = { all: allMatches.length };
+            TIMESLOTS.forEach(t => slotCounts[t.id] = 0);
+            allMatches.forEach(m => {
+                if (slotCounts[m.timeslotId] !== undefined) slotCounts[m.timeslotId] += 1;
+            });
+
+            timeslotSelect.innerHTML = [
+                `<option value="all">🕒 全部時段 (${slotCounts.all})</option>`,
+                ...TIMESLOTS.map(t => `<option value="${t.id}">${t.icon} ${t.label} ${t.range} (${slotCounts[t.id]})</option>`)
+            ].join('');
+            timeslotSelect.value = state.selectedTimeslot;
+            setSelectHighlight(timeslotSelect, state.selectedTimeslot !== 'all');
+
+            // 3. Match Status Pull-Down (with live counts)
+            const statusSelect = document.getElementById('statusSelect');
+            const liveCount = allMatches.filter(m => m.state === 'live').length;
+            const favCount = allMatches.filter(m => state.favorites.includes(m.id)).length;
+            const preCount = allMatches.filter(m => m.state === 'pre').length;
+            const postCount = allMatches.filter(m => m.state === 'post').length;
+
+            statusSelect.innerHTML = `
+                <option value="all">📋 全部狀態 (${allMatches.length})</option>
+                <option value="live">🔴 進行中 LIVE (${liveCount})</option>
+                <option value="fav">★ 我的關注 (${favCount})</option>
+                <option value="pre">⏳ 未開賽 (${preCount})</option>
+                <option value="post">✅ 已完場 (${postCount})</option>
+            `;
+            statusSelect.value = state.statusFilter;
+            setSelectHighlight(statusSelect, state.statusFilter !== 'all');
+
+            // 4. Grouping / View Mode Pull-Down
+            const viewModeSelect = document.getElementById('viewModeSelect');
+            viewModeSelect.value = state.viewMode;
+            setSelectHighlight(viewModeSelect, state.viewMode === 'timeslot');
+        }
+
+        function renderSkeleton() {
+            const container = document.getElementById('matchesContainer');
+            container.innerHTML = [1, 2, 3].map(() => `
+                <div class="rounded-2xl bg-white dark:bg-pitch-900 border border-slate-200 dark:border-slate-800/80 overflow-hidden animate-pulse">
+                    <div class="px-4 py-3 bg-slate-50 dark:bg-pitch-800/50 border-b border-slate-200 dark:border-slate-800 flex items-center gap-2">
+                        <div class="w-5 h-5 rounded-full bg-slate-200 dark:bg-slate-700"></div>
+                        <div class="h-3.5 w-36 rounded bg-slate-200 dark:bg-slate-700"></div>
+                    </div>
+                    <div class="divide-y divide-slate-100 dark:divide-slate-800/70">
+                        ${[1, 2].map(() => `
+                            <div class="p-4 flex items-center justify-between gap-3">
+                                <div class="w-12 h-4 rounded bg-slate-200 dark:bg-slate-700"></div>
+                                <div class="flex-1 flex items-center justify-end gap-2">
+                                    <div class="h-4 w-24 rounded bg-slate-200 dark:bg-slate-700"></div>
+                                    <div class="w-6 h-6 rounded-full bg-slate-200 dark:bg-slate-700"></div>
+                                </div>
+                                <div class="w-14 h-7 rounded-lg bg-slate-200 dark:bg-slate-700"></div>
+                                <div class="flex-1 flex items-center justify-start gap-2">
+                                    <div class="w-6 h-6 rounded-full bg-slate-200 dark:bg-slate-700"></div>
+                                    <div class="h-4 w-24 rounded bg-slate-200 dark:bg-slate-700"></div>
+                                </div>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function teamBadgeHtml(logoUrl, teamName) {
+            const initials = (teamName || 'FC').slice(0, 2).toUpperCase();
+            if (logoUrl) {
+                return `<img src="${logoUrl}" alt="${teamName}" loading="lazy" onerror="this.onerror=null;this.outerHTML='<div class=\\'w-6 h-6 sm:w-7 sm:h-7 rounded-full bg-slate-200 dark:bg-pitch-800 text-[10px] font-bold flex items-center justify-center text-slate-600 dark:text-slate-300 shrink-0\\'>${initials}</div>'" class="w-6 h-6 sm:w-7 sm:h-7 object-contain shrink-0">`;
+            }
+            return `<div class="w-6 h-6 sm:w-7 sm:h-7 rounded-full bg-gradient-to-br from-slate-200 to-slate-300 dark:from-pitch-700 dark:to-pitch-800 text-[10px] font-bold flex items-center justify-center text-slate-700 dark:text-slate-200 shrink-0">${initials}</div>`;
+        }
+
+        function renderMatches() {
+            const container = document.getElementById('matchesContainer');
+            const currentIso = state.dates[state.selectedDateIdx].iso;
+            const allMatches = state.matchesByDate[currentIso] || [];
+
+            // Refresh pull-down options & counts
+            renderFilterDropdowns(allMatches);
+
+            // Search query
+            const searchEl = document.getElementById('searchInput');
+            const query = (searchEl.value || '').trim().toLowerCase();
+            document.getElementById('clearSearchBtn').classList.toggle('hidden', !query);
+
+            // Show reset button if any filter or search is active
+            const hasActiveFilter = Boolean(
+                query ||
+                state.selectedLeague !== 'all' ||
+                state.selectedTimeslot !== 'all' ||
+                state.statusFilter !== 'all'
+            );
+            const resetBtn = document.getElementById('resetFiltersBtn');
+            resetBtn.classList.toggle('hidden', !hasActiveFilter);
+            resetBtn.classList.toggle('flex', hasActiveFilter);
+
+            const liveCount = allMatches.filter(m => m.state === 'live').length;
+
+            // Apply all pull-down & search filters
+            const filtered = allMatches.filter(m => {
+                if (state.statusFilter === 'live' && m.state !== 'live') return false;
+                if (state.statusFilter === 'fav' && !state.favorites.includes(m.id)) return false;
+                if (state.statusFilter === 'pre' && m.state !== 'pre') return false;
+                if (state.statusFilter === 'post' && m.state !== 'post') return false;
+
+                if (state.selectedLeague !== 'all') {
+                    if (state.selectedLeague.startsWith('slug:')) {
+                        if (m.leagueSlug !== state.selectedLeague.slice(5)) return false;
+                    } else if (m.filterKey !== state.selectedLeague) {
+                        return false;
+                    }
+                }
+
+                if (state.selectedTimeslot !== 'all' && m.timeslotId !== state.selectedTimeslot) {
+                    return false;
+                }
+
+                if (query) {
+                    const hay = `${m.home.name} ${m.away.name} ${m.leagueName} ${m.leagueShort} ${m.leagueSlug}`.toLowerCase();
+                    if (!hay.includes(query)) return false;
+                }
+                return true;
+            });
+
+            // Update summary text
+            const uniqueLeagues = new Set(filtered.map(m => m.leagueSlug)).size;
+            const modeTag = state.viewMode === 'timeslot' ? '按開賽時段排序' : '按聯賽分組';
+            document.getElementById('matchSummaryText').textContent =
+                `顯示 ${filtered.length} 場賽事（橫跨 ${uniqueLeagues} 項全球聯賽 • ${liveCount} 場進行中 • ${modeTag}）`;
+
+            if (filtered.length === 0) {
+                container.innerHTML = `
+                    <div class="rounded-3xl bg-white dark:bg-pitch-900 border border-slate-200 dark:border-slate-800 p-10 text-center space-y-3">
+                        <div class="w-14 h-14 mx-auto rounded-2xl bg-slate-100 dark:bg-pitch-800 flex items-center justify-center text-2xl">⚽</div>
+                        <h3 class="text-base font-bold text-slate-800 dark:text-slate-200">此篩選條件下暫無賽事</h3>
+                        <p class="text-xs text-slate-500 dark:text-slate-400 max-w-sm mx-auto">
+                            所選日期、時段或聯賽可能沒有安排比賽。您可以切換其他日期、重設篩選，或點擊下方切換至「模擬即時演示」查看世界各地聯賽與各時段效果。
+                        </p>
+                        <div class="flex flex-wrap items-center justify-center gap-2 pt-2">
+                            <button onclick="resetFilters()" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-pitch-800 dark:hover:bg-pitch-700 text-xs font-bold transition-colors">重設篩選</button>
+                            ${state.apiSource !== 'demo' ? `<button onclick="selectApiSource('demo'); closeApiModal();" class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-bold transition-colors">切換模擬即時數據</button>` : ''}
+                        </div>
+                    </div>
+                `;
+                return;
+            }
+
+            // ===== MODE A: GROUP BY TIMESLOT (按時段) =====
+            if (state.viewMode === 'timeslot') {
+                const slotGroups = TIMESLOTS.map(slot => {
+                    const matches = filtered
+                        .filter(m => m.timeslotId === slot.id)
+                        .sort((a, b) => (a.timestamp - b.timestamp) || (a.priority - b.priority));
+                    return { ...slot, matches };
+                }).filter(g => g.matches.length > 0);
+
+                container.innerHTML = slotGroups.map(group => {
+                    const liveInSlot = group.matches.filter(m => m.state === 'live').length;
+                    return `
+                        <div class="rounded-2xl bg-white dark:bg-pitch-900 border border-slate-200/90 dark:border-slate-800/90 shadow-sm overflow-hidden">
+                            <!-- Timeslot Header -->
+                            <div class="px-4 py-2.5 bg-slate-50/90 dark:bg-pitch-800/60 border-b border-slate-200/80 dark:border-slate-800 flex items-center justify-between gap-2">
+                                <div class="flex items-center gap-2 min-w-0">
+                                    <span class="text-base shrink-0">${group.icon}</span>
+                                    <h3 class="text-xs sm:text-sm font-extrabold text-slate-800 dark:text-slate-100 truncate">${group.label}</h3>
+                                    <span class="text-[11px] font-bold px-2 py-0.5 rounded-md bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 tabular-nums shrink-0">${group.range}</span>
+                                </div>
+                                <div class="flex items-center gap-1.5 shrink-0">
+                                    ${liveInSlot > 0 ? `<span class="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full bg-rose-500/15 text-rose-500"><span class="w-1.5 h-1.5 rounded-full bg-rose-500 animate-pulse-fast"></span>${liveInSlot} LIVE</span>` : ''}
+                                    <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-slate-200/70 dark:bg-pitch-950/70 text-slate-600 dark:text-slate-400 tabular-nums">${group.matches.length} 場</span>
+                                </div>
+                            </div>
+
+                            <!-- Chronological Match Rows with League Tags -->
+                            <div class="divide-y divide-slate-100 dark:divide-slate-800/70">
+                                ${group.matches.map(m => renderMatchRow(m, true)).join('')}
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+                return;
+            }
+
+            // ===== MODE B: GROUP BY LEAGUE (按聯賽) =====
+            const groups = {};
+            filtered.forEach(m => {
+                if (!groups[m.leagueSlug]) {
+                    groups[m.leagueSlug] = {
+                        slug: m.leagueSlug,
+                        name: m.leagueName,
+                        flag: m.leagueFlag,
+                        logo: m.leagueLogo || '',
+                        priority: m.priority || 99,
+                        isPinned: state.pinnedLeagues.includes(m.leagueSlug),
+                        matches: []
+                    };
+                }
+                groups[m.leagueSlug].matches.push(m);
+            });
+
+            const sortedGroups = Object.values(groups)
+                .map(g => ({ ...g, matches: g.matches.sort((a, b) => a.timestamp - b.timestamp) }))
+                .sort((a, b) => (Number(b.isPinned) - Number(a.isPinned)) || (a.priority - b.priority) || a.name.localeCompare(b.name));
+
+            container.innerHTML = sortedGroups.map(group => `
+                <div class="rounded-2xl bg-white dark:bg-pitch-900 border ${group.isPinned ? 'border-amber-400/60 dark:border-amber-500/50 ring-1 ring-amber-400/20' : 'border-slate-200/90 dark:border-slate-800/90'} shadow-sm overflow-hidden">
+                    <!-- League Header -->
+                    <div class="px-4 py-2.5 ${group.isPinned ? 'bg-amber-50/70 dark:bg-amber-500/10' : 'bg-slate-50/90 dark:bg-pitch-800/60'} border-b border-slate-200/80 dark:border-slate-800 flex items-center justify-between gap-2">
+                        <div class="flex items-center gap-2 min-w-0">
+                            ${group.logo
+                                ? `<img src="${group.logo}" alt="" loading="lazy" onerror="this.style.display='none'" class="w-4 h-4 object-contain shrink-0">`
+                                : `<span class="text-base shrink-0">${group.flag}</span>`}
+                            <h3 class="text-xs sm:text-sm font-bold text-slate-800 dark:text-slate-100 truncate">${group.name}</h3>
+                            ${group.isPinned ? `<span class="hidden sm:inline-block text-[10px] font-bold px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-600 dark:text-amber-400 shrink-0">已置頂</span>` : ''}
+                        </div>
+                        <div class="flex items-center gap-1.5 shrink-0">
+                            <button onclick="togglePinLeague(event, '${group.slug}')" title="${group.isPinned ? '取消置頂聯賽' : '置頂此聯賽'}" aria-label="${group.isPinned ? '取消置頂聯賽' : '置頂此聯賽'}" class="p-1.5 rounded-lg transition-colors ${group.isPinned ? 'bg-amber-500/20 text-amber-500 hover:bg-amber-500/30' : 'text-slate-400 hover:text-amber-500 hover:bg-slate-200/70 dark:hover:bg-pitch-700/60'}">
+                                <svg class="w-3.5 h-3.5 ${group.isPinned ? 'fill-amber-500' : ''}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M12 17v5"/>
+                                    <path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"/>
+                                </svg>
+                            </button>
+                            <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-slate-200/70 dark:bg-pitch-950/70 text-slate-600 dark:text-slate-400 tabular-nums shrink-0">${group.matches.length} 場</span>
+                        </div>
+                    </div>
+
+                    <!-- Match Rows -->
+                    <div class="divide-y divide-slate-100 dark:divide-slate-800/70">
+                        ${group.matches.map(m => renderMatchRow(m, false)).join('')}
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function renderMatchRow(m, showLeagueBadge = false) {
+            const isFav = state.favorites.includes(m.id);
+            const isGoalFlash = state.recentGoals.has(m.id);
+            const isLive = m.state === 'live';
+            const isFinished = m.state === 'post';
+
+            // Status / kickoff badge
+            let statusHtml = '';
+            if (isLive) {
+                statusHtml = `
+                    <div class="flex flex-col items-center justify-center w-12 sm:w-14 shrink-0">
+                        <span class="inline-flex items-center gap-1 text-[11px] sm:text-xs font-extrabold text-emerald-600 dark:text-emerald-400 tabular-nums">
+                            <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse-fast"></span>
+                            ${m.clock}
+                        </span>
+                        ${m.isOvernight
+                            ? `<span class="text-[9px] font-bold text-amber-500 tabular-nums">前日 ${m.kickoffTime}</span>`
+                            : (showLeagueBadge ? `<span class="text-[10px] text-slate-400 tabular-nums">${m.kickoffTime}</span>` : '')}
+                    </div>
+                `;
+            } else if (isFinished) {
+                statusHtml = `
+                    <div class="flex flex-col items-center justify-center w-12 sm:w-14 shrink-0">
+                        <span class="text-[11px] font-bold text-slate-400 dark:text-slate-500">完場</span>
+                        ${showLeagueBadge ? `<span class="text-[10px] text-slate-400/80 tabular-nums">${m.kickoffTime}</span>` : ''}
+                    </div>
+                `;
+            } else {
+                statusHtml = `
+                    <div class="flex flex-col items-center justify-center w-12 sm:w-14 shrink-0">
+                        <span class="text-xs font-bold text-slate-700 dark:text-slate-300 tabular-nums">${m.kickoffTime}</span>
+                    </div>
+                `;
+            }
+
+            // Score pill
+            const scoreBg = isLive
+                ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border-emerald-500/30'
+                : (isFinished ? 'bg-slate-100 dark:bg-pitch-800 text-slate-900 dark:text-white border-slate-200 dark:border-slate-700/60' : 'bg-slate-50 dark:bg-pitch-950/60 text-slate-400 dark:text-slate-500 border-slate-200/70 dark:border-slate-800');
+
+            const scoreDisplay = m.state === 'pre' ? 'VS' : `${m.home.score} - ${m.away.score}`;
+
+            const homeWinner = isFinished && Number(m.home.score) > Number(m.away.score);
+            const awayWinner = isFinished && Number(m.away.score) > Number(m.home.score);
+
+            // Optional compact league tag shown in Timeslot mode
+            const isLeaguePinned = state.pinnedLeagues.includes(m.leagueSlug);
+            const leagueTagHtml = showLeagueBadge ? `
+                <div class="flex items-center justify-between px-3 sm:px-4 pt-2 -mb-1">
+                    <span class="inline-flex items-center gap-1 text-[10px] font-bold ${isLeaguePinned ? 'text-amber-600 dark:text-amber-400 bg-amber-500/15' : 'text-slate-500 dark:text-slate-400 bg-slate-100 dark:bg-pitch-800/80'} px-2 py-0.5 rounded-md max-w-[85%] truncate">
+                        ${isLeaguePinned ? '<span>📌</span>' : ''}
+                        <span>${m.leagueFlag}</span>
+                        <span class="truncate">${m.leagueName}</span>
+                    </span>
+                </div>
+            ` : '';
+
+            return `
+                <div onclick="openMatchModal('${m.id}')" class="group hover:bg-slate-50 dark:hover:bg-pitch-800/40 transition-colors cursor-pointer ${isGoalFlash ? 'animate-goal-flash' : ''}">
+                    ${leagueTagHtml}
+                    <div class="px-3 sm:px-4 ${showLeagueBadge ? 'py-2.5 sm:py-3' : 'py-3 sm:py-3.5'} flex items-center gap-2 sm:gap-3">
+                        <!-- Favorite Star -->
+                        <button onclick="toggleFavorite(event, '${m.id}')" aria-label="關注賽事" class="p-1.5 -ml-1 rounded-lg hover:bg-slate-200/70 dark:hover:bg-pitch-700/60 transition-colors shrink-0">
+                            <svg class="w-4 h-4 ${isFav ? 'text-amber-400 fill-amber-400' : 'text-slate-300 dark:text-slate-600 group-hover:text-slate-400'}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
+                            </svg>
+                        </button>
+
+                        <!-- Time / Status -->
+                        ${statusHtml}
+
+                        <!-- Home Team -->
+                        <div class="flex-1 min-w-0 flex items-center justify-end gap-2 text-right">
+                            <span class="text-xs sm:text-sm truncate ${homeWinner ? 'font-extrabold text-slate-950 dark:text-white' : 'font-semibold text-slate-700 dark:text-slate-200'}">${m.home.name}</span>
+                            ${teamBadgeHtml(m.home.logo, m.home.name)}
+                        </div>
+
+                        <!-- Score Box -->
+                        <div class="w-14 sm:w-16 py-1.5 rounded-xl border text-center text-xs sm:text-sm font-extrabold tabular-nums shrink-0 ${scoreBg}">
+                            ${scoreDisplay}
+                        </div>
+
+                        <!-- Away Team -->
+                        <div class="flex-1 min-w-0 flex items-center justify-start gap-2 text-left">
+                            ${teamBadgeHtml(m.away.logo, m.away.name)}
+                            <span class="text-xs sm:text-sm truncate ${awayWinner ? 'font-extrabold text-slate-950 dark:text-white' : 'font-semibold text-slate-700 dark:text-slate-200'}">${m.away.name}</span>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        // ==================== MATCH DETAIL MODAL ====================
+        function openMatchModal(matchId) {
+            const currentIso = state.dates[state.selectedDateIdx].iso;
+            const match = (state.matchesByDate[currentIso] || []).find(m => m.id === matchId);
+            if (!match) return;
+
+            document.getElementById('modalLeagueFlag').textContent = match.leagueFlag;
+            document.getElementById('modalLeagueName').textContent = match.leagueName;
+            document.getElementById('modalVenue').textContent = `${match.venue || '主場館'} • ${state.dates[state.selectedDateIdx].shortDate} ${match.kickoffTime}`;
+
+            const statusBadge = match.state === 'live'
+                ? `<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/15 text-emerald-500 text-xs font-extrabold"><span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse-fast"></span>進行中 ${match.clock}</span>`
+                : (match.state === 'post'
+                    ? `<span class="px-3 py-1 rounded-full bg-slate-200 dark:bg-pitch-800 text-slate-600 dark:text-slate-300 text-xs font-bold">完場 (FT)</span>`
+                    : `<span class="px-3 py-1 rounded-full bg-indigo-500/15 text-indigo-500 dark:text-indigo-400 text-xs font-bold">未開賽 ${match.kickoffTime}</span>`);
+
+            // Events timeline HTML
+            const eventsHtml = (match.events && match.events.length > 0)
+                ? `<div class="space-y-2">
+                    <h4 class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">關鍵事件 (Match Events)</h4>
+                    <div class="rounded-2xl bg-slate-50 dark:bg-pitch-950/70 border border-slate-200 dark:border-slate-800 divide-y divide-slate-200/70 dark:divide-slate-800/70">
+                        ${match.events.map(ev => `
+                            <div class="px-3.5 py-2.5 flex items-center justify-between text-xs gap-2">
+                                <div class="flex-1 ${ev.team === 'home' ? 'text-left font-semibold text-slate-800 dark:text-slate-100' : 'opacity-0'}">
+                                    ${ev.team === 'home' ? `${ev.icon} ${ev.player}` : ''}
+                                </div>
+                                <span class="px-2 py-0.5 rounded-md bg-slate-200/80 dark:bg-pitch-800 text-[11px] font-bold tabular-nums text-slate-600 dark:text-slate-300 shrink-0">${ev.minute}</span>
+                                <div class="flex-1 text-right ${ev.team === 'away' ? 'font-semibold text-slate-800 dark:text-slate-100' : 'opacity-0'}">
+                                    ${ev.team === 'away' ? `${ev.player} ${ev.icon}` : ''}
+                                </div>
+                            </div>
+                        `).join('')}
+                    </div>
+                  </div>`
+                : `<div class="p-4 rounded-2xl bg-slate-50 dark:bg-pitch-950/50 border border-slate-200/80 dark:border-slate-800 text-center text-xs text-slate-500">
+                    ${match.state === 'pre' ? '賽事尚未開始，開賽後將即時顯示入球與紅黃牌事件。' : '暫無詳細事件紀錄。'}
+                  </div>`;
+
+            // Stats bars HTML
+            let statsHtml = '';
+            if (match.stats && match.stats.length > 0) {
+                statsHtml = `
+                    <div class="space-y-3">
+                        <h4 class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">技術統計 (Match Stats)</h4>
+                        <div class="space-y-2.5 p-4 rounded-2xl bg-slate-50 dark:bg-pitch-950/70 border border-slate-200 dark:border-slate-800">
+                            ${match.stats.map(s => {
+                                const hVal = parseFloat(s.home) || 0;
+                                const aVal = parseFloat(s.away) || 0;
+                                const total = hVal + aVal || 1;
+                                const hPct = Math.round((hVal / total) * 100);
+                                return `
+                                    <div class="space-y-1">
+                                        <div class="flex justify-between text-xs font-bold tabular-nums">
+                                            <span class="text-emerald-600 dark:text-emerald-400">${s.home}</span>
+                                            <span class="text-slate-500 dark:text-slate-400 font-medium">${s.label}</span>
+                                            <span class="text-indigo-600 dark:text-indigo-400">${s.away}</span>
+                                        </div>
+                                        <div class="h-1.5 rounded-full bg-slate-200 dark:bg-pitch-800 overflow-hidden flex">
+                                            <div class="bg-emerald-500 h-full transition-all" style="width: ${hPct}%"></div>
+                                            <div class="bg-indigo-500 h-full flex-1"></div>
+                                        </div>
+                                    </div>
+                                `;
+                            }).join('')}
+                        </div>
+                    </div>
+                `;
+            }
+
+            document.getElementById('modalBody').innerHTML = `
+                <!-- Scoreboard Hero -->
+                <div class="flex flex-col items-center gap-3 py-2">
+                    ${statusBadge}
+                    <div class="w-full grid grid-cols-3 items-center gap-2 pt-2">
+                        <div class="flex flex-col items-center text-center gap-2">
+                            <div class="w-12 h-12 flex items-center justify-center">${teamBadgeHtml(match.home.logo, match.home.name).replace(/w-6 h-6 sm:w-7 sm:h-7/g, 'w-12 h-12')}</div>
+                            <span class="text-xs sm:text-sm font-bold leading-tight">${match.home.name}</span>
+                        </div>
+                        <div class="text-center">
+                            <div class="text-3xl sm:text-4xl font-black tracking-tight tabular-nums ${match.state === 'live' ? 'text-emerald-500' : ''}">
+                                ${match.state === 'pre' ? 'VS' : `${match.home.score} - ${match.away.score}`}
+                            </div>
+                        </div>
+                        <div class="flex flex-col items-center text-center gap-2">
+                            <div class="w-12 h-12 flex items-center justify-center">${teamBadgeHtml(match.away.logo, match.away.name).replace(/w-6 h-6 sm:w-7 sm:h-7/g, 'w-12 h-12')}</div>
+                            <span class="text-xs sm:text-sm font-bold leading-tight">${match.away.name}</span>
+                        </div>
+                    </div>
+                </div>
+                ${eventsHtml}
+                ${statsHtml}
+            `;
+
+            const modal = document.getElementById('matchModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeMatchModal(e) {
+            if (e && e.target !== e.currentTarget) return;
+            const modal = document.getElementById('matchModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        // ==================== API DATA FETCHING LAYER ====================
+        async function loadMatchesForSelectedDate(silent = false) {
+            const dateObj = state.dates[state.selectedDateIdx];
+            if (!silent) {
+                state.isLoading = true;
+                renderSkeleton();
+            }
+
+            try {
+                let matches = [];
+                if (state.apiSource === 'espn') {
+                    matches = await fetchFromESPN(dateObj);
+                } else if (state.apiSource === 'openligadb') {
+                    matches = await fetchFromOpenLigaDB(dateObj);
+                } else if (state.apiSource === 'apifootball') {
+                    matches = await fetchFromApiFootball(dateObj.iso);
+                } else {
+                    matches = getDemoMatchesForDate(dateObj.index, dateObj.iso);
+                }
+
+                // Detect goals compared to previous state for flash animation
+                const prevList = state.matchesByDate[dateObj.iso] || [];
+                const prevMap = new Map(prevList.map(m => [m.id, m]));
+                state.recentGoals.clear();
+
+                matches.forEach(m => {
+                    const old = prevMap.get(m.id);
+                    if (old && m.state === 'live' && (old.home.score !== m.home.score || old.away.score !== m.away.score)) {
+                        state.recentGoals.add(m.id);
+                        showToast(`⚽ 入球！${m.home.name} ${m.home.score} - ${m.away.score} ${m.away.name}`, 'emerald');
+                    }
+                });
+
+                state.matchesByDate[dateObj.iso] = matches;
+                document.getElementById('lastUpdatedText').textContent = `更新於 ${new Date().toLocaleTimeString('zh-HK', { hour12: false })}`;
+            } catch (err) {
+                console.error('API Fetch Error:', err);
+                showToast('即時 API 連線受限，已自動切換為模擬即時數據', 'amber');
+                state.matchesByDate[dateObj.iso] = getDemoMatchesForDate(dateObj.index, dateObj.iso);
+            } finally {
+                state.isLoading = false;
+                renderMatches();
+            }
+        }
+
+        /**
+         * Helper: Normalize an ESPN event object into PitchPulse Match format
+         */
+        function normalizeEspnEvent(ev, leagueInfo) {
+            const comp = ev.competitions?.[0];
+            if (!comp) return null;
+            const homeComp = comp.competitors?.find(c => c.homeAway === 'home') || comp.competitors?.[0];
+            const awayComp = comp.competitors?.find(c => c.homeAway === 'away') || comp.competitors?.[1];
+            if (!homeComp || !awayComp) return null;
+
+            const kickoffDate = new Date(ev.date);
+            const timestamp = isNaN(kickoffDate.getTime()) ? Date.now() : kickoffDate.getTime();
+            const localHour = isNaN(kickoffDate.getTime()) ? 21 : kickoffDate.getHours();
+            const localIso = isNaN(kickoffDate.getTime()) ? '' : toLocalIsoDate(kickoffDate);
+
+            const statusType = ev.status?.type || {};
+            let matchState = 'pre';
+            if (statusType.state === 'in') matchState = 'live';
+            else if (statusType.state === 'post' || statusType.completed) matchState = 'post';
+
+            const clock = statusType.shortDetail || ev.status?.displayClock || 'LIVE';
+
+            const slug = leagueInfo?.slug || ev.season?.slug || 'global';
+            const meta = inferLeagueMeta(slug, leagueInfo?.name, leagueInfo?.abbreviation);
+
+            // Parse goal / card events if provided
+            const events = (comp.details || []).map(d => {
+                const isHome = d.team?.id === homeComp.team?.id;
+                const icon = d.scoringPlay ? '⚽' : (d.redCard ? '🟥' : (d.yellowCard ? '🟨' : '•'));
+                const player = d.athletesInvolved?.[0]?.displayName || (d.scoringPlay ? '入球' : '事件');
+                return {
+                    team: isHome ? 'home' : 'away',
+                    minute: d.clock?.displayValue || '',
+                    icon,
+                    player
+                };
+            });
+
+            // Parse basic stats if available
+            const stats = [];
+            const hStats = homeComp.statistics || [];
+            const aStats = awayComp.statistics || [];
+            const statLabels = [
+                { key: 'possessionPct', label: '控球率 (%)' },
+                { key: 'totalShots', label: '射門次數' },
+                { key: 'shotsOnTarget', label: '射正次數' },
+                { key: 'wonCorners', label: '角球' }
+            ];
+            statLabels.forEach(sl => {
+                const hs = hStats.find(s => s.name === sl.key);
+                const as = aStats.find(s => s.name === sl.key);
+                if (hs && as) {
+                    stats.push({ label: sl.label, home: hs.displayValue, away: as.displayValue });
+                }
+            });
+
+            return {
+                id: `espn_${ev.id}`,
+                localIso,
+                timestamp,
+                localHour,
+                timeslotId: getTimeslotForHour(localHour),
+                leagueSlug: slug,
+                leagueName: meta.name,
+                leagueShort: meta.short,
+                leagueFlag: meta.flag,
+                leagueLogo: leagueInfo?.logos?.[0]?.href || '',
+                filterKey: meta.filterKey,
+                priority: meta.priority,
+                state: matchState,
+                clock: clock.replace('FT', '完場').replace('HT', '半場'),
+                kickoffTime: formatLocalTime(ev.date),
+                venue: comp.venue?.fullName || '',
+                home: {
+                    name: homeComp.team?.shortDisplayName || homeComp.team?.displayName || '主隊',
+                    logo: homeComp.team?.logo || '',
+                    score: homeComp.score ?? '0'
+                },
+                away: {
+                    name: awayComp.team?.shortDisplayName || awayComp.team?.displayName || '客隊',
+                    logo: awayComp.team?.logo || '',
+                    score: awayComp.score ?? '0'
+                },
+                events,
+                stats
+            };
+        }
+
+        /**
+         * 1. ESPN Worldwide Soccer Open API (Zero Key Required)
+         * Queries global `scorepanel` across [D-1, D, D+1] to guarantee 100% worldwide league
+         * coverage and exact local-timezone date matching (e.g. HKT/UTC+8).
+         * Also captures overnight LIVE matches that kicked off yesterday (D-1) and crossed midnight.
+         */
+        async function fetchFromESPN(dateObj) {
+            const targetIso = dateObj.iso;
+            const isToday = dateObj.index === 0;
+            const prevD = new Date(dateObj.dateObj); prevD.setDate(prevD.getDate() - 1);
+            const prevIso = toLocalIsoDate(prevD);
+            const nextD = new Date(dateObj.dateObj); nextD.setDate(nextD.getDate() + 1);
+            const compactDates = [toCompactDate(prevD), dateObj.compact, toCompactDate(nextD)];
+
+            const shouldInclude = (m) => {
+                if (!m) return false;
+                if (m.localIso === targetIso) return true;
+                // Include cross-midnight LIVE matches that kicked off yesterday
+                if (isToday && m.state === 'live' && m.localIso === prevIso) {
+                    m.isOvernight = true;
+                    return true;
+                }
+                return false;
+            };
+
+            const matchMap = new Map();
+
+            // Primary: Worldwide scorepanel (returns ALL global leagues grouped in data.scores[])
+            const panelResults = await Promise.allSettled(
+                compactDates.map(async cDate => {
+                    const url = `https://site.api.espn.com/apis/site/v2/sports/soccer/scorepanel?dates=${cDate}&limit=500`;
+                    const res = await fetch(url);
+                    if (!res.ok) return [];
+                    const data = await res.json();
+                    const parsed = [];
+
+                    if (Array.isArray(data.scores)) {
+                        data.scores.forEach(group => {
+                            const leagueInfo = group.leagues?.[0] || {};
+                            (group.events || []).forEach(ev => {
+                                const m = normalizeEspnEvent(ev, leagueInfo);
+                                if (shouldInclude(m)) parsed.push(m);
+                            });
+                        });
+                    }
+                    return parsed;
+                })
+            );
+
+            panelResults.forEach(r => {
+                if (r.status === 'fulfilled' && Array.isArray(r.value)) {
+                    r.value.forEach(m => matchMap.set(m.id, m));
+                }
+            });
+
+            // Secondary fallback if scorepanel returned no matches: query soccer/all/scoreboard + priority slugs
+            if (matchMap.size === 0) {
+                const allResults = await Promise.allSettled(
+                    compactDates.map(async cDate => {
+                        const res = await fetch(`https://site.api.espn.com/apis/site/v2/sports/soccer/all/scoreboard?dates=${cDate}&limit=500`);
+                        if (!res.ok) return [];
+                        const data = await res.json();
+                        const defaultLeague = data.leagues?.[0] || {};
+                        return (data.events || [])
+                            .map(ev => normalizeEspnEvent(ev, ev.league || defaultLeague))
+                            .filter(shouldInclude);
+                    })
+                );
+                allResults.forEach(r => {
+                    if (r.status === 'fulfilled' && Array.isArray(r.value)) {
+                        r.value.forEach(m => matchMap.set(m.id, m));
+                    }
+                });
+            }
+
+            // Tertiary fallback: query curated global slugs directly if still empty
+            if (matchMap.size === 0) {
+                const slugResults = await Promise.allSettled(
+                    ESPN_FALLBACK_SLUGS.map(async slug => {
+                        const res = await fetch(`https://site.api.espn.com/apis/site/v2/sports/soccer/${slug}/scoreboard?dates=${dateObj.compact}`);
+                        if (!res.ok) return [];
+                        const data = await res.json();
+                        const leagueInfo = { ...(data.leagues?.[0] || {}), slug };
+                        return (data.events || [])
+                            .map(ev => normalizeEspnEvent(ev, leagueInfo))
+                            .filter(Boolean);
+                    })
+                );
+                slugResults.forEach(r => {
+                    if (r.status === 'fulfilled' && Array.isArray(r.value)) {
+                        r.value.forEach(m => matchMap.set(m.id, m));
+                    }
+                });
+            }
+
+            return Array.from(matchMap.values()).sort((a, b) => (a.timestamp - b.timestamp) || (a.priority - b.priority));
+        }
+
+        /**
+         * 2. OpenLigaDB (Free, Open-source, CORS-enabled Bundesliga API)
+         */
+        async function fetchFromOpenLigaDB(dateObj) {
+            const isoDate = dateObj.iso;
+            const isToday = dateObj.index === 0;
+            const season = new Date().getMonth() < 6 ? new Date().getFullYear() - 1 : new Date().getFullYear();
+            const res = await fetch(`https://api.openligadb.de/getmatchdata/bl1/${season}`);
+            if (!res.ok) throw new Error('OpenLigaDB failed');
+            const data = await res.json();
+
+            const now = Date.now();
+            return data
+                .filter(m => {
+                    const d = new Date(m.matchDateTimeUTC);
+                    if (isNaN(d.getTime())) return false;
+                    const localIso = toLocalIsoDate(d);
+                    if (localIso === isoDate) return true;
+                    // Also include cross-midnight LIVE matches on Today's view
+                    const start = d.getTime();
+                    const isLive = !m.matchIsFinished && now >= start && now <= start + 130 * 60000;
+                    return isToday && isLive;
+                })
+                .map(m => {
+                    const finalRes = m.matchResults?.find(r => r.resultTypeID === 2) || m.matchResults?.[0];
+                    const kickoffDate = new Date(m.matchDateTimeUTC);
+                    const start = kickoffDate.getTime();
+                    const localHour = kickoffDate.getHours();
+                    const isOvernight = toLocalIsoDate(kickoffDate) !== isoDate;
+                    let matchState = 'pre';
+                    if (m.matchIsFinished) matchState = 'post';
+                    else if (now >= start && now <= start + 130 * 60000) matchState = 'live';
+
+                    return {
+                        id: `oldb_${m.matchID}`,
+                        isOvernight,
+                        timestamp: start,
+                        localHour,
+                        timeslotId: getTimeslotForHour(localHour),
+                        leagueSlug: 'ger.1',
+                        leagueName: '德國甲組聯賽 (OpenLigaDB)',
+                        leagueShort: '德甲',
+                        leagueFlag: '🇩🇪',
+                        filterKey: 'ger.1',
+                        priority: 1,
+                        state: matchState,
+                        clock: matchState === 'live' ? `${Math.min(90, Math.max(1, Math.floor((now - start) / 60000)))}'` : '',
+                        kickoffTime: formatLocalTime(m.matchDateTimeUTC),
+                        venue: m.location?.locationStadium || '德國主場',
+                        home: {
+                            name: m.team1?.shortName || m.team1?.teamName || '主隊',
+                            logo: m.team1?.teamIconUrl || '',
+                            score: finalRes ? finalRes.pointsTeam1 : 0
+                        },
+                        away: {
+                            name: m.team2?.shortName || m.team2?.teamName || '客隊',
+                            logo: m.team2?.teamIconUrl || '',
+                            score: finalRes ? finalRes.pointsTeam2 : 0
+                        },
+                        events: (m.goals || []).map(g => ({
+                            team: 'home',
+                            minute: `${g.matchMinute || ''}'`,
+                            icon: '⚽',
+                            player: `${g.goalGetterName || '入球'} (${g.scoreTeam1}-${g.scoreTeam2})`
+                        })),
+                        stats: []
+                    };
+                });
+        }
+
+        /**
+         * 3. API-Football v3 (Worldwide 1,000+ leagues; requires user's free x-apisports-key)
+         */
+        async function fetchFromApiFootball(isoDate) {
+            if (!state.apiFootballKey) {
+                showToast('請先於 API 設定中輸入您的 API-Football 金鑰', 'amber');
+                openApiModal();
+                return [];
+            }
+            const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || 'Asia/Hong_Kong';
+            const res = await fetch(`https://v3.football.api-sports.io/fixtures?date=${isoDate}&timezone=${encodeURIComponent(tz)}`, {
+                headers: { 'x-apisports-key': state.apiFootballKey }
+            });
+            if (!res.ok) throw new Error('API-Football error');
+            const json = await res.json();
+            const list = json.response || [];
+
+            const leagueMap = { 2: 'uefa', 3: 'uefa', 848: 'uefa', 39: 'eng.1', 140: 'esp.1', 135: 'ita.1', 78: 'ger.1', 61: 'fra.1' };
+            const asiaCountries = new Set(['Japan', 'South-Korea', 'China', 'Saudi-Arabia', 'Australia', 'Thailand', 'Qatar', 'UAE', 'Iran', 'India', 'Indonesia', 'Hong-Kong', 'Singapore', 'Malaysia', 'Vietnam']);
+            const americasCountries = new Set(['USA', 'Mexico', 'Brazil', 'Argentina', 'Colombia', 'Chile', 'Uruguay', 'Peru', 'Ecuador', 'Canada', 'Paraguay', 'Bolivia', 'Venezuela', 'Costa-Rica']);
+            const africaCountries = new Set(['Egypt', 'South-Africa', 'Morocco', 'Tunisia', 'Algeria', 'Nigeria', 'Ghana', 'Senegal', 'Cameroon', 'World']);
+
+            return list.map(item => {
+                const st = item.fixture?.status?.short || 'NS';
+                let matchState = 'pre';
+                if (['1H', 'HT', '2H', 'ET', 'P', 'LIVE'].includes(st)) matchState = 'live';
+                else if (['FT', 'AET', 'PEN'].includes(st)) matchState = 'post';
+
+                const kickoffDate = new Date(item.fixture.date);
+                const timestamp = isNaN(kickoffDate.getTime()) ? Date.now() : kickoffDate.getTime();
+                const localHour = isNaN(kickoffDate.getTime()) ? 21 : kickoffDate.getHours();
+
+                const lid = item.league?.id;
+                const country = item.league?.country || '';
+                let fKey = leagueMap[lid];
+                if (!fKey) {
+                    if (asiaCountries.has(country)) fKey = 'asia_oceania';
+                    else if (americasCountries.has(country)) fKey = 'americas';
+                    else if (africaCountries.has(country)) fKey = 'africa_intl';
+                    else fKey = 'europe_other';
+                }
+
+                return {
+                    id: `apif_${item.fixture.id}`,
+                    timestamp,
+                    localHour,
+                    timeslotId: getTimeslotForHour(localHour),
+                    leagueSlug: `apif_${lid}`,
+                    leagueName: `${country} - ${item.league.name}`,
+                    leagueShort: item.league.name,
+                    leagueFlag: fKey === 'uefa' ? '🏆' : (fKey === 'asia_oceania' ? '🌏' : (fKey === 'americas' ? '🌎' : (fKey === 'africa_intl' ? '🌍' : '🇪🇺'))),
+                    leagueLogo: item.league?.logo || '',
+                    filterKey: fKey,
+                    priority: leagueMap[lid] ? 2 : 35,
+                    state: matchState,
+                    clock: item.fixture.status.elapsed ? `${item.fixture.status.elapsed}'` : st,
+                    kickoffTime: formatLocalTime(item.fixture.date),
+                    venue: item.fixture.venue?.name || '',
+                    home: { name: item.teams.home.name, logo: item.teams.home.logo, score: item.goals.home ?? 0 },
+                    away: { name: item.teams.away.name, logo: item.teams.away.logo, score: item.goals.away ?? 0 },
+                    events: [],
+                    stats: []
+                };
+            });
+        }
+
+        // ==================== RICH 8-DAY WORLDWIDE DEMO & LIVE SIMULATOR ====================
+        const demoStore = {};
+
+        function attachDemoTiming(list, isoDate) {
+            return list.map(m => {
+                const [hh, mm] = (m.kickoffTime || '21:00').split(':').map(Number);
+                const localHour = Number.isFinite(hh) ? hh : 21;
+                const ts = new Date(`${isoDate}T${String(localHour).padStart(2, '0')}:${String(mm || 0).padStart(2, '0')}:00`).getTime();
+                return {
+                    ...m,
+                    timestamp: isNaN(ts) ? Date.now() : ts,
+                    localHour,
+                    timeslotId: getTimeslotForHour(localHour)
+                };
+            });
+        }
+
+        function getDemoMatchesForDate(dayIndex, isoDate) {
+            if (demoStore[isoDate]) return demoStore[isoDate];
+
+            const templates = {
+                0: [ // Today: Worldwide coverage across all 5 timeslots!
+                    // 凌晨 (00:00 - 05:59)
+                    { id: `demo_${dayIndex}_0a`, leagueSlug: 'fra.1', leagueName: '法國甲組聯賽 (法甲)', leagueShort: '法甲', leagueFlag: '🇫🇷', filterKey: 'fra.1', priority: 8, state: 'post', clock: '完場', kickoffTime: '03:45', venue: '王子公園球場', home: { name: '巴黎聖日耳門 PSG', logo: '', score: 2 }, away: { name: '馬賽 Marseille', logo: '', score: 0 }, events: [{ team: 'home', minute: "27'", icon: '⚽', player: 'O. Dembélé' }, { team: 'home', minute: "79'", icon: '⚽', player: 'B. Barcola' }], stats: [] },
+                    { id: `demo_${dayIndex}_0b`, leagueSlug: 'esp.1', leagueName: '西班牙甲組聯賽 (西甲)', leagueShort: '西甲', leagueFlag: '🇪🇸', filterKey: 'esp.1', priority: 5, state: 'post', clock: '完場', kickoffTime: '04:00', venue: '魯營球場', home: { name: '巴塞隆拿 Barcelona', logo: '', score: 3 }, away: { name: '維拉利爾 Villarreal', logo: '', score: 1 }, events: [{ team: 'home', minute: "19'", icon: '⚽', player: 'L. Yamal' }], stats: [] },
+                    // 早上 (06:00 - 11:59) - Americas
+                    { id: `demo_${dayIndex}_0c`, leagueSlug: 'bra.1', leagueName: '巴西甲組聯賽 (巴甲)', leagueShort: '巴甲', leagueFlag: '🇧🇷', filterKey: 'americas', priority: 44, state: 'post', clock: '完場', kickoffTime: '07:30', venue: '馬拉簡拿球場', home: { name: '法林明高 Flamengo', logo: '', score: 2 }, away: { name: '彭美拉斯 Palmeiras', logo: '', score: 2 }, events: [], stats: [] },
+                    { id: `demo_${dayIndex}_0d`, leagueSlug: 'usa.1', leagueName: '美國職業足球大聯盟 (MLS)', leagueShort: 'MLS', leagueFlag: '🇺🇸', filterKey: 'americas', priority: 40, state: 'post', clock: '完場', kickoffTime: '09:30', venue: '邁阿密主場', home: { name: '國際邁阿密 Inter Miami', logo: '', score: 3 }, away: { name: '洛杉磯FC LAFC', logo: '', score: 1 }, events: [{ team: 'home', minute: "35'", icon: '⚽', player: 'L. Messi' }], stats: [] },
+                    // 下午 (12:00 - 17:59) - Asia & Oceania
+                    { id: `demo_${dayIndex}_0e`, leagueSlug: 'jpn.1', leagueName: '日本職業足球聯賽 (J1)', leagueShort: '日職', leagueFlag: '🇯🇵', filterKey: 'asia_oceania', priority: 32, state: 'live', minute: 74, clock: "74'", kickoffTime: '14:00', venue: '日產體育場', home: { name: '橫濱水手 Yokohama FM', logo: '', score: 2 }, away: { name: '神戶勝利船 Vissel Kobe', logo: '', score: 1 }, events: [{ team: 'home', minute: "31'", icon: '⚽', player: 'Anderson Lopes' }], stats: [] },
+                    { id: `demo_${dayIndex}_0f`, leagueSlug: 'aus.1', leagueName: '澳洲職業足球聯賽 (澳職)', leagueShort: '澳職', leagueFlag: '🇦🇺', filterKey: 'asia_oceania', priority: 35, state: 'live', minute: 58, clock: "58'", kickoffTime: '16:35', venue: '墨爾本矩形球場', home: { name: '墨爾本城 Melbourne City', logo: '', score: 1 }, away: { name: '悉尼FC Sydney FC', logo: '', score: 1 }, events: [], stats: [] },
+                    // 傍晚 (18:00 - 20:59)
+                    { id: `demo_${dayIndex}_1`, leagueSlug: 'eng.1', leagueName: '英格蘭超級聯賽 (英超)', leagueShort: '英超', leagueFlag: '🏴󠁧󠁢󠁥󠁮󠁧󠁿', filterKey: 'eng.1', priority: 4, state: 'live', minute: 68, clock: "68'", kickoffTime: '20:30', venue: '酋長球場 (Emirates Stadium)', home: { name: '阿仙奴 Arsenal', logo: '', score: 2 }, away: { name: '利物浦 Liverpool', logo: '', score: 1 }, events: [{ team: 'home', minute: "18'", icon: '⚽', player: 'B. Saka' }, { team: 'away', minute: "41'", icon: '⚽', player: 'M. Salah' }, { team: 'home', minute: "62'", icon: '⚽', player: 'M. Ødegaard' }], stats: [{ label: '控球率 (%)', home: '54%', away: '46%' }, { label: '射門次數', home: '13', away: '9' }, { label: '射正次數', home: '6', away: '4' }, { label: '角球', home: '7', away: '4' }] },
+                    { id: `demo_${dayIndex}_4`, leagueSlug: 'ita.1', leagueName: '意大利甲組聯賽 (意甲)', leagueShort: '意甲', leagueFlag: '🇮🇹', filterKey: 'ita.1', priority: 6, state: 'post', clock: '完場', kickoffTime: '19:30', venue: '聖西路球場', home: { name: '國際米蘭 Inter', logo: '', score: 3 }, away: { name: '祖雲達斯 Juventus', logo: '', score: 1 }, events: [{ team: 'home', minute: "22'", icon: '⚽', player: 'L. Martínez' }, { team: 'home', minute: "55'", icon: '⚽', player: 'M. Thuram' }, { team: 'away', minute: "70'", icon: '⚽', player: 'D. Vlahović' }, { team: 'home', minute: "88'", icon: '⚽', player: 'N. Barella' }], stats: [{ label: '控球率 (%)', home: '52%', away: '48%' }, { label: '射門次數', home: '16', away: '10' }] },
+                    // 晚間黃金檔 (21:00 - 23:59)
+                    { id: `demo_${dayIndex}_3`, leagueSlug: 'esp.1', leagueName: '西班牙甲組聯賽 (西甲)', leagueShort: '西甲', leagueFlag: '🇪🇸', filterKey: 'esp.1', priority: 5, state: 'live', minute: 34, clock: "34'", kickoffTime: '21:00', venue: '班拿貝球場', home: { name: '皇家馬德里 Real Madrid', logo: '', score: 1 }, away: { name: '馬德里體育會 Atlético', logo: '', score: 1 }, events: [{ team: 'home', minute: "12'", icon: '⚽', player: 'K. Mbappé' }, { team: 'away', minute: "29'", icon: '⚽', player: 'J. Álvarez' }], stats: [{ label: '控球率 (%)', home: '58%', away: '42%' }, { label: '射門次數', home: '8', away: '5' }] },
+                    { id: `demo_${dayIndex}_7`, leagueSlug: 'ksa.1', leagueName: '沙特阿拉伯職業聯賽 (沙職)', leagueShort: '沙職', leagueFlag: '🇸🇦', filterKey: 'asia_oceania', priority: 30, state: 'live', minute: 52, clock: "52'", kickoffTime: '22:00', venue: '利雅得球場', home: { name: '艾納斯 Al-Nassr', logo: '', score: 2 }, away: { name: '希拉爾 Al-Hilal', logo: '', score: 2 }, events: [{ team: 'home', minute: "24'", icon: '⚽', player: 'C. Ronaldo' }], stats: [] },
+                    { id: `demo_${dayIndex}_5`, leagueSlug: 'ger.1', leagueName: '德國甲組聯賽 (德甲)', leagueShort: '德甲', leagueFlag: '🇩🇪', filterKey: 'ger.1', priority: 7, state: 'live', minute: 77, clock: "77'", kickoffTime: '22:30', venue: '安聯球場', home: { name: '拜仁慕尼黑 Bayern', logo: '', score: 3 }, away: { name: '多蒙特 Dortmund', logo: '', score: 2 }, events: [{ team: 'home', minute: "15'", icon: '⚽', player: 'H. Kane' }, { team: 'away', minute: "39'", icon: '⚽', player: 'S. Guirassy' }, { team: 'home', minute: "66'", icon: '⚽', player: 'J. Musiala' }], stats: [{ label: '控球率 (%)', home: '61%', away: '39%' }, { label: '射門次數', home: '18', away: '8' }] },
+                    { id: `demo_${dayIndex}_2`, leagueSlug: 'eng.1', leagueName: '英格蘭超級聯賽 (英超)', leagueShort: '英超', leagueFlag: '🏴󠁧󠁢󠁥󠁮󠁧󠁿', filterKey: 'eng.1', priority: 4, state: 'pre', kickoffTime: '23:00', venue: '伊蒂哈德球場', home: { name: '曼城 Man City', logo: '', score: 0 }, away: { name: '車路士 Chelsea', logo: '', score: 0 }, events: [], stats: [] },
+                    { id: `demo_${dayIndex}_8`, leagueSlug: 'egy.1', leagueName: '埃及超級聯賽', leagueShort: '埃及超', leagueFlag: '🇪🇬', filterKey: 'africa_intl', priority: 54, state: 'pre', kickoffTime: '23:30', venue: '開羅國際體育場', home: { name: '艾阿里 Al Ahly', logo: '', score: 0 }, away: { name: '薩馬雷克 Zamalek', logo: '', score: 0 }, events: [], stats: [] }
+                ],
+                1: [ // Tomorrow
+                    { id: `demo_${dayIndex}_0`, leagueSlug: 'arg.1', leagueName: '阿根廷甲組聯賽 (阿甲)', leagueShort: '阿甲', leagueFlag: '🇦🇷', filterKey: 'americas', priority: 45, state: 'pre', kickoffTime: '08:00', venue: '糖果盒球場', home: { name: '小保加 Boca Juniors', logo: '', score: 0 }, away: { name: '河床 River Plate', logo: '', score: 0 }, events: [], stats: [] },
+                    { id: `demo_${dayIndex}_0k`, leagueSlug: 'kor.1', leagueName: '韓國K聯賽 (K1)', leagueShort: '韓職', leagueFlag: '🇰🇷', filterKey: 'asia_oceania', priority: 33, state: 'pre', kickoffTime: '15:30', venue: '首爾世界盃競技場', home: { name: 'FC首爾 FC Seoul', logo: '', score: 0 }, away: { name: '蔚山HD Ulsan HD', logo: '', score: 0 }, events: [], stats: [] },
+                    { id: `demo_${dayIndex}_1`, leagueSlug: 'eng.1', leagueName: '英格蘭超級聯賽 (英超)', leagueShort: '英超', leagueFlag: '🏴󠁧󠁢󠁥󠁮󠁧󠁿', filterKey: 'eng.1', priority: 4, state: 'pre', kickoffTime: '22:00', venue: '奧脫福球場', home: { name: '曼聯 Man United', logo: '', score: 0 }, away: { name: '熱刺 Tottenham', logo: '', score: 0 }, events: [], stats: [] },
+                    { id: `demo_${dayIndex}_2`, leagueSlug: 'esp.1', leagueName: '西班牙甲組聯賽 (西甲)', leagueShort: '西甲', leagueFlag: '🇪🇸', filterKey: 'esp.1', priority: 5, state: 'pre', kickoffTime: '23:15', venue: '魯營球場', home: { name: '巴塞隆拿 Barcelona', logo: '', score: 0 }, away: { name: '西維爾 Sevilla', logo: '', score: 0 }, events: [], stats: [] },
+                    { id: `demo_${dayIndex}_3`, leagueSlug: 'ita.1', leagueName: '意大利甲組聯賽 (意甲)', leagueShort: '意甲', leagueFlag: '🇮🇹', filterKey: 'ita.1', priority: 6, state: 'pre', kickoffTime: '01:00', venue: '馬拉當拿球場', home: { name: '拿玻里 Napoli', logo: '', score: 0 }, away: { name: 'AC米蘭 AC Milan', logo: '', score: 0 }, events: [], stats: [] }
+                ],
+                3: [ // Midweek UCL + AFC
+                    { id: `demo_${dayIndex}_1`, leagueSlug: 'uefa.champions', leagueName: '歐洲聯賽冠軍盃 (歐聯)', leagueShort: '歐聯', leagueFlag: '⭐', filterKey: 'uefa', priority: 1, state: 'pre', kickoffTime: '04:00', venue: '班拿貝球場', home: { name: '皇家馬德里 Real Madrid', logo: '', score: 0 }, away: { name: '曼城 Man City', logo: '', score: 0 }, events: [], stats: [] },
+                    { id: `demo_${dayIndex}_2`, leagueSlug: 'uefa.champions', leagueName: '歐洲聯賽冠軍盃 (歐聯)', leagueShort: '歐聯', leagueFlag: '⭐', filterKey: 'uefa', priority: 1, state: 'pre', kickoffTime: '04:00', venue: '安菲爾德球場', home: { name: '利物浦 Liverpool', logo: '', score: 0 }, away: { name: '拜仁慕尼黑 Bayern', logo: '', score: 0 }, events: [], stats: [] },
+                    { id: `demo_${dayIndex}_3`, leagueSlug: 'afc.champions', leagueName: '亞洲聯賽冠軍盃 (亞冠)', leagueShort: '亞冠', leagueFlag: '🏆', filterKey: 'asia_oceania', priority: 31, state: 'pre', kickoffTime: '18:00', venue: '埼玉2002體育場', home: { name: '浦和紅鑽 Urawa Reds', logo: '', score: 0 }, away: { name: '全北現代 Jeonbuk', logo: '', score: 0 }, events: [], stats: [] }
+                ],
+                4: [ // Midweek UEL, UECL & Libertadores
+                    { id: `demo_${dayIndex}_1`, leagueSlug: 'uefa.europa', leagueName: '歐霸盃 (UEL)', leagueShort: '歐霸', leagueFlag: '🟠', filterKey: 'uefa', priority: 2, state: 'pre', kickoffTime: '04:00', venue: '羅馬奧林匹克球場', home: { name: '羅馬 AS Roma', logo: '', score: 0 }, away: { name: '畢爾包 Athletic Club', logo: '', score: 0 }, events: [], stats: [] },
+                    { id: `demo_${dayIndex}_2`, leagueSlug: 'uefa.europa.conf', leagueName: '歐洲協會聯賽 (歐協聯)', leagueShort: '歐協聯', leagueFlag: '🟢', filterKey: 'uefa', priority: 3, state: 'pre', kickoffTime: '01:45', venue: '史丹福橋球場', home: { name: '車路士 Chelsea', logo: '', score: 0 }, away: { name: '費倫天拿 Fiorentina', logo: '', score: 0 }, events: [], stats: [] },
+                    { id: `demo_${dayIndex}_3`, leagueSlug: 'conmebol.libertadores', leagueName: '南美自由盃', leagueShort: '自由盃', leagueFlag: '🏆', filterKey: 'americas', priority: 42, state: 'pre', kickoffTime: '08:30', venue: '紀念碑球場', home: { name: '河床 River Plate', logo: '', score: 0 }, away: { name: '聖保羅 São Paulo', logo: '', score: 0 }, events: [], stats: [] }
+                ]
+            };
+
+            const fallbackFixtures = [
+                { id: `demo_${dayIndex}_0`, leagueSlug: 'mex.1', leagueName: '墨西哥超級聯賽 (墨超)', leagueShort: '墨超', leagueFlag: '🇲🇽', filterKey: 'americas', priority: 41, state: 'pre', kickoffTime: '09:00', venue: '阿茲特克體育場', home: { name: '亞美利加 Club América', logo: '', score: 0 }, away: { name: '堤格雷斯 Tigres', logo: '', score: 0 }, events: [], stats: [] },
+                { id: `demo_${dayIndex}_a`, leagueSlug: 'eng.1', leagueName: '英格蘭超級聯賽 (英超)', leagueShort: '英超', leagueFlag: '🏴󠁧󠁢󠁥󠁮󠁧󠁿', filterKey: 'eng.1', priority: 4, state: 'pre', kickoffTime: '22:00', venue: '維拉公園球場', home: { name: '阿士東維拉 Aston Villa', logo: '', score: 0 }, away: { name: '紐卡素 Newcastle', logo: '', score: 0 }, events: [], stats: [] },
+                { id: `demo_${dayIndex}_b`, leagueSlug: 'ger.1', leagueName: '德國甲組聯賽 (德甲)', leagueShort: '德甲', leagueFlag: '🇩🇪', filterKey: 'ger.1', priority: 7, state: 'pre', kickoffTime: '22:30', venue: '拜耳競技場', home: { name: '利華古遜 Leverkusen', logo: '', score: 0 }, away: { name: 'RB萊比錫 Leipzig', logo: '', score: 0 }, events: [], stats: [] },
+                { id: `demo_${dayIndex}_c`, leagueSlug: 'ned.1', leagueName: '荷蘭甲組聯賽 (荷甲)', leagueShort: '荷甲', leagueFlag: '🇳🇱', filterKey: 'europe_other', priority: 16, state: 'pre', kickoffTime: '01:45', venue: '約翰克魯伊夫競技場', home: { name: '阿積士 Ajax', logo: '', score: 0 }, away: { name: 'PSV燕豪芬 PSV', logo: '', score: 0 }, events: [], stats: [] }
+            ];
+
+            demoStore[isoDate] = attachDemoTiming(templates[dayIndex] || fallbackFixtures, isoDate);
+            return demoStore[isoDate];
+        }
+
+        function startDemoSimulator() {
+            if (state.demoTickInterval) clearInterval(state.demoTickInterval);
+            state.demoTickInterval = setInterval(() => {
+                if (state.apiSource !== 'demo') return;
+                const todayIso = state.dates[0].iso;
+                const list = demoStore[todayIso];
+                if (!list) return;
+
+                let changed = false;
+                list.forEach(m => {
+                    if (m.state === 'live' && m.minute < 90) {
+                        m.minute += 1;
+                        m.clock = `${m.minute}'`;
+                        changed = true;
+                        // Small chance of a simulated live goal for visual excitement
+                        if (Math.random() < 0.04) {
+                            const isHomeGoal = Math.random() > 0.5;
+                            if (isHomeGoal) m.home.score += 1;
+                            else m.away.score += 1;
+                            m.events.push({
+                                team: isHomeGoal ? 'home' : 'away',
+                                minute: m.clock,
+                                icon: '⚽',
+                                player: isHomeGoal ? '主隊前鋒 (模擬)' : '客隊前鋒 (模擬)'
+                            });
+                            state.recentGoals.add(m.id);
+                            showToast(`⚽ 即時入球！${m.home.name} ${m.home.score} - ${m.away.score} ${m.away.name}`, 'emerald');
+                        }
+                    }
+                });
+
+                if (changed && state.selectedDateIdx === 0) {
+                    state.matchesByDate[todayIso] = list;
+                    renderMatches();
+                }
+            }, 6000);
+        }
+
+        // ==================== INTERACTIONS & CONTROLS ====================
+        function selectDate(idx) {
+            state.selectedDateIdx = idx;
+            renderDateStrip();
+            loadMatchesForSelectedDate();
+        }
+
+        function onLeagueChange(leagueVal) {
+            state.selectedLeague = leagueVal;
+            renderMatches();
+        }
+
+        function onTimeslotChange(slotVal) {
+            state.selectedTimeslot = slotVal;
+            renderMatches();
+        }
+
+        function onStatusChange(statusVal) {
+            state.statusFilter = statusVal;
+            renderMatches();
+        }
+
+        function onViewModeChange(modeVal) {
+            state.viewMode = modeVal;
+            localStorage.setItem('pitchpulse_viewmode', modeVal);
+            renderMatches();
+        }
+
+        function toggleFavorite(event, matchId) {
+            event.stopPropagation();
+            const idx = state.favorites.indexOf(matchId);
+            if (idx > -1) {
+                state.favorites.splice(idx, 1);
+            } else {
+                state.favorites.push(matchId);
+                showToast('已加入我的關注賽事 ★', 'amber');
+            }
+            localStorage.setItem('pitchpulse_favs', JSON.stringify(state.favorites));
+            renderMatches();
+        }
+
+        function togglePinLeague(event, leagueSlug) {
+            event.stopPropagation();
+            const idx = state.pinnedLeagues.indexOf(leagueSlug);
+            if (idx > -1) {
+                state.pinnedLeagues.splice(idx, 1);
+                showToast('已取消置頂聯賽', 'emerald');
+            } else {
+                state.pinnedLeagues.push(leagueSlug);
+                showToast('已置頂此聯賽，將自動顯示於最上方 📌', 'amber');
+            }
+            localStorage.setItem('pitchpulse_pinned_leagues', JSON.stringify(state.pinnedLeagues));
+            renderMatches();
+        }
+
+        function resetFilters() {
+            state.selectedLeague = 'all';
+            state.selectedTimeslot = 'all';
+            state.statusFilter = 'all';
+            document.getElementById('searchInput').value = '';
+            renderMatches();
+        }
+
+        // ==================== API SOURCE & MODAL CONTROLS ====================
+        function openApiModal() {
+            updateApiModalUI();
+            const modal = document.getElementById('apiModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeApiModal(e) {
+            if (e && e.target !== e.currentTarget) return;
+            const modal = document.getElementById('apiModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function selectApiSource(source) {
+            state.apiSource = source;
+            localStorage.setItem('pitchpulse_source', source);
+            state.matchesByDate = {}; // Clear cache on source change
+            updateApiModalUI();
+            updateSourceBanner();
+
+            if (source !== 'apifootball' || state.apiFootballKey) {
+                loadMatchesForSelectedDate();
+            }
+        }
+
+        function toggleDemoModeQuick() {
+            const next = state.apiSource === 'demo' ? 'espn' : 'demo';
+            selectApiSource(next);
+            showToast(next === 'demo' ? '已切換至模擬即時演示模式' : '已切換至 ESPN 免費即時 Open API', 'emerald');
+        }
+
+        function saveApiKeyAndFetch() {
+            const key = document.getElementById('apiKeyInput').value.trim();
+            if (!key) {
+                showToast('請輸入有效的 API Key', 'amber');
+                return;
+            }
+            state.apiFootballKey = key;
+            localStorage.setItem('pitchpulse_apifootball_key', key);
+            closeApiModal();
+            loadMatchesForSelectedDate();
+            showToast('API Key 已儲存，正在載入數據...', 'emerald');
+        }
+
+        function updateApiModalUI() {
+            ['espn', 'demo', 'openligadb', 'apifootball'].forEach(src => {
+                const el = document.getElementById(`src-btn-${src}`);
+                if (!el) return;
+                const active = state.apiSource === src;
+                el.className = `api-src-card text-left p-3.5 rounded-2xl border transition-all ${
+                    active
+                        ? 'bg-emerald-500/10 border-emerald-500 ring-1 ring-emerald-500/40'
+                        : 'bg-white dark:bg-pitch-950/60 border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700'
+                }`;
+            });
+            const keyBox = document.getElementById('apiKeyBox');
+            keyBox.classList.toggle('hidden', state.apiSource !== 'apifootball');
+            if (state.apiFootballKey) {
+                document.getElementById('apiKeyInput').value = state.apiFootballKey;
+            }
+        }
+
+        function updateSourceBanner() {
+            const labelMap = {
+                espn: { short: 'ESPN 全球', text: '正在連接 <strong class="text-emerald-600 dark:text-emerald-400">ESPN 全球足球 Open API</strong>（免 Key，自動抓取五大聯賽、歐戰及世界各地所有聯賽）', btn: '切換模擬即時演示' },
+                demo: { short: '模擬演示', text: '目前為 <strong class="text-amber-500">全球賽事模擬即時演示</strong>（含五大聯賽、歐戰、亞太、美洲、非洲與各時段分組）', btn: '切回真實 Open API' },
+                openligadb: { short: 'OpenLigaDB', text: '正在連接 <strong class="text-sky-500">OpenLigaDB 開源 API</strong>（免 Key，專注德甲即時數據）', btn: '切換模擬即時演示' },
+                apifootball: { short: 'API-Football', text: '正在連接 <strong class="text-indigo-400">API-Football v3</strong>（全球 1,000+ 聯賽完整數據）', btn: '切換模擬即時演示' }
+            };
+            const info = labelMap[state.apiSource] || labelMap.espn;
+            document.getElementById('currentSourceLabel').textContent = info.short;
+            document.getElementById('sourceBannerText').innerHTML = info.text;
+            document.getElementById('quickModeBtn').textContent = info.btn;
+        }
+
+        // ==================== AUTO-REFRESH & THEME & TOAST ====================
+        function startAutoRefresh() {
+            if (state.refreshInterval) clearInterval(state.refreshInterval);
+            state.countdown = 30;
+            state.refreshInterval = setInterval(() => {
+                state.countdown -= 1;
+                document.getElementById('refreshCountdown').textContent = `${state.countdown}s`;
+                if (state.countdown <= 0) {
+                    state.countdown = 30;
+                    loadMatchesForSelectedDate(true);
+                }
+            }, 1000);
+        }
+
+        function manualRefresh() {
+            const icon = document.getElementById('refreshIcon');
+            icon.classList.add('animate-spin');
+            state.countdown = 30;
+            document.getElementById('refreshCountdown').textContent = '30s';
+            loadMatchesForSelectedDate(true).finally(() => {
+                setTimeout(() => icon.classList.remove('animate-spin'), 500);
+            });
+        }
+
+        function toggleTheme() {
+            const html = document.documentElement;
+            const isDark = html.classList.toggle('dark');
+            localStorage.setItem('pitchpulse_theme', isDark ? 'dark' : 'light');
+        }
+
+        function initTheme() {
+            const saved = localStorage.getItem('pitchpulse_theme');
+            if (saved === 'light') {
+                document.documentElement.classList.remove('dark');
+            } else {
+                document.documentElement.classList.add('dark');
+            }
+        }
+
+        function showToast(message, color = 'emerald') {
+            const container = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+            const colorClasses = color === 'amber'
+                ? 'bg-amber-500 text-slate-950'
+                : 'bg-emerald-500 text-white';
+
+            toast.className = `pointer-events-auto px-4 py-3 rounded-2xl shadow-xl font-bold text-xs sm:text-sm text-center transform transition-all duration-300 translate-y-2 opacity-0 ${colorClasses}`;
+            toast.textContent = message;
+            container.appendChild(toast);
+
+            requestAnimationFrame(() => {
+                toast.classList.remove('translate-y-2', 'opacity-0');
+            });
+
+            setTimeout(() => {
+                toast.classList.add('translate-y-2', 'opacity-0');
+                setTimeout(() => toast.remove(), 300);
+            }, 3200);
+        }
+
+        // ==================== BOOTSTRAP ====================
+        window.onload = function () {
+            initTheme();
+            initDates();
+            renderDateStrip();
+            renderFilterDropdowns([]);
+            updateSourceBanner();
+            loadMatchesForSelectedDate();
+            startAutoRefresh();
+            startDemoSimulator();
+        };
+    </script>
+</body>
+</html>
