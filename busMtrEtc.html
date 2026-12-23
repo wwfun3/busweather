@@ -211,6 +211,32 @@
         inset 0 1px 0 0 rgba(255, 255, 255, 0.06);
     }
 
+    /* Highlighted first pinned card for quick glance readability */
+    .glass-surface.pinned-first-card {
+      background: rgba(224, 242, 254, 0.88);
+      border-color: rgba(56, 189, 248, 0.65);
+      box-shadow:
+        0 10px 24px -10px rgba(14, 165, 233, 0.22),
+        0 2px 6px -1px rgba(14, 165, 233, 0.12),
+        inset 0 1px 0 0 rgba(255, 255, 255, 0.95);
+    }
+    .dark .glass-surface.pinned-first-card {
+      background: rgba(12, 74, 110, 0.38);
+      border-color: rgba(56, 189, 248, 0.45);
+      box-shadow:
+        0 10px 26px -10px rgba(14, 165, 233, 0.22),
+        0 2px 6px -1px rgba(0, 0, 0, 0.35),
+        inset 0 1px 0 0 rgba(125, 211, 252, 0.12);
+    }
+    body.elderly-mode .glass-surface.pinned-first-card {
+      background: rgba(224, 242, 254, 0.98);
+      border-color: rgba(14, 165, 233, 0.75);
+    }
+    .dark body.elderly-mode .glass-surface.pinned-first-card {
+      background: rgba(12, 74, 110, 0.55);
+      border-color: rgba(56, 189, 248, 0.65);
+    }
+
     /* Interactive 3D Perspective Tilt Card with Subtle Specular Glare */
     .tilt-card {
       transform-style: preserve-3d;
@@ -831,6 +857,13 @@
               <span id="toggle-motion-graphics-knob" class="pointer-events-none inline-block h-5 w-5 translate-x-0 transform rounded-full bg-white shadow ring-0 transition duration-200 ease-in-out"></span>
             </button>
           </div>
+          <div class="flex items-center justify-between gap-3 py-1 border-t border-slate-200/70 dark:border-slate-800/80 pt-2.5">
+            <span class="text-xs font-bold text-slate-800 dark:text-slate-200" data-i18n="highlightFirstPinnedLabel">突顯首個常用項目 (淺色背景)</span>
+            <button type="button" role="switch" aria-checked="false" id="toggle-highlight-first-btn" onclick="toggleHomePref('highlightFirstPinned')"
+              class="relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent bg-slate-300 dark:bg-slate-700 transition-colors duration-200 ease-in-out focus:outline-none">
+              <span id="toggle-highlight-first-knob" class="pointer-events-none inline-block h-5 w-5 translate-x-0 transform rounded-full bg-white shadow ring-0 transition duration-200 ease-in-out"></span>
+            </button>
+          </div>
 
           <!-- Elderly Mode (Off by default; 2 font size levels: Large & Extra Large) -->
           <div class="space-y-2 border-t border-slate-200/70 dark:border-slate-800/80 pt-2.5">
@@ -1094,6 +1127,7 @@
         showTodayDetailLabel: '今日天氣詳情卡 (放大清晰顯示)',
         showWeatherChartLabel: '天文台 8 日氣溫及濕度圖表',
         showMotionGraphicsLabel: '天氣動態背景及 3D 互動效果',
+        highlightFirstPinnedLabel: '突顯首個常用項目 (淺色背景)',
         elderlyModeLabel: '長者模式 (放大字體及清晰顯示)',
         elderlyModeDesc: '預設關閉，可選大字體或特大字體',
         fontLevelLarge: '大字體 (Lv.1)',
@@ -1190,6 +1224,7 @@
         showTodayDetailLabel: "Today's Weather Detail Card (Large & Clear)",
         showWeatherChartLabel: 'HKO 8-Day Temp & Humidity Chart',
         showMotionGraphicsLabel: 'Weather Backdrop & 3D Motion Effects',
+        highlightFirstPinnedLabel: 'Highlight First Pinned Item',
         elderlyModeLabel: 'Elderly Mode (Larger Font & Clear View)',
         elderlyModeDesc: 'Off by default; choose Large or Extra Large text',
         fontLevelLarge: 'Large Font (Lv.1)',
@@ -1886,6 +1921,7 @@
         showTodayDetail: parsed.showTodayDetail === true,
         showWeatherChart: parsed.showWeatherChart === true,
         showMotionGraphics: parsed.showMotionGraphics === true,
+        highlightFirstPinned: parsed.highlightFirstPinned === true,
         elderlyMode: parsed.elderlyMode === true,
         elderlyFontLevel: normalizeElderlyLevel(parsed.elderlyFontLevel),
         defaultTab: normalizeDefaultTab(parsed.defaultTab),
@@ -1908,7 +1944,7 @@
         if (legacyRaw) {
           const parsed = JSON.parse(legacyRaw);
           if (parsed && typeof parsed === 'object') {
-            return buildNormalizedHomePrefs({ ...parsed, showTodayDetail: false, showMotionGraphics: false, elderlyMode: false });
+            return buildNormalizedHomePrefs({ ...parsed, showTodayDetail: false, showMotionGraphics: false, highlightFirstPinned: false, elderlyMode: false });
           }
         }
       } catch (e) {}
@@ -1924,6 +1960,7 @@
         showTodayDetail: false,
         showWeatherChart: false,
         showMotionGraphics: false,
+        highlightFirstPinned: false,
         elderlyMode: false,
         elderlyFontLevel: 'large',
         defaultTab: 'home',
@@ -5430,6 +5467,7 @@
 
       async function processFavoriteCard(fav, idx) {
         const cardKey = getFavoriteCardKey(fav, idx);
+        const firstCardCls = (idx === 0 && state.homePrefs.highlightFirstPinned) ? 'pinned-first-card' : '';
         try {
           let html = '';
 
@@ -5438,8 +5476,7 @@
             const platforms = (json.platform_list || []).slice(0, 2);
             const previewRows = platforms.flatMap(p => (p.route_list || []).slice(0, 2).map(r => ({ plat: p.platform_id, ...r }))).slice(0, 4);
             html = `
-              <div class="glass-surface tilt-card rounded-2xl border px-3 py-2.5">
-                <div class="flex items-center justify-between mb-1.5">
+              <div class="glass-surface tilt-card ${firstCardCls} rounded-2xl border px-3 py-2.5">
                   <button onclick="state.lrtSta='${fav.id}'; switchTab('lrt');" class="flex items-center gap-1.5 text-left min-w-0">
                     <span class="px-1.5 py-0.5 rounded-md bg-amber-500 text-white text-[10px] font-black shrink-0">${t('navLrt')}</span>
                     <span class="text-xs sm:text-sm font-extrabold truncate text-slate-900 dark:text-white">${escapeHtml(state.lang === 'zh' ? fav.nameZh : fav.nameEn)}</span>
@@ -5476,7 +5513,7 @@
             const rows = [nextUp, nextDown].filter(Boolean);
 
             html = `
-              <div class="glass-surface tilt-card rounded-2xl border px-3 py-2.5">
+              <div class="glass-surface tilt-card ${firstCardCls} rounded-2xl border px-3 py-2.5">
                 <div class="flex items-center justify-between mb-1.5">
                   <button onclick="state.mtrLine='${fav.line}'; state.mtrSta='${fav.sta}'; switchTab('mtr');" class="flex items-center gap-1.5 text-left min-w-0">
                     <span class="px-1.5 py-0.5 rounded-md text-white text-[10px] font-black shrink-0" style="background-color:${lineObj.color}">${escapeHtml(state.lang === 'zh' ? lineObj.zh : lineObj.en)}</span>
@@ -5547,7 +5584,7 @@
             }
 
             html = `
-              <div class="glass-surface tilt-card rounded-2xl border px-3 py-2 flex items-center justify-between gap-2">
+              <div class="glass-surface tilt-card ${firstCardCls} rounded-2xl border px-3 py-2 flex items-center justify-between gap-2">
                 <div class="min-w-0 flex-1">
                   <div class="flex items-baseline gap-1.5 min-w-0">
                     <span class="text-base sm:text-lg font-black tracking-tight shrink-0 text-emerald-700 dark:text-emerald-400">${escapeHtml(fav.route)}</span>
@@ -5666,7 +5703,7 @@
             }
 
             html = `
-              <div class="glass-surface tilt-card rounded-2xl border px-3 py-2 flex items-center justify-between gap-2">
+              <div class="glass-surface tilt-card ${firstCardCls} rounded-2xl border px-3 py-2 flex items-center justify-between gap-2">
                 <div class="min-w-0 flex-1">
                   <div class="flex items-baseline gap-1.5 min-w-0">
                     <span class="text-base sm:text-lg font-black tracking-tight shrink-0 ${routeColor}">${escapeHtml(fav.route)}</span>
@@ -5993,6 +6030,7 @@
       setSwitch('toggle-today-detail-btn', 'toggle-today-detail-knob', Boolean(prefs.showTodayDetail));
       setSwitch('toggle-weather-chart-btn', 'toggle-weather-chart-knob', prefs.showWeatherChart);
       setSwitch('toggle-motion-graphics-btn', 'toggle-motion-graphics-knob', Boolean(prefs.showMotionGraphics));
+      setSwitch('toggle-highlight-first-btn', 'toggle-highlight-first-knob', Boolean(prefs.highlightFirstPinned));
 
       const elderlyOn = Boolean(prefs.elderlyMode);
       setSwitch('toggle-elderly-mode-btn', 'toggle-elderly-mode-knob', elderlyOn);
@@ -6164,6 +6202,9 @@
       }
       saveHomePrefs();
       applyHomeDisplayPrefs();
+      if (key === 'highlightFirstPinned') {
+        renderFavoritesDashboard();
+      }
       if ((key === 'showWeather' || key === 'showTodayDetail' || key === 'showWeatherChart') && hasActiveWeatherVisuals()) {
         loadHkoWeather();
       }
