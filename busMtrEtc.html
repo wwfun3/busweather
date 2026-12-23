@@ -887,6 +887,20 @@
             </div>
           </div>
 
+          <div class="flex items-center justify-between gap-3 py-1 border-t border-slate-200/70 dark:border-slate-800/80 pt-2.5">
+            <span class="text-xs font-bold text-slate-800 dark:text-slate-200" data-i18n="clockFormatLabel">時間格式 (12 / 24 小時制)</span>
+            <div class="grid grid-cols-2 gap-1 p-0.5 rounded-xl bg-slate-200/70 dark:bg-slate-800 shrink-0">
+              <button type="button" onclick="setClockFormatPref('24h')" data-clock-fmt="24h"
+                class="clock-format-btn px-2.5 py-1 rounded-lg text-[11px] font-extrabold border transition active:scale-95 tabular-nums">
+                24H
+              </button>
+              <button type="button" onclick="setClockFormatPref('12h')" data-clock-fmt="12h"
+                class="clock-format-btn px-2.5 py-1 rounded-lg text-[11px] font-extrabold border transition active:scale-95 tabular-nums">
+                12H
+              </button>
+            </div>
+          </div>
+
           <div class="space-y-2 border-t border-slate-200/70 dark:border-slate-800/80 pt-2.5">
             <span class="block text-xs font-bold text-slate-800 dark:text-slate-200" data-i18n="defaultTabLabel">預設啟動分頁</span>
             <div class="grid grid-cols-6 gap-1">
@@ -1128,6 +1142,7 @@
         showWeatherChartLabel: '天文台 8 日氣溫及濕度圖表',
         showMotionGraphicsLabel: '天氣動態背景及 3D 互動效果',
         highlightFirstPinnedLabel: '突顯首個常用項目 (淺色背景)',
+        clockFormatLabel: '時間格式 (12 / 24 小時制)',
         elderlyModeLabel: '長者模式 (放大字體及清晰顯示)',
         elderlyModeDesc: '預設關閉，可選大字體或特大字體',
         fontLevelLarge: '大字體 (Lv.1)',
@@ -1225,6 +1240,7 @@
         showWeatherChartLabel: 'HKO 8-Day Temp & Humidity Chart',
         showMotionGraphicsLabel: 'Weather Backdrop & 3D Motion Effects',
         highlightFirstPinnedLabel: 'Highlight First Pinned Item',
+        clockFormatLabel: 'Clock Format (12 / 24-Hour)',
         elderlyModeLabel: 'Elderly Mode (Larger Font & Clear View)',
         elderlyModeDesc: 'Off by default; choose Large or Extra Large text',
         fontLevelLarge: 'Large Font (Lv.1)',
@@ -1922,6 +1938,7 @@
         showWeatherChart: parsed.showWeatherChart === true,
         showMotionGraphics: parsed.showMotionGraphics === true,
         highlightFirstPinned: parsed.highlightFirstPinned === true,
+        clockFormat: parsed.clockFormat === '12h' ? '12h' : '24h',
         elderlyMode: parsed.elderlyMode === true,
         elderlyFontLevel: normalizeElderlyLevel(parsed.elderlyFontLevel),
         defaultTab: normalizeDefaultTab(parsed.defaultTab),
@@ -1961,6 +1978,7 @@
         showWeatherChart: false,
         showMotionGraphics: false,
         highlightFirstPinned: false,
+        clockFormat: '24h',
         elderlyMode: false,
         elderlyFontLevel: 'large',
         defaultTab: 'home',
@@ -2056,9 +2074,36 @@
       }, 2400);
     }
 
-    function formatNowTime() {
+    function is12HourClock() {
+      return state.homePrefs && state.homePrefs.clockFormat === '12h';
+    }
+
+    function formatClockDate(d, includeSeconds = false) {
+      if (!(d instanceof Date) || Number.isNaN(d.getTime())) return '';
+      let h = d.getHours();
+      if (is12HourClock()) {
+        h = h % 12 || 12;
+      }
+      const hh = String(h).padStart(2, '0');
+      const mm = String(d.getMinutes()).padStart(2, '0');
+      if (includeSeconds) {
+        const ss = String(d.getSeconds()).padStart(2, '0');
+        return `${hh}:${mm}:${ss}`;
+      }
+      return `${hh}:${mm}`;
+    }
+
+    function formatClockFromHm(hmStr) {
+      const m = String(hmStr || '').match(/^(\d{1,2}):(\d{2})/);
+      if (!m) return String(hmStr || '');
+      if (!is12HourClock()) return `${m[1].padStart(2, '0')}:${m[2]}`;
       const d = new Date();
-      return d.toLocaleTimeString('en-GB', { hour12: false });
+      d.setHours(parseInt(m[1], 10), parseInt(m[2], 10), 0, 0);
+      return formatClockDate(d, false);
+    }
+
+    function formatNowTime() {
+      return formatClockDate(new Date(), true);
     }
 
     function updateLiveClocks() {
@@ -2081,7 +2126,7 @@
       if (!isoStr) return '';
       const d = new Date(isoStr);
       if (Number.isNaN(d.getTime())) return '';
-      return d.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', hour12: false });
+      return formatClockDate(d, false);
     }
 
     function calcLrtClockTime(timeEn) {
@@ -2096,7 +2141,7 @@
         mins = parseInt(match[1], 10);
       }
       const d = new Date(Date.now() + mins * 60000);
-      return d.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', hour12: false });
+      return formatClockDate(d, false);
     }
 
     function haversineKm(lat1, lon1, lat2, lon2) {
@@ -2801,7 +2846,7 @@
                 ${board.trains.slice(0, 4).map((tr, i) => {
                   const destName = MTR_STATIONS[tr.dest]?.[state.lang] || tr.dest;
                   const mins = parseInt(tr.ttnt, 10);
-                  const clockStr = (tr.time || '').slice(11, 16);
+                  const clockStr = formatClockFromHm((tr.time || '').slice(11, 16));
                   const minText = Number.isNaN(mins) ? '--' : (mins <= 0 ? t('arriving') : `${mins} ${t('min')}`);
                   return `
                     <div class="px-4 py-3 flex items-center justify-between gap-3">
@@ -3600,7 +3645,7 @@
       let clockStr = '';
       if (sec !== null) {
         const d = new Date(Date.now() + Math.max(0, sec) * 1000);
-        clockStr = d.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', hour12: false });
+        clockStr = formatClockDate(d, false);
       }
 
       const isImminent = sec !== null && sec <= 60;
@@ -4522,7 +4567,7 @@
                 if (!matchesStationDirFilter(destObj.zh, destObj.en)) return;
                 const destName = destObj[state.lang] || tr.dest;
                 const mins = parseInt(tr.ttnt, 10);
-                const clockStr = (tr.time || '').slice(11, 16);
+                const clockStr = formatClockFromHm((tr.time || '').slice(11, 16));
                 const etaStr = Number.isNaN(mins) ? '--' : (mins <= 0 ? nowLbl : `${mins}${shortMin}`);
                 const showPin = !addedMtrPin;
                 addedMtrPin = true;
@@ -5515,8 +5560,8 @@
             html = `
               <div class="glass-surface tilt-card ${firstCardCls} rounded-2xl border px-3 py-2.5">
                 <div class="flex items-center justify-between mb-1.5">
-                  <button onclick="state.mtrLine='${fav.line}'; state.mtrSta='${fav.sta}'; switchTab('mtr');" class="flex items-center gap-1.5 text-left min-w-0">
-                    <span class="px-1.5 py-0.5 rounded-md text-white text-[10px] font-black shrink-0" style="background-color:${lineObj.color}">${escapeHtml(state.lang === 'zh' ? lineObj.zh : lineObj.en)}</span>
+                  <button onclick="state.lrtSta='${fav.id}'; switchTab('lrt');" class="flex items-center gap-1.5 text-left min-w-0">
+                    <span class="px-1.5 py-0.5 rounded-md bg-amber-500 text-white text-[10px] font-black shrink-0">${t('navLrt')}</span>
                     <span class="text-xs sm:text-sm font-extrabold truncate text-slate-900 dark:text-white">${escapeHtml(state.lang === 'zh' ? fav.nameZh : fav.nameEn)}</span>
                   </button>
                 </div>
@@ -5524,7 +5569,7 @@
                   ${rows.length ? rows.map(tr => {
                     const dest = MTR_STATIONS[tr.dest]?.[state.lang] || tr.dest;
                     const m = parseInt(tr.ttnt, 10);
-                    const clockStr = (tr.time || '').slice(11, 16);
+                    const clockStr = formatClockFromHm((tr.time || '').slice(11, 16));
                     const shortMin = state.lang === 'zh' ? '分' : 'm';
                     const nowLbl = state.lang === 'zh' ? '即到' : 'Now';
                     return `
@@ -6032,6 +6077,14 @@
       setSwitch('toggle-motion-graphics-btn', 'toggle-motion-graphics-knob', Boolean(prefs.showMotionGraphics));
       setSwitch('toggle-highlight-first-btn', 'toggle-highlight-first-knob', Boolean(prefs.highlightFirstPinned));
 
+      const activeClockFmt = prefs.clockFormat === '12h' ? '12h' : '24h';
+      document.querySelectorAll('.clock-format-btn').forEach(btn => {
+        const isSel = btn.dataset.clockFmt === activeClockFmt;
+        btn.className = isSel
+          ? 'clock-format-btn px-2.5 py-1 rounded-lg text-[11px] font-extrabold border border-blue-600 bg-blue-600 text-white shadow-sm transition active:scale-95 tabular-nums'
+          : 'clock-format-btn px-2.5 py-1 rounded-lg text-[11px] font-extrabold border border-transparent text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition active:scale-95 tabular-nums';
+      });
+
       const elderlyOn = Boolean(prefs.elderlyMode);
       setSwitch('toggle-elderly-mode-btn', 'toggle-elderly-mode-knob', elderlyOn);
       const levelBox = document.getElementById('elderly-font-level-box');
@@ -6064,6 +6117,23 @@
       });
       const secInput = document.getElementById('modal-refresh-sec-input');
       if (secInput) secInput.value = String(currentSec);
+    }
+
+    function setClockFormatPref(fmt) {
+      const prefs = getActiveModalHomePrefs();
+      const normalized = fmt === '12h' ? '12h' : '24h';
+      prefs.clockFormat = normalized;
+      if (!state.modalDraft) {
+        saveHomePrefs();
+        updateLiveClocks();
+        markLastUpdated();
+        refreshActiveView();
+      }
+      syncHomePrefToggles();
+      showToast(state.lang === 'zh'
+        ? `已選用 ${normalized === '12h' ? '12 小時制' : '24 小時制'}（按「完成」儲存）`
+        : `Selected ${normalized === '12h' ? '12-hour' : '24-hour'} clock (click "Done" to save)`
+      );
     }
 
     function toggleElderlyMode() {
@@ -6254,6 +6324,8 @@
         applyHomeDisplayPrefs();
         applyTranslations();
         updateAutoRefreshUI();
+        updateLiveClocks();
+        markLastUpdated();
         updateStarButtons();
         if (hasActiveWeatherVisuals()) {
           loadHkoWeather();
@@ -6261,7 +6333,7 @@
       }
       modal.classList.add('hidden');
       document.body.classList.remove('overflow-hidden');
-      renderFavoritesDashboard();
+      refreshActiveView();
       showToast(state.lang === 'zh' ? '設定已儲存' : 'Settings saved');
     }
 
